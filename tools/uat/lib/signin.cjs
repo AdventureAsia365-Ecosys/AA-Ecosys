@@ -304,13 +304,13 @@ async function partnerLogin(page, c) {
   if (await skip.isVisible({ timeout: 5_000 }).catch(() => false)) await skip.click();
 }
 
-/** The studio option of `tenantName` on the chooser (/portal-access/select), never just the first one. */
+/** The option of `tenantName` on the one agency chooser (/select-agency, AA-1261), never just the first one. */
 async function chooseStudio(page, tenantName) {
   if (!tenantName) {
-    await page.getByTestId('studio-option').first().getByRole('button').click();
+    await page.getByTestId('agency-option').first().getByRole('button').click();
     return;
   }
-  const option = page.getByTestId('studio-option').filter({ has: page.getByText(tenantName, { exact: true }) });
+  const option = page.getByTestId('agency-option').filter({ has: page.getByText(tenantName, { exact: true }) });
   await option.first().waitFor({ state: 'visible', timeout: 30_000 });
   if ((await option.count()) !== 1) throw new Error('the studio chooser does not list the audit tenant exactly once');
   await option.getByRole('button').click();
@@ -335,14 +335,9 @@ async function studioLogin(page, alreadyThere, creds, tenantName = null) {
       await page.getByTestId('portal-sidebar').waitFor({ state: 'visible', timeout: 30_000 });
       return;
     }
-    if (u.pathname === '/portal-access/select') {
-      await chooseStudio(page, tenantName);
-      await page.waitForURL((x) => x.pathname !== '/portal-access/select', { timeout: 30_000 });
-      continue;
-    }
     if (u.pathname === '/portal-access/none') throw new Error('the studio user has no active Content studio membership');
     if (u.pathname === '/select-agency') {
-      await page.getByTestId('agency-option').first().getByRole('button').click();
+      await chooseStudio(page, tenantName);
       await page.waitForURL((x) => x.pathname !== '/select-agency', { timeout: 30_000 });
       continue;
     }
@@ -382,8 +377,8 @@ async function ensureStudioRole(page, role) {
  */
 async function ensureStudioTenant(page, tenantName) {
   if ((await studioTenantName(page)) === tenantName) return;
-  await page.goto(`${PARTNER}/portal-access/select?next=${encodeURIComponent('/portal/dashboard')}`, { waitUntil: 'domcontentloaded' });
-  if (new URL(page.url()).pathname !== '/portal-access/select') throw new Error('the studio chooser did not open (one membership only?)');
+  await page.goto(`${PARTNER}/select-agency?manual=1&next=${encodeURIComponent('/portal/dashboard')}`, { waitUntil: 'domcontentloaded' });
+  if (new URL(page.url()).pathname !== '/select-agency') throw new Error('the studio chooser did not open (one membership only?)');
   await chooseStudio(page, tenantName);
   await page.waitForURL((x) => x.pathname.startsWith('/portal/'), { timeout: 30_000 });
   await page.getByTestId('portal-sidebar').waitFor({ state: 'visible', timeout: 30_000 });

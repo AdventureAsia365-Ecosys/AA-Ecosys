@@ -30,7 +30,8 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md` (trang lõi) + `docs/c
   `studio-member:<id>`); cài đặt site (lead route, theme, locale) của studio đi thẳng CIS `/v1/account/tripplanner`.
 - Trả lời HTTP của frontend (S294): `/{slug}` trần của một đại lý đang phục vụ (và `/` trên domain riêng của đại lý) là
   **307 không body** sang `/{slug}/plan`, do proxy (`proxy.ts` + `lib/tenantRoot.ts`) trả với Location tương đối; slug
-  lạ / tra lỗi thì đi tiếp vào trang (404 / lỗi thử lại), trang giữ `redirect()` làm dự phòng. BFF `/api/*`: mọi 5xx có
+  lạ / tra lỗi thì đi tiếp vào trang (404 / lỗi thử lại), trang giữ `redirect()` làm dự phòng. `/{slug}/plan` mở
+  trang đầu của đại lý (tên + tour của đại lý, S322); `?view=map` mở bản đồ. BFF `/api/*`: mọi 5xx có
   body `{"error": "<code>", "request_id": "<id>"}` + header `x-request-id` (`lib/apiError.ts`; upstream 5xx chỉ giữ một
   mã ngắn, route handler ném lỗi → 500 `internal` + một dòng log `bff_error`, env thiếu → 503 `not_configured`); body
   dưới 500 đi nguyên. Trang lỗi chỉ hiện `Reference: <digest>`, không hiện message. CI (`check-agency-render.mjs`) ghim
@@ -45,6 +46,9 @@ Nguồn sự thật: `apps/AA-TripPlanner-Web/CONTEXT.md` (trang lõi) + `docs/c
   SĐT kể cả kiểu VN, CMND / CCCD, hộ chiếu, thẻ, STK, tên tự giới thiệu, ngày sinh, mật khẩu) bị thay bằng placeholder;
   thứ gì trông như dữ liệu cá nhân mà không cắt sạch được thì từ chối trước mọi lời gọi model (không dòng ledger). Corpus
   `backend/tests/fixtures/chat_pii_corpus.json` là cổng CI: thêm case khi phát hiện lọt.
+- Bật / tắt chat lập kế hoạch theo đại lý (AA-1186, S319): CIS setting `tripplanner.ai.plan_chat_enabled`; đại lý pilot
+  mặc định **tắt** (`is_pilot` trên `catalog.v_tenant_tripplanner_v1`). Tắt thì tab chat ẩn và API từ chối, kể cả trang
+  đang mở. Cách bật: `docs/ops/runbooks/pilot-agency-onboarding.md`.
 - Red-team AI của chat lập kế hoạch: invoke trực tiếp chỉ cho operator của assembly Lambda (`{"redteam": {...}}`, chỉ
   dev / test / local; mặc định dry run, chạy thật cần `apply` + `stop_usd`), stage ledger `adhoc_aa1166_redteam_tp`
   (chi tiết: `docs/context/backend-and-jobs.md` mục operator-only direct invokes).

@@ -33,7 +33,7 @@ const sc = rw({
         // The write may be sent twice only when the first answered 422 (no call to action yet): see startWrite().
         counts = await limitWrites(page, ['refresh', 'pick', 'goal', 'choose', 'write']
           .map((name) => ({ name, path: PATHS[name], max: name === 'write' ? 2 : 1 })));
-        await check(page, h, '/portal/create/article', { heading: 'Articles' });
+        await check(page, h, '/portal/content/create?type=article', { heading: 'Create' });
         const pick = page.getByRole('button', { name: PICK }).first();
         const empty = page.getByText(/No new topics right now|Nothing here yet/).first();
         await h.expect(pick.or(empty).first()).toBeVisible({ timeout: 60_000 });

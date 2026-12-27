@@ -1,0 +1,58 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "Quote",
+  "expect": "invalid",
+  "why": "1.26 (AA-1466): a repick option never names the DMC (field policy, DM-6.11)",
+  "payload": {
+    "quote_id": "q_01HS1466",
+    "currency": "USD",
+    "fx": {
+      "base_currency": "USD",
+      "quote_currency": "USD",
+      "rate_per_usd": "1",
+      "rate_date": "2026-12-23",
+      "source": "base"
+    },
+    "valid_until": "2027-01-06T00:00:00Z",
+    "price_hash": "5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d1466",
+    "lines": [
+      {
+        "line_ref": "crm-other",
+        "b2b_price": {
+          "amount": "2195.13",
+          "currency": "USD"
+        },
+        "unit": "per_line",
+        "availability": "on_request",
+        "departure_id": null,
+        "price_option_ref": "opt_0a1b2c3d4e5f60718293"
+      }
+    ],
+    "total_b2b_price": {
+      "amount": "2195.13",
+      "currency": "USD"
+    },
+    "lines_to_repick": [
+      {
+        "line_ref": "crm-tour",
+        "reason": "price_option_withdrawn",
+        "price_options": [
+          {
+            "price_option_ref": "opt_0a1b2c3d4e5f60718293",
+            "default": true,
+            "b2b_price": {
+              "amount": "2195.13",
+              "currency": "USD"
+            },
+            "supplier_name": "Lantern Bay Tours"
+          },
+          {
+            "price_option_ref": "opt_9f8e7d6c5b4a39281706",
+            "default": false,
+            "b2b_price": null
+          }
+        ]
+      }
+    ]
+  }
+}

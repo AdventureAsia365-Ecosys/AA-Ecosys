@@ -36,6 +36,10 @@ Part of [app access and operations](app-access-and-operations.md). A Vietnamese 
   type and, when the number is outside the allowed range (2 to 30 days by default, a CIS setting), says the range. "Getting there" names an airport in the country of the trip's first stop. Test
   add-ons are never listed on a day card. A quick touch drag of a stop lands where the finger lets go. A "Skip to the
   planner" link helps keyboard users.
+- **The planning chat can be on or off for each agency.** An administrator sets it in the CIS admin, Platform ›
+  Settings › TripPlanner › "Planning chat on the trip planner", for one agency or for all. An agency in its pilot has no
+  chat until it is turned on for that agency. With the chat off, the planner shows no chat tab; everything else works
+  as before.
 - **Privacy in the planning chat.** Phone numbers, e-mail addresses and ID, passport, card or bank numbers are
   removed from a message before the AI sees it. When personal details cannot be removed cleanly (for example a social
   media handle or a home address), the chat does not answer the message and asks the traveller to send the question

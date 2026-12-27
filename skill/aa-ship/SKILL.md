@@ -304,5 +304,5 @@ Deploy hỏng mà circuit breaker ECS không tự lùi → lùi app trước, s�
 - CIS api + worker: `docs/ops/runbooks/rollback-cis.md` (hai service cùng image). Booking: `rollback-booking.md`.
 - Game day $0 (Booking, CRM, ECS web TripPlanner `aa-tripplanner-dev-web`, TP Lambda, gate job-idle của terraform-apply): `docs/ops/drills/rollback-game-day.md`.
 - Không còn project Vercel nào (AA-911, AA-1038, S272): admin CIS / Booking và web TripPlanner chạy ECS, rollback bằng `docs/ops/runbooks/rollback-ecs.md` trên `aa-cis-dev-admin` / `aa-booking-dev-admin` / `aa-tripplanner-dev-web` (`rollback-vercel.md` đã superseded).
-- Lambda TripPlanner: `docs/ops/runbooks/rollback-tp-lambda.md`. Terraform: `docs/ops/runbooks/rollback-terraform.md`.
+- Lambda TripPlanner: `docs/ops/runbooks/rollback-tp-lambda.md`; bước Attest của `Deploy Lambdas` đỏ = chưa có gì lên Dev, chạy lại workflow (AA-1350). Terraform: `docs/ops/runbooks/rollback-terraform.md`.
 - Mục lục + playbook sự cố: `docs/ops/README.md`. Sự cố ảnh hưởng người dùng → `docs/ops/incident-response.md`.

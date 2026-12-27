@@ -2,7 +2,7 @@
 // the deposit invoice, the client's "I have paid", the payment and the trip booked.
 // Given: REH-08-accept: the client accepted version 1 under a live Adventure Asia hold; the owner (crm-rehearsal) is
 //        signed in outside the recording; the client link is in work/rehearsal/.crm-secrets.json (r08_link); the agency
-//        has bank-transfer instructions (Settings > Payments, REH-02b-agency-setup; scenarios/crm/REHEARSAL.md): without
+//        has bank-transfer instructions (Settings > How clients pay, REH-02b-agency-setup; scenarios/crm/REHEARSAL.md): without
 //        them the client page shows no pay details (claims.py pay_by None) and step 3 fails.
 // When:  the owner raises the deposit invoice from the accepted payment plan and issues it; the client (same browser,
 //        client host) opens her link and says "I have paid" by bank transfer; the owner sees the claim and records the
@@ -129,6 +129,7 @@ module.exports = R.scenario({
         await R.type(page, h, form.getByTestId('date-input'), R.day(0));
         await R.type(page, h, form.locator('input[name="reference"]'), `TRF-REH-${s.trip_id.slice(0, 8)}`);
         await h.click(form.getByRole('button', { name: 'Save payment' }));
+        await h.click(page.getByTestId('payment-confirm').getByRole('button', { name: 'Save payment' }));
         await h.expect(row).toHaveAttribute('data-status', 'paid', { timeout: 20_000 });
       }, { writes: true }),
     step('The paid deposit books the trip, and the CRM asks Adventure Asia to confirm the held tour.',

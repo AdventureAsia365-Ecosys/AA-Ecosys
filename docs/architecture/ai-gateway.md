@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
 last_reviewed: 2026-12-09
 review_every_days: 30
-related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045]
+related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045, AA-1113, AA-1352]
 ---
 
 # AI gateway (as built)
@@ -224,18 +224,68 @@ connection `anthropic-direct` is on, with a 150 USD monthly budget and a hard st
 
 | Guard | Where | Rule |
 |---|---|---|
-| Connection budget | `connection_budget.py`, policy `shared.llm_connection_cost_policy` (317) | Month-to-date ledger spend of the connection; alert at 80 %, hard stop at 100 % of `monthly_budget_usd` by default |
+| Connection budget | `connection_budget.py`, policy `shared.llm_connection_cost_policy` (317) | Month-to-date ledger spend of the connection; alert at 80 % (setting `cis.spend.connection_alert_pct_default`, CIS 571), hard stop at 100 % of `monthly_budget_usd` by default |
 | App budget | TripPlanner: the `default_daily_budget_usd` of its app profile (CIS 347 `catalog.v_llm_app_profile_v1`, every `tp_*` stage) when set, else `TP_DAILY_SPEND_CAP_USD` (5 USD on Dev, online stages); spend through `catalog.v_llm_app_spend_today_v1`; CIS ops check `llm_spend_alert.tripplanner.near/cap` (bell + e-mail). CRM: `crm.llm_app_profile` (crm-041, every agency together, written by the CIS admin over crm.ops.v1 1.10); CRM ops checks `llm_app_spend_near` / `llm_app_spend_cap` (e-mail on the platform alerts topic, no CIS bell: CIS does not read the CRM ledger) | Fails closed when the spend cannot be read |
 | Job and stage budget | `shared.spend_budget`, `cost_guard.RunBudget` | Jev and DataForSEO caps seeded by 318 |
 | App profile | `shared.llm_app_profile` (345), `app_profile.py` (AA-1025 H1a, ADR 0009 decision 4) | One row per app: AI on / off, bulk paused, default daily budget, degrade mode. AI off for `cis`: every CIS AI call (chat, embed, connection test, Jev) is refused before it is sent, a 0 USD `refused` / `disabled` row; jobs wait for the re-queue. No row or unreadable = AI on. TripPlanner (H1b) reads its row through `catalog.v_llm_app_profile_v1` (CIS 347, 20 s cache): AI off = a 0 USD refused row, basic narration and keyword search. The CRM (H1c) keeps its copy in `crm.llm_app_profile` (crm-041), written by the CIS admin over crm.ops.v1 1.10 before the CIS row: AI off = `app_disabled` at 0 USD, "reply by hand" |
+| AI batch cap | `services/llm_batch/consumers.py`, `shared/admin_limits.py` | The highest cost cap a person may give one batch: setting `cis.spend.batch_cap_max_usd` (CIS 571, 100 USD, two people decide); the API refuses more |
 | Tenant budget | `shared.tenant_ai_budget` (321), `tenant_budget.py` (AA-1016) | Bell + ops e-mail at `alert_pct`; with `hard_stop`, T-stage jobs stop `stopped_budget` at `approval_pct` and wait for staff approval, then the bulk re-queue. No row = no budget. Since CIS 437 (AA-1116) the amount is the content plan's `ai.budget_usd_monthly` x the trial share (`cis.billing.trial_ai_budget_pct`) while trialing, plus the `ai.budget_addon_usd_monthly` of live TripPlanner / CRM plans (each x the trial share while that subscription trials; an AI top-up is a per-tenant override); a tenant without its own row uses the `cis.billing.ai_*` alert / stop defaults (80 / 100 / hard stop). The CRM keeps its own hard per-agency monthly budget, alerts at 75 / 90 / 100 % (crm-032), capped by `AI_BUDGET_MAX_USD` |
 | Circuit breaker | `breaker.py`, `shared.llm_provider_health` (309) | One circuit per deployment, shared across tasks; a connection-level circuit derived from it trips on account-wide signals (one `credential` or `quota_exhausted`, or `access_denied` on two models) |
 | Limiter | per process | `max_concurrency` and `rpm_limit` of the connection |
 | Capacity (TPM, lines, backpressure) | `shared.llm_capacity_limit` (348), `shared.rerun_wave` pause columns (349), `capacity.py` (AA-1025 H2, capacity S12) | A call is `prod`, `bulk` (waves, catalogue backfills) or `dev` (ad-hoc, eval, probes). Its tokens (prompt / 4 + `max_tokens`) are reserved on the TPM limit of the connection and of the model, per process; a call that does not fit waits (prod 65 s, bulk 180 s), bulk holds at most `bulk_pct` and waits while prod waits. A `prod_guard` circuit open: the worker postpones LLM job claims and pauses the open waves (one bell each) until it closes; the app profile's bulk pause does the same for bulk. No row = no limit, no hold |
-| PII scrub | CRM F3 scrubber (crm-009): known values, regex, then Bedrock Guardrails | Fails closed; the guardrail call is a ledger row with role `guard` |
+| PII scrub (CRM) | CRM F3 scrubber (crm-009): known values, regex, then Bedrock Guardrails | Fails closed; the guardrail call is a ledger row with role `guard` |
+| Free-text PII scrub (CIS) | `free_text_scrub.py`, `pii_patterns.py`, `pii_extended.py` (AA-1113, broadened by AA-1352; scrub version `aa1352-1`) | Every free-text stage (its `shared.llm_role_config.free_text` row, or any `t<n>_` stage) is scrubbed before the first provider attempt; fails closed (§5.1) |
+| PII fence (CIS) | `pii_fence.py` (AA-1352), settings `cis.llm.pii_*` | A judge / validate / guard call on tenant content is checked for PII left after the scrub; a trap refuses the call (default) or is redacted (§5.1) |
 
 A provider spend-limit refusal (Anthropic tier cap, OpenAI `insufficient_quota`, Jev 402, DataForSEO 401/402) is the
 error class `quota_exhausted`: the connection stops and the call is never retried as throttling.
+
+### 5.1 PII scrub and fence of the CIS gateway
+
+Root ADR 0009 decision 10 (AA-1113) and AA-1352. Source of truth: the docstrings of AA-CIS-App
+`shared/llm_client/free_text_scrub.py`, `pii_extended.py` and `pii_fence.py`.
+
+- **Which calls are scrubbed.** A stage whose prompts carry tenant or traveller free text: its registry row
+  `shared.llm_role_config.free_text` (CIS 451, changed by migration only) or, as a fail-safe floor, any tenant stage
+  `t<n>_` whatever its row says (the repair, FAQ and judge stages such as `t2_judge` or `t9_repair` re-read the same
+  content, so they are scrubbed too). A stage whose row cannot be read is scrubbed as well. The catalogue stages
+  (`s1_*`, `a3_*`, `tp_compose`) get the request back unchanged.
+- **What is redacted.** Credentials (JWTs, Bearer / Basic, key-like parameters, Postgres details), e-mail addresses
+  and phone numbers, the CRM F3 kinds (signed links, cards, Vietnamese CCCD numbers, passports, OTPs after a code cue),
+  then the CIS-only detectors added by AA-1352: **names** after an honorific (`Mr`, `Mrs`, `Ms`, `Dr`, ...) or a
+  traveller / contact field label (`Traveller name:`, `Lead guest:`, `Booked by:`, ...; a bare `Name:` is left alone),
+  a JSON name key or an airline `SURNAME/GIVEN MR` record; **personal addresses** after a personal address label or
+  key, or a street address with a house number only in a personal context (a flat prefix, "ship the vouchers to",
+  "lives at", a traveller label on the line; a hotel or tour stop address stays); **national id forms** (US SSN shape,
+  UK NI number, Singapore NRIC / FIN, an id with letters after an id cue); **passport forms** (a spaced number after a
+  cue, the machine-readable zone). Dates are left alone. A value becomes a bracket label (`[email]`, `[phone]`,
+  `[name]`, `[address]`, `[passport]`, `[national_id]`, ...); nothing is restored in the reply. A name with no cue is
+  not found by a pattern.
+- **Fail closed.** When the scrub cannot run, or its result still holds an e-mail or a `+` phone, the call is refused:
+  one 0 USD ledger row (status `refused`, error_class `other`, `quality_signal.pii_scrub.status = failed`). Nothing is
+  sent unscrubbed.
+- **Receipt.** `quality_signal.pii_scrub` of the gateway's rows holds the scrub version, the counts per label and
+  `scrubbed_hash` (sha256 of what was sent), never a value (DM-6.4).
+- **Fence for judge and filter calls.** A call whose ledger role is in `cis.llm.pii_fence_roles` (default `judge`,
+  `validate`, `guard`) AND that carries tenant content (a free-text stage, or a call bound to a customer tenant; the
+  platform tenant binds none) is scrubbed first, even when its stage row is not marked free text, then checked for
+  traps left: every scrub detector whatever `cis.llm.pii_scrub_types` switched off, the e-mail / `+` phone self-check,
+  and a loose trap (an id or passport cue followed right after, with only filler between, by a token of at least five
+  digits; an amount, a measure or a date is never a loose trap). By the stage's mode:
+  - `refuse` (default): the call is refused before any provider attempt, one 0 USD ledger row (status `refused`)
+    whose `quality_signal.pii_scrub.fence` names the trap labels and counts, never a value;
+  - `redact`: the trap spans become labels (`[passport]`, `[redacted]` for a loose trap) and the call goes on;
+  - `off`: no fence for the stage (the scrub still runs on a free-text stage).
+
+| Setting (Platform › Settings › CIS › AI) | What it does | Unreadable or unseeded |
+|---|---|---|
+| `cis.llm.pii_scrub_types` | The heuristic detectors that are on: `name`, `address`. E-mails, phones, credentials, cards, national ids, passports, OTPs and signed links are always redacted | Every type on |
+| `cis.llm.pii_fence_roles` | The ledger roles the fence applies to | `judge`, `validate`, `guard` |
+| `cis.llm.pii_fence_mode` | The fence mode of every stage without its own entry: `refuse`, `redact` or `off` | `refuse` |
+| `cis.llm.pii_fence_stage_modes` | A JSON object stage → mode; no stage is named in code | No per-stage entry |
+
+The trap set (AA-CIS-App `tests/fixtures/aa1352_pii_traps.json`, invented text only) holds the cases each detector
+must catch and the clean tour texts every detector must leave alone.
 
 ## 6. Ledger v2 and observation
 
@@ -248,17 +298,23 @@ error class `quota_exhausted`: the connection stops and the call is never retrie
   ledgers (`shared.dfs_call_log`, `geo.geocode_call`) with the contract's status, latency, app and stage (CIS 319 /
   346); Jev's per-question verdicts stay in `shared.decision_log`. The Calls tab, the trace and Providers read every
   ledger side by side; nothing is copied into one table.
-- **CIS admin, AI providers** (`/admin/ai-gateway`): tabs Providers (connections, Jev credit, availability),
-  Routing, Route control (order mode, presets, chains, provider order, versions; §4.1), Models & trials (families,
-  shadow report, the read-only Experiments section), Budgets (every cap layer, tenant budgets), Calls (ledger search),
-  Trace and Guide (this page from the docs catalog, in the app language, plus the live tables named at the top); the
+- **CIS admin, AI providers** (`/admin/ai-gateway`): five tabs. Providers (connections, Jev credit, availability);
+  Routes, with the sections Routing, Route control (order mode, presets, chains, provider order, versions; §4.1), Trace
+  and Guide (this page from the docs catalog, in the app language, plus the live tables named at the top); Models &
+  trials (families, shadow report, the read-only Experiments section); Budgets (every cap layer, tenant budgets, the app
+  profiles, TripPlanner's caps); Calls (ledger search, the batches). Above the tabs, and on the Spend page, one **budget
+  strip** lists every budget with its period (UTC day or month), spent, cap, percent, state and last warning
+  (`GET /admin/ai-gateway/budget-health`); a budget bell links to its line (AA-1310). The
+  partner CRM's daily budget is on it, with the spend the CRM answers; the budgets the CRM keeps per agency and per
+  connection are not, and the strip says so. The
   **Trace drawer** shows every attempt of a job or tour in time order. **Cost Operations** (`/admin/cost-ops`) holds
   the money view, with the "AI & data spend" tab built from the ledger.
 - **Daily probe:** job kind `llm_connection_probe`, one small Test call per enabled text deployment (at most 30), daily
   from 05:00 UTC. It is **on** on Dev (`LLM_DAILY_PROBE=on` on the CIS api and worker, Infra #574). Each probe writes
   `access_state` and `last_probe_at`.
 - **Alerts:** when a connection circuit opens, one admin bell and one ops e-mail (`llm_circuit_open`, provider text
-  masked of ARNs and account IDs); budget alerts use the same bell and e-mail.
+  masked of ARNs and account IDs); budget alerts use the same bell and e-mail, and the bell
+  opens its line of the budget strip.
 - **Route trace** (AA-1042): every row of one gateway request carries the same `quality_signal.route_trace` (the
   answered row also `route_position`; no ledger column). AI gateway › **Trace** shows, per stage, the share of
   answered requests per rung (primary = the first model on its first provider; fallback = a later route position,
@@ -359,7 +415,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Warm independent path per stage class (decision 5 invariant) | A-series and tenant writers: met through the OpenAI API last rung (327, 344) and, since 2026-11-05, the Anthropic API for every Claude model. TripPlanner `tp_compose`: Bedrock only in its own gateway, covered by its declared degrade mode (`basic_narration`, 326) | TripPlanner gains the vendor adapters later |
 | Route control: order mode in the DB, provider order, presets, preview, versions with revert, route version on the ledger (CIS 370) | **Live** (AA-1042, S268); version 6 in force on 2026-11-05 (§4.1) | S268 live check: presets, revert and a preview with 0 errors, audited versions; `llm_call_log.route_config_version` set on new CIS rows. The retired `gpt-4.1` deployment is switched off by 370 (the daily probe stops calling it) |
 | Guide tab: this page plus live routes, matrix, connection register, caps and coverage | **Built** (AA-1042, S270); shows this page once the Docs sync bundle holds it | The tab names the deployment that serves each stage first, with the same resolver as the Route control preview |
-| Monthly failover drill | **Ran** on 2026-11-29 (S298, AA-1194, pass); monthly on the ops calendar (OC-104) | [drill page](../ops/drills/llm-failover-drill.md); evidence `docs/audits/2026-11-29-S298-llm-failover-drill/` |
+| Monthly failover drill | **Ran** on 2026-11-29 (S298, AA-1194, pass) and 2026-12-26 (S323, pass); monthly on the ops calendar (OC-104) | [drill page](../ops/drills/llm-failover-drill.md); evidence `docs/audits/2026-11-29-S298-llm-failover-drill/` |
 | OpenTelemetry tracing of CIS AI calls (AA-842 pilot) | **Built** (S309), off by default (CIS 535 settings, Infra `llm_tracing.tf`) | Pilot on Dev: switch on, one tour rewrite and one ops assist analysis, read the traces, the cost after 7 days; prod only if the decision rule in the CIS note is met |
 | Second region for eval connections | Not decided | ADR 0009 "Not decided here" |
 | HTTP gateway service | Deferred | Reconsidered when three apps call it in production (decision 13) |
@@ -373,6 +429,7 @@ S264 live checks); the Anthropic API, route control and Guide tab rows on 2026-1
 | Undo a route change | Admin AI providers › Route control › Versions › Revert (a new version; the history keeps every step) |
 | A secret name, base URL, price or data scope | Migration only |
 | A budget or limit | Admin AI providers › Budgets or the connection drawer (audited) |
+| Which PII types the CIS scrub hides, which roles the fence covers, its mode per stage | Platform › Settings › CIS › AI, the four `cis.llm.pii_*` settings (§5.1, audited); which stages carry free text is a migration (CIS 451 registry column) |
 | The shared core | CIS `shared/aa_llm/`, then the Llm Core Sync PRs in TripPlanner and AA-Partner |
 | A new provider kind | An adapter in code plus a migration (ADR 0009 decision 9) |
 

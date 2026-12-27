@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S317, 20/12/2026 (Claude Code, VSCode/WSL, Ultracode; ~11:54 → ~21:00 +07 (Chủ nhật)). **Closed in S317:** 5 issues (AA-1449, AA-1438, AA-1434, AA-1436, AA-1419); created: AA-1454, AA-1455, AA-1456, AA-1457, AA-1458, AA-1459, AA-1460, AA-1461. S318 lanes: `.tmp-session/S318-lanes.json`. Session log: [2026-12-20-S317-alerts-dmc-suggest-today-roles.md](../sessions/2026-12-20-S317-alerts-dmc-suggest-today-roles.md)._
+_Last updated: S325, 27/12/2026 (Claude Code, VSCode/WSL, Ultracode; 09:01 → ~22:00 +07). **Closed in S325:** 10 issues (AA-1289, AA-1305, AA-1252, AA-1304, AA-1480, AA-1316, AA-1311, AA-1238, AA-1474, AA-1424). S326 lanes: `.tmp-session/S326-lanes.json`. Session log: [2026-12-27-S325-session.md](../sessions/2026-12-27-S325-session.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
@@ -34,7 +34,9 @@ Only what is still open today, checked against Linear and the S309–S310 logs o
 | AA-1182 | tech lead | 28/11 | Keys are not rotated in one pass; spend caps stay the gateway's own (S309 G3) | The pilot data day: one MFA window for the key ceremony and the vendor-side spend limits |
 | G4 (AA-1110, AA-1166, AA-1148, AA-1158, AA-1189) | tech lead names the week; business owner | 26/11 | On Dev an E2E account plays the business owner (S309 T8); both two-person switches stay off; interim defaults stand until the review before the first prod (OC-103, GL-23) | The week the tech lead names for the ~90-minute business owner session (second key-holder + tabletop, ISMS signature, second-person publish, bank-detail approval, self-approval of a price version) |
 | owner-agenda | business owner | 04/12 | Runs the proposed defaults for the items the 04/12 meeting deferred (D1–D3, D5, D11, D14, D18, D20, D21); old suppliers keep no DMC details (D17) | The weekly business-owner agenda ([stakeholder communication](../guides/working-rules/stakeholder-communication.md)); also restrict the anyone-with-link sharing of her Drive research folder (S302, not re-checked) |
-| AA-1427 | content staff | 08/12 (CON-42; AA-1427 since 15/12) | 162 tours carry a SKU (S313 backfill from the CON-44 sheets, was 6); photos match by SKU at the start or end of a folder name where a SKU exists | The photo folders renamed per the SKU sheet's "Folder name with SKU" column; then a re-sync and a count of folders matched by SKU |
+| AA-1427 | content staff | 08/12 (CON-42; AA-1427 since 15/12) | 162 tours carry a SKU (S313 backfill from the CON-44 sheets, was 6); photos match by SKU at the start or end of a folder name where a SKU exists | No mass rename (AA-1427 Done 18/12): fill missing SKUs in CIS Content workspace > SKUs (pilot tours first), fix the 27 Korea tours that share one SKU, rename only the folders listed in Photos > SKU report; then a re-sync and a count of folders matched by SKU (owner session item 7) |
+| CRM cost currency | tech lead | 27/12 | The line money form starts the cost currency at the agency's base currency | Decide: start at the stored cost currency (proposed) or keep the base currency |
+| GL-06 key ceremony | tech lead | 27/12 | The defaults written in the key ceremony runbook stand; no key is rotated before the pilot data day | Confirm or change the 5 open points of the runbook |
 | AA-948 | tech lead | 03/11 | The builder map fork stays parked; TripPlanner keeps its own engine | After R7: one shared TripPlanner engine and a yes to its Mapbox cost; restrict the Mapbox `pk.` token to the partner host (S309 D8) |
 
 ## 3. Ordered work queue (S265–S280, ADR 0019 phases)
@@ -81,7 +83,6 @@ Only issues open in Linear at the last plan sync; a closed issue's row leaves at
 
 | Issue | Work | Milestone | Slot | S265 verdict | Status |
 |---|---|---|---|---|---|
-| AA-1186 | [AI] TripPlanner chat fail-closed scrub, cassette retention, first TripPlanner and CRM red-team runs | M-PILOT | S298 (TripPlanner #310/#311, CIS #1735 CIS 500, Partner #416/#417, root #1073, Infra #1075/#1077; red-team TripPlanner 13/1 (the fail is a judge false positive) + CRM 12/12, 0.0573 of 1 USD; left: `retention_live_enabled` green once cassette rows are 30 days old; S313: the tech lead approved the live delete, a manual live run deleted 7,450 of 7,852 candidates, the schedule runs live; OC-120 reads the first scheduled run on 29/12) | new S295 | Todo (≥29/12) |
 | AA-855 | [UAT] Ecosystem UAT with recorded run videos: CIS admin + tenant portal, Trip… | M-P1 | S272 | re-scope | In Progress |
 | AA-790 | [T10 gates] New tenant-voice rubric gate + post-repair integrity check (orpha… | M2a | LLM path | keep | Backlog |
 | AA-920 | [Writing memory] Inject approved rules into the four writers with a post-acti… | M2a | LLM path | keep | Backlog |

@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-23T23:46:38.548Z",
+  "bill": "BIL-000007",
+  "expected": "bank_account_pending",
+  "status": 409,
+  "code": "bank_account_pending",
+  "until": null,
+  "message": "this supplier's bank account change waits for approval: no payout until it is decided",
+  "payout_lock_before": {
+    "state": "pending",
+    "until": null
+  },
+  "pay_blocker_before": "bank_pending",
+  "payouts_before": 0,
+  "payouts_after": 0
+}

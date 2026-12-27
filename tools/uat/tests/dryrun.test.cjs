@@ -429,6 +429,8 @@ test('net-guard classify: app writes fail, telemetry / session keep-alive / thir
   assert.equal(guard.classify(`${base}/_vercel/insights/event`, base), 'other');
   assert.equal(guard.classify(`${base}/monitoring`, base), 'other');
   assert.equal(guard.classify('https://events.mapbox.com/events/v2', base), 'other');
+  assert.equal(guard.classify(`${base}/web-vitals`, base), 'other');
+  assert.equal(guard.classify(`${base}/api/x?u=/web-vitals`, base), 'write');
   assert.equal(guard.classify('https://third.example.invalid/collect', base), 'other');
   assert.equal(guard.classify('not a url', base), 'write');
   assert.ok(guard.isRead('get') && guard.isRead('HEAD') && guard.isRead('OPTIONS') && !guard.isRead('POST'));

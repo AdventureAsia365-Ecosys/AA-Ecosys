@@ -1,0 +1,6 @@
+07:53:22Z
+1
+07:54:39Z
+{"status":"ok","service":"aa-cis-api","version":"0.30.0","git_sha":"2fb880422a533f63eedea96dd4ef97512bf18653"}
+ready 200
+1	1	aa-cis-dev-api:1448

@@ -1,0 +1,62 @@
+{
+    "op": "enqueue",
+    "queued": [
+        "b31af4e9-644b-441e-a9cc-d12d7434484d"
+    ],
+    "reaped": {
+        "cancelled": 0,
+        "reaped": 0
+    },
+    "jobs": [
+        {
+            "job_id": "b31af4e9-644b-441e-a9cc-d12d7434484d",
+            "kind": "tp_traveller_erase",
+            "attempt": 1,
+            "status": "succeeded",
+            "result": {
+                "mode": "verify",
+                "status": "ok",
+                "customer_ids": [
+                    "eaf3c9ba-d0bc-5574-b326-d48794bb6a80"
+                ],
+                "account_ids": [],
+                "trip_ids": [
+                    "493f50cd-4ba0-534b-a4c0-3596ea419356"
+                ],
+                "rows_left": 0,
+                "tables": [
+                    {
+                        "table": "tripplanner.trip_events",
+                        "action": "delete",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.trip_drafts",
+                        "action": "delete",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.outbox",
+                        "action": "redact",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.sessions",
+                        "action": "delete",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.customers",
+                        "action": "delete",
+                        "rows": 0
+                    },
+                    {
+                        "table": "tripplanner.traveller_accounts",
+                        "action": "anonymise",
+                        "rows": 0
+                    }
+                ]
+            }
+        }
+    ]
+}

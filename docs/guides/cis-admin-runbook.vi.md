@@ -138,7 +138,7 @@ Mỗi người có một vai trò CIS. Các vai trò chính:
 |---|---|
 | **Administrator** (Quản trị viên, `admin`) | Mọi trang, gồm nhóm Platform (nhân sự, vai trò, audit, job, cảnh báo, cài đặt, tài liệu) và mọi tenant. Chủ doanh nghiệp có vai trò này |
 | **Content Lead** (Trưởng nhóm nội dung) | Việc nội dung, cộng thêm duyệt xuất bản, ảnh, atom, SEO, sửa Facts, QA nội dung tenant và Writing Lab |
-| **Content Team** (Nhóm nội dung) | Việc nội dung: **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** và các trang danh mục mà vai trò này được đọc |
+| **Content Team** (Nhóm nội dung) | Việc nội dung: **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** và các trang danh mục mà vai trò này được đọc |
 | **Tenant Content QA** (Kiểm duyệt nội dung tenant) | Các trang QA nội dung tenant, sửa Facts và Writing Lab; đọc các trang nội dung |
 | **Customer Success** (Chăm sóc khách hàng) | Các đại lý được giao cho họ (danh sách Tenants và Tenant 360 kèm các tab tiền, thành viên, xem như tenant), **Assignments**, **CRM agencies** (chỉ đọc) và **Reference prices** (sửa được) |
 | **Support** (Hỗ trợ) | Các đại lý được giao cho họ và nhóm đại lý chưa có người phụ trách: gửi lại lời mời, xem như tenant; không bao giờ thấy giá hay tiền |
@@ -174,8 +174,8 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
-| **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
 | **Trade** | Các trang của Booking admin: **Booking admin**, **Agency billing**, **Agency tiers**, **B2B desk** (mở trong cùng tab) |
@@ -222,10 +222,12 @@ giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 
 ### Đưa tour mới vào
 
-1. Mở **Upload (S0)**.
-2. Làm theo các bước trên trang: **Select Files** (file Excel tour), **Upload to S3**, **Parse & Review**, **Commit**,
-   rồi **Dup Review** cho các tour trông giống tour đã có trong danh mục.
-3. Tour mới hiện ở **Tours Ready for Rewrite**. **Trash** bỏ một tour nguồn sai; **Show Trashed** cho phép khôi phục.
+1. Mở **Import tours**.
+2. Làm theo các bước trên trang: **Choose files** (các file Excel tour), **Upload**, **Check**, **Save**, rồi
+   **Duplicates** cho các tour trông giống tour đã có trong danh mục. Trang ghi rõ dung lượng file lớn nhất và số tour
+   nhiều nhất mỗi file; quản trị viên đổi hai số này ở **Platform › Settings**.
+3. Tour mới hiện ở **Rewrite (S1)**, mục **Tours ready for rewrite**. **Trash** bỏ một tour nguồn sai; **Show the
+   trash** cho phép khôi phục.
 
 ### Tạo một tour bằng tay
 
@@ -277,7 +279,14 @@ bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị
 1. Mở **Rewrite (S1)**, lọc theo nước hoặc file, và chọn tour.
 2. Kiểm **Brand Identity** và **SEO Mode** (Standard, Aggressive hoặc Minimal). Model được đặt ở
    **AI gateway › Routing**, không phải ở đây.
-3. Chạy và theo dõi từng tour qua Generating content, Validating & scoring, Brand audit và Final check.
+3. Bấm **Run Rewrite** rồi xác nhận. Hộp thoại cho biết bao nhiêu tour chạy cùng lúc và một lượt nhận tối đa bao nhiêu
+   tour; cả hai đặt ở **Platform › Settings**. Hoặc mọi tour đã chọn đều bắt đầu, hoặc không tour nào: khi một tour
+   không chạy được (ví dụ đang được viết lại), hộp thoại nêu tên tour đó và **Take them out of the selection** bỏ nó ra.
+4. Theo dõi lượt chạy trong khung **Rewrite run**: mỗi tour đi qua Generating content, Validating & scoring, Brand audit
+   và Final check, rồi hiện kết quả. **Có thể đóng trang**: lượt chạy vẫn tiếp tục, và đồng nghiệp nào mở **Rewrite
+   (S1)** cũng thấy. Kết quả của lượt gần nhất vẫn ở đó.
+5. **Stop the waiting tours** huỷ các tour chưa bắt đầu. Tour đang được viết lại luôn chạy xong. Người đã bắt đầu lượt
+   chạy, hoặc người được publish không cần duyệt, dừng được lượt chạy.
 
 > [!WARNING]
 > Viết lại tour gọi model AI có trả phí. Bắt đầu với khoảng ba tour, sau đó tối đa khoảng năm mươi. Lượt chạy lớn hơn
@@ -302,13 +311,26 @@ bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị
    tắt, bấm **Run checks** trước.
 4. Với tour không sửa, chọn **Approve** để publish nguyên bản vào Master Content, **Reject** để không đưa vào, hoặc
    **Regenerate** để viết lại lần nữa (một lời gọi có trả phí). **Dismiss** bỏ một phiên bản lỗi đã cũ khỏi hàng đợi
-   mà không sửa hay publish nó.
+   mà không sửa hay publish nó. **Regenerate** bị từ chối, kèm lý do trên màn hình, khi tour đang nằm trong một lượt
+   Rewrite (S1) chưa xong: hãy chờ lượt đó, không có lời gọi thứ hai nào bị tính tiền.
 
 Tour bị giữ theo chính sách cưỡi voi mang huy hiệu **Elephant riding policy** và **Off sale until approved**, kèm các
 trường có nhắc tới cưỡi voi. Bộ lọc **Elephant riding policy (n)** chỉ liệt kê các tour này. **Approve** đưa tour lên
 bán đúng như hiện có (giữ nguyên hoạt động cưỡi voi, không bao giờ viết lại để bỏ đi); **Reject** giữ tour không bán.
 Tour bị giữ chờ người duyệt: đại lý không bao giờ thấy nội dung như vậy trong danh sách chờ duyệt của mình, và nội dung
 đó không bao giờ hiện trên trang của đại lý.
+
+### Tìm các tour đang live còn thiếu dữ liệu
+
+1. Mở **Tours missing data**, ngay cạnh **Master Content**. Ai có Master Content thì có trang này.
+2. Đọc bảng theo nước: số tour đang live, số tour có chỗ thiếu, và mục nào thiếu nhiều nhất.
+3. Chọn nước hoặc một mục ở ô **Missing**. Tour thiếu nhiều nhất đứng đầu; đường link giữ nguyên bộ lọc.
+4. Mở một tour để xem trang riêng của tour đó, hoặc bấm **Export CSV** để lấy mọi tour của bộ lọc.
+
+"Not known" nghĩa là lúc này chưa đọc được một phép kiểm; mục đó không tính là thiếu. Số thiếu ở **Data coverage** mở
+trang này theo đúng mục, và **Reference prices** mở sẵn các tour cần xử lý.
+Có chỗ thiếu được chấp nhận có chủ đích: các tour đó không nằm trong danh sách, và danh sách ghi rõ có bao nhiêu tour như
+vậy. **Data coverage** đếm cả các tour này, nên số ở đó có thể cao hơn danh sách.
 
 ### Đọc và xuất Master Content
 
@@ -349,7 +371,7 @@ và không bao giờ cho chính mình: hãy nhờ một chủ nền tảng khác
 1. Kiểm tra trước rằng yêu cầu thật sự đến từ người này: gọi điện hoặc gặp trực tiếp, không chỉ qua e-mail hay tin
    nhắn.
 2. Mở **Platform › Staff & access**, mở dòng của người đó, rồi **Manage access**.
-3. Bấm **Reset sign-in**. Nhập lý do ít nhất 20 ký tự; lý do được lưu vào audit log cùng tên bạn.
+3. Bấm **Reset sign-in**. Nhập lý do (ô nhập ghi rõ độ dài, mặc định 20 ký tự); lý do được lưu vào audit log cùng tên bạn.
 4. Bấm **Reset sign-in** trong hộp thoại. Ứng dụng xác thực của họ bị tắt và họ bị đăng xuất trên mọi thiết bị. Mật khẩu
    của họ không đổi.
 5. Người đó nhận một e-mail báo việc đã xảy ra. Nếu trang báo không có e-mail nào được gửi, hãy tự báo cho họ.
@@ -363,10 +385,12 @@ lại đăng nhập, chưa có gì thay đổi: hãy báo tech lead. Nếu hộp
 
 ### Tenant và đại lý đối tác
 
-1. **Tenants › Directory**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio. Mở
-   một tenant để vào trang Tenant 360 và các tab (Tours, Activity hoặc Pipeline, API Usage, Brand & voice, Social
-   Content, Usage & Billing, Subscription, Cost, Quality, Markets, Members, Audit, Settings; mỗi vai trò chỉ thấy các tab
-   của mình). **Members** mời thành viên Content studio, gửi lại lời mời, đổi vai trò hoặc gỡ một thành viên.
+1. **Tenants › Directory**: **New Tenant**, rồi **Create Tenant**, tạo một thương hiệu đối tác cho Content studio.
+   Các tab phía trên danh sách lọc theo trạng thái; menu ở mỗi dòng tạm dừng, khôi phục hoặc ngừng hẳn một tenant.
+   Mở một tenant để vào trang Tenant 360 với năm tab: **Content** (Tours, Activity hoặc Pipeline, Social Content,
+   Quality), **Usage & money** (Usage & Billing, Subscription, Cost, API Usage, Settings), **Brand & markets** (Brand &
+   voice, Markets), **People** (Members) và **Audit**; mỗi vai trò chỉ thấy các mục của mình. Link tab cũ vẫn mở đúng
+   mục. **Members** mời thành viên Content studio, gửi lại lời mời, đổi vai trò hoặc gỡ một thành viên.
    **Tenants › Assignments** cho biết ai phụ trách đại lý nào; chỉ administrator giao việc.
 2. **Tenants › CRM agencies**: các đại lý đối tác của CRM. **Create agency**, **Invite first owner**, **Lock** và
    **Unlock** cần CRM role **Agency admin** (đặt ở trang Staff & access, rồi đăng nhập lại) và một mã ticket; các admin

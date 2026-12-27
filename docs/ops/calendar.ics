@@ -541,44 +541,33 @@ UID:oc-111@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-111 Cost review: write the no-sponsorship scenario (AI and AWS c
- osts once the credits end)
+SUMMARY:(done) OC-111 Cost review: write the no-sponsorship scenario (AI an
+ d AWS costs once the credits end)
 DESCRIPTION:OC-111 (deadline) · owner: agent · source: S300 ecosystem aud
  it risk 8 and R16\, December C8 (AA-1184 scope\, comment of 01/12)\nMonthl
  y cost with no AWS credit and no AI startup credit\, per app and provider\
  , for the tech lead to read before the credits end on 31/12.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-111 Cost review: write the no-sponsorship scenario (AI and A
- WS costs once the credits end)
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-112@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-112 Cost review: showback of the shared costs to each app
+SUMMARY:(done) OC-112 Cost review: showback of the shared costs to each app
 DESCRIPTION:OC-112 (deadline) · owner: agent · source: S300 ecosystem aud
  it R33 (untagged plus shared about 54 %)\, December C8 (AA-1184 scope\, co
  mment of 01/12)\nSplit the shared line (network\, database\, logs) across 
  the apps by a written key in the capacity review.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-112 Cost review: showback of the shared costs to each app
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-113@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-113 Cost review: tag the remaining untagged resources and secret
- s
+SUMMARY:(done) OC-113 Cost review: tag the remaining untagged resources and
+  secrets
 DESCRIPTION:OC-113 (deadline) · owner: agent · source: S300 ecosystem aud
  it R33 (18 of 56 secrets and 3 old snapshots untagged)\, December C8 (AA-1
  184 scope)\nTags through Terraform where the resource is managed\; record 
@@ -587,14 +576,10 @@ DESCRIPTION:OC-113 (deadline) · owner: agent · source: S300 ecosystem aud
  nel and CRM test secrets get the tags when created\; the backfill tool (in
  fra tools/finops/tag_backfill.py --apply) tags the rest. Close this line o
  nly with the after line of that run\, naming each secret it skipped and wh
- y.
+ y. After (21/12\, S318): 0 of 56 secrets and 0 of 2 snapshots miss a manda
+ tory tag\; the backfill skipped none (a first recount read 1 of 56 from li
+ st lag\, a fresh run read 0).
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-113 Cost review: tag the remaining untagged resources and se
- crets
-TRIGGER:-P10D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-114@ops-calendar.aa-ecosys
@@ -779,18 +764,32 @@ UID:oc-120@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261229
 DTEND;VALUE=DATE:20261230
-SUMMARY:OC-120 Check the TripPlanner chat cassette retention job ran and cl
- ose the chat record issue
+SUMMARY:(done) OC-120 Check the TripPlanner chat cassette retention job ran
+  and close the chat record issue
 DESCRIPTION:OC-120 (deadline) · owner: agent · source: AA-1186\, S309 dec
  ision G5\nThe cassette retention kind keeps 30 days\; on 29/12 the first c
  assettes pass the window. Read the job rows and the deleted count\, then c
  lose the issue on that evidence.
 TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:oc-124@ops-calendar.aa-ecosys
+DTSTAMP:20261215T000000Z
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:OC-124 Move the image library of the content app back to its offici
+ al release
+DESCRIPTION:OC-124 (deadline) · owner: agent · source: CVE-2026-137940 (G
+ HSA-rr9w-vmjp-9cg9)\, S319 tech lead decision\; AA-CIS-App requirements.tx
+ t (Pillow)\nA fixed pre-release build is pinned since 22/12/2026. When Pil
+ low 13.1.0 is out (planned 02/01/2027)\, pin it from PyPI and remove the p
+ re-release copy. If it is late\, re-date this line.
+TRANSP:TRANSPARENT
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:OC-120 Check the TripPlanner chat cassette retention job ran an
- d close the chat record issue
-TRIGGER:-P2D
+DESCRIPTION:OC-124 Move the image library of the content app back to its of
+ ficial release
+TRIGGER:-P7D
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
@@ -921,13 +920,21 @@ END:VEVENT
 BEGIN:VEVENT
 UID:oc-076@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
-DTSTART;VALUE=DATE:20261214
-DTEND;VALUE=DATE:20261215
-SUMMARY:opens: OC-076 Pilot rehearsal marker tenant: run its live erasure t
- hrough the approved erasure flow
+DTSTART;VALUE=DATE:20270122
+DTEND;VALUE=DATE:20270123
+SUMMARY:OC-076 Pilot rehearsal marker tenant: run its live erasure through 
+ the approved erasure flow
 DESCRIPTION:OC-076 (deadline) · owner: tech lead · source: AA-1086\, AA-1
- 093 (CRM part not before 12/02/2027)
+ 093 (CRM part not before 12/02/2027)\nS320: the erasure request of the 22/
+ 12 marker opens on 2027-01-22 (not before 30 days)\; run it then with DRY 
+ RUN first.
 TRANSP:TRANSPARENT
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:OC-076 Pilot rehearsal marker tenant: run its live erasure thro
+ ugh the approved erasure flow
+TRIGGER:-P3D
+END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-077@ops-calendar.aa-ecosys

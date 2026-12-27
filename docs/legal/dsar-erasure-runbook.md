@@ -1,17 +1,17 @@
 ---
 id: SEC-04-dsar
 title: Data-subject requests and erasure runbook
-description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev end to end, the traveller part as a DRY RUN only (2026-12-12).
+description: How to answer a traveller's access or deletion request and erase a tenant after offboarding, across Booking, TripPlanner, CIS, Cognito and S3, under the DRY RUN procedure; the tenant part was drilled on Dev end to end, the traveller part on one synthetic agency traveller (2026-12-27).
 type: how-to
 status: draft
 owner: nghiep
 audience: [engineer, cio]
 applies_to: [aa-booking, tripplanner-lambda, aa-cis-worker, ecosystem]
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-27
 review_every_days: 90
-last_tested: 2026-12-12
+last_tested: 2026-12-27
 tested_where: dev-acc2
-tested_evidence: docs/audits/2026-12-12-S312-session/dsar-drill/README.md
+tested_evidence: docs/audits/2026-12-27-S325-session/gl28-e2e-drill/README.md
 related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, AA-839, AA-825, AA-877, AA-1093]
 ---
 
@@ -21,8 +21,9 @@ related: [SEC-04, SEC-04-retention, SEC-04-consent-query, SEC-04-dpa-agreement, 
 > Partly tested - check each step before you rely on it. The CIS tenant erasure (section 4.6) ran once on Dev on a
 > synthetic tenant on 2026-10-23. The offboarding saga across the four apps (section 4.4) is planned (AA-1093). The
 > traveller lookup and DRY RUN (section 2) ran once on Dev on the synthetic test subject on 2026-12-12, with 0 rows
-> changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) has
-> not run: the Booking and TripPlanner erasure scripts are not written yet (go-live gate GL-28).
+> changed ([evidence](../audits/2026-12-12-S312-session/dsar-drill/README.md)). The traveller erasure (section 3) ran end to end on Dev
+> on 2026-12-27 on one synthetic agency traveller ([evidence](../audits/2026-12-27-S325-session/gl28-e2e-drill/README.md)); the
+> CIS apply had 0 rows to act on, and no traveller had a Cognito account.
 
 This page is the working procedure for a traveller who asks to see or delete their personal data (sections 1-3) and
 for erasing a tenant after offboarding (section 4). Data standards DM-6.7 points here. AA-839 moves it to `active`
@@ -54,7 +55,7 @@ terminal fallback.
 Scope: travellers (TripPlanner guests, and what Booking kept about them when it retired its B2C half: the b2c trip
 cases, the inquiry hand-off rows and the archived customer money rows; bk-045, root ADR 0019) and offboarded tenants. Staff data is out of
 scope. A tenant's own CRM contacts (AA-Partner, schema `crm`) are the tenant's records (DM-6.8): forward such a
-request to the tenant.
+request to the tenant. AA still erases its own copies about that person: the planner trip and the Booking case.
 
 ## 1. Intake
 
@@ -110,7 +111,14 @@ and the work item, nowhere else. After the erasure it matches no row.
 
    Expected: 64 hex characters. Copy them into the script below; do not keep the address anywhere. If the person also
    gave a phone number, the same hash of the phone in the format stored in `phone` can be added as a second constant.
-3. Open an AA-CIS-Infra PR adding `db/scripts/dsar_<yyyymmdd>_lookup.py`. Outline:
+   **Traveller of an agency (B2B, every new case):** the address alone does not find these rows. Such a traveller has no
+   TripPlanner customer row, the lead payload is redacted at delivery (at most 7 days), Booking receives no traveller
+   data, and the CRM's address index is keyed per agency. Ask the agency for the **client id**: its owner searches the
+   exact address in its own CRM and gives AA the id, never the address. If the person does not name the agency, ask
+   which agency they booked with; there is no search across agencies. The id goes into `CRM_TRAVELER_IDS` of the lookup.
+3. Open an AA-CIS-Infra PR adding `db/scripts/dsar_<yyyymmdd>_lookup.py`. Start from a copy of
+   `db/scripts/dsar_20261227_gl28_lookup.py` (Infra #1287), which covers agency travellers (`EMAIL_SHA256` and
+   `CRM_TRAVELER_IDS`) and says at the end whether anything is left. Outline of the address part:
 
    ```python
    """DSAR lookup <yyyy-mm-dd>: ids and counts of rows holding one person's data. Read-only; no row values."""
@@ -164,15 +172,17 @@ and the work item, nowhere else. After the erasure it matches no row.
    `sha256()` is built into PostgreSQL 11 and later (Dev runs 15.17). Python's and PostgreSQL's `lower()` agree on
    ASCII addresses; for an address with non-ASCII letters, confirm the `tp_customers` count is 1 before going on.
    Check every column name against `db-schema-reference.md` before the PR, since this outline is not run in CI.
-   A worked, reviewed version of this outline is AA-CIS-Infra `db/scripts/dsar_20261212_drill_lookup.py` (Infra #1212,
-   the 2026-12-12 drill): start from a copy of it. It prints the hash masked (first 8 hex) on every line, an md5 pin
+   The earlier file `db/scripts/dsar_20261212_drill_lookup.py` (Infra #1212, the 2026-12-12 drill) covers b2c cases only.
+   Both files share the safety checks. Each prints the hash masked (first 8 hex) on every line, an md5 pin
    of the sorted ids per tag (so a later DRY RUN can be compared tag by tag), anchor and row-level security checks, a
    check that no row belongs to the pilot tenant, and a closing `SCRIPT verdict lookup=OK` line (exit 13 otherwise).
    An independent reviewer (a person or an agent lane that did not write it) reviews the PR before the merge.
    Expected: CI shape check green.
 4. Merge, then dispatch DB Migrate on `main`: `mode=run-script`, `script=db/scripts/dsar_<yyyymmdd>_lookup.py`.
-   Expected: exit 0 and the `SCRIPT` lines in the job log. Verify: every `bk_trip_cases` id is a b2c case (one
-   TripPlanner customer may have sent several trips, so several cases). Booking keeps no customer record since bk-045
+   Expected: exit 0 and the `SCRIPT` lines in the job log. Verify: every `bk_trip_cases_b2c` id is a b2c case (one
+   TripPlanner customer may have sent several trips, so several cases), and every `bk_trip_cases_b2b` id belongs to the
+   agency that gave the client id (`bk_case_agency`: `of_this_agency` equals `rows`). More than one traveller on the
+   trip: stop and ask the tech lead. Booking keeps no customer record since bk-045
    (`booking.customers`, its OTPs, sessions, identities and profile pictures were dropped, not archived): only the
    tags above remain. Abort: exit 13 → fix the script in a new PR.
 5. **Name check, by hand.** Free text cannot be matched by a hash, and the name must not go into a committed script, so
@@ -235,8 +245,9 @@ review). Plan this step at intake, because it needs a reviewed Terraform change 
 2. **Off**, in the same session, after the verification of step 7: the same line back to `false`, Terraform Apply and
    a CIS Deploy Dev dispatch. Record both dispatches in the DSAR work item.
 
-The Booking and TripPlanner scripts of step 4 have no switch: they run through DB Migrate `mode=run-script` after the
-approval. The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
+The Booking and TripPlanner erase commands of step 4 have their own Terraform switches (`booking_tenant_erase_apply_enabled`,
+`tripplanner_jobs_tenant_erase_apply_enabled`; both `TENANT_ERASE_APPLY_ENABLED` in the app, off by default), opened
+for the window like the CIS one: each runs its DRY RUN, then the apply of exactly the approved plan hash ([customer data erase runbook](../ops/runbooks/customer-data-erase.md), AA-1443). The CRM deletes run only while the CRM admin switch `crm.retention.lifecycle_dry_run` is off (Settings page,
 maker-checker); its Terraform floor is turned off on Dev in S309 (AA-1117, AA-CIS-Infra
 `crm_lifecycle_dry_run`), so the admin switch is the one gate.
 
@@ -290,9 +301,11 @@ Also outside AA-839's list: `tripplanner.trip_drafts` and `tripplanner.trip_even
 (itinerary and dates, linked through `session_id`), the staff mailbox copy of each `bk_notify_email`, any Sentry event
 (step 9), the pre-erasure snapshot (step 8) and the automated backups.
 
-Each owner erases its own schema: one reviewed script for `booking.*` (AA-Booking lane) and one for `tripplanner.*`
-(TripPlanner lane), both run through DB Migrate `mode=run-script`. **The scripts act on the full row ids from the
-section 2 lookup only**, held as constants: no address, name or phone in the code, the PR or the log.
+Each owner erases its own schema with its own command, as its runtime role (AA-1443): the Booking subject erase
+(`python -m app.retention.subject_erase`, ECS Exec on `aa-booking-dev-api`) and the TripPlanner job kind
+`tp_traveller_erase` (jobs Lambda `enqueue`); steps, payloads and refusals in the
+[customer data erase runbook](../ops/runbooks/customer-data-erase.md). **The commands act on the full row ids from the
+section 2 lookup only**: no address, name or phone in a command, a PR or a log.
 
 **Delete order.** The foreign keys set it (AA-839 settles the final order and whether rows are deleted or nulled):
 
@@ -319,7 +332,9 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    ```
 
    Expected: status `creating`, then `available`. Rollback: this snapshot is the rollback for the next step.
-4. **Erase, one transaction per owner script.** In each script, for the listed ids: delete or null the rows in the
+4. **Erase, one transaction per owner command** ([customer data erase runbook](../ops/runbooks/customer-data-erase.md):
+   the Booking subject erase and the TripPlanner `tp_traveller_erase` job, each DRY RUN, apply with the approved
+   `plan_hash`, verify; both do what this step lists and refuse a moved plan). What they do, for the listed ids: delete or null the rows in the
    order above, redact the personal keys inside jsonb (`payload`, `inquiry_snapshot`, `data`, `before`, `after`), and
    compare the affected counts with the DRY RUN inside the transaction; raise (roll back) on any difference.
    `booking.audit_logs` rows are redacted, never deleted. Trip-case notes where the name check (section 2 step 5) found
@@ -329,7 +344,8 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    `bill_to_address`, `notes`, `terms`, `cancel_reason`; `invoice_items` `description`, `reason`; `payments`
    `reference`, `note`, `void_reason` (`payment_schedule` has none). Amounts, dates, numbers, ids and
    `retain_until` stay: the accounting exception keeps the money record for its period, not the person. The table
-   is owner-only (role `booking` has no privilege on it), so this script runs as `bk_owner`.
+   is owner-only (role `booking` has no privilege on it), so this part stays a reviewed run-script run as `bk_owner`
+   (the Booking command lists it as a `manual` entry with the number of b2c cases).
    Expected: the affected counts equal the DRY RUN. Abort: the script raises, nothing is committed.
 
    4b. **CIS**, only when the section 2 step 6 DRY RUN found `delete` or `redact` rows, and only while
@@ -385,7 +401,9 @@ section 2 lookup only**, held as constants: no address, name or phone in the cod
    the page's memory; after a reload, type the address again). The verification job replaces the hash in its own
    row with `stripped-after-verify` when it ends (`result.hash_stripped: true`) and never stores a salt, so it
    leaves no copy behind.
-   Expected: 0 rows in every tag and every CIS `delete` / `redact` row, the name found in no trip-case notes, and the
+   Run the lookup before the agency erases the client in its own CRM: that erasure cuts the chain the lookup follows.
+   Expected: the lookup ends with `verdict lookup=OK erased=YES` (every `LEFT` line 0; for an agency traveller the kept
+   case and the CRM rows are still found by id, by design), 0 in every CIS `delete` / `redact` row, the name found in no trip-case notes, and the
    Cognito user is gone. The kept b2c trip cases and the archived money rows are then found by no tag (their links
    were redacted or erased), so a read-only script also checks them by the ids of the first lookup: their personal
    keys read `[erased]` or are empty.
@@ -467,8 +485,11 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 
 ### 4.3 Guards (every app enforces them on its own too)
 
+- Outside prod only synthetic data is erased. Only `ENVIRONMENT` exactly `prod` lifts this; an unset or other value keeps
+  it. The CIS apply (tenant or traveller) fails with the code `not_synthetic`, and the DRY RUN says it first in
+  `result.apply.synthetic_only`. A tenant must be synthetic (`is_canary`, not the pilot); every row of a traveller must
+  belong to one. Expected on Dev for a real person or agency: stop, do not work around it.
 - The saga refuses the pilot tenant (`is_pilot`, D8); an app that sees `is_pilot` true refuses.
-- On Dev, apply runs only for a synthetic tenant (`is_synthetic`: `is_canary` true and not the pilot, D8).
 - Each app's apply switch is off by default; turning one on is a reviewed AA-CIS-Infra change.
 - An app applies only when its recomputed plan hash equals the `approved_plan_hash` of the current round and the
   approval has not expired; otherwise it refuses (`plan_changed`, `approval_expired`) and erases nothing.
@@ -480,7 +501,7 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 1. **Account check.** `aws sts get-caller-identity --profile aa365-sso` → acc2. Abort on any other account.
 2. **The request.** The CIS admin erasure tab of the tenant (Tenant 360, planned) shows the request: phase, round,
    each step's `not_before` and status. Expected: phase `dry_run` and the stage's steps `active` once their
-   `not_before` passed. Abort: `is_pilot` true, or on Dev `is_synthetic` false → stop, it is refused by design.
+   `not_before` passed. Abort: `is_pilot` true, or outside prod `is_synthetic` false → stop, it is refused by design.
 3. **DRY RUN per app.** The saga asks each active app for its plan; each app reports mode `dry_run`. Expected: every
    report `status` `ok` with a `plan_hash`, its tables and counts, `blockers` empty. Abort: `blocked` → resolve the
    blocker (live jobs, a held booking, a cross-tenant row: a question for the tech lead), then the saga starts a new
@@ -662,9 +683,12 @@ address, nothing was changed and no apply switch was turned on
 - Cognito: the lookup found no traveller account (`tp_traveller_accounts` 0 rows), so section 3 step 5 has nothing
   to delete.
 
-Not run: section 3 steps 1-10 (snapshot, the Booking and TripPlanner erasure scripts, the CIS apply, verify). The
-Booking and TripPlanner erasure scripts do not exist yet; the first apply follows once they do, with a manual snapshot
-and the CIS apply switch on for the window (section 3 step 0). The CIS DRY RUN leaves its `shared.job` row, with the
+Not run in 2026-12-12: section 3 steps 1-10. The Booking and TripPlanner erase commands now exist (AA-1443). Their
+apply drill of 2026-12-24 ([GL-28 drill](../audits/2026-12-24-S321-session/gl28-erase-drill/README.md)) ran each command's
+DRY RUN, apply and own verify inside its switch window, on two separate synthetic subjects (a b2b case of the E2E
+agency, a seeded traveller of the E2E tenant). The drill of 2026-12-27 ([GL-28 end-to-end
+drill](../audits/2026-12-27-S325-session/gl28-e2e-drill/README.md)) ran one subject through the section 2 lookup, the snapshot,
+both commands, the CIS apply (0 rows) and the step 7 verification. The CIS DRY RUN of 2026-12-12 leaves its `shared.job` row, with the
 hash and its salt, until `retention_job` deletes it after 30 days (section 3 step 8).
 
 The synthetic tenant of the drill is made through the admin API, never with SQL (all from a Cognito staff session

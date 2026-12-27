@@ -272,6 +272,12 @@ POLICY: dict[str, Policy] = {
         why="the catalog key, the linked AA supplier id and its change time only; no supplier name, contact, rate, "
             "net price or margin, no personal data",
     ),
+    # A live catalog tour (needed from 1.4 on, AA-1480): AA's published text and photos, never a price (ADR 0005).
+    "catalog.tour.v1": Policy(
+        forbidden_keys=frozenset({"price", "price_raw", "from_price", "b2b_price", "supplier_net", "quality_score"}),
+        forbidden_patterns=(r"(^|_)prices?(_|$)", r"supplier_net", r"(^|_)scores?(_|$)"),
+        why="the published tour, its days, places and photos only; no price, no gate output, no personal data",
+    ),
     # AA-1461 (CIS catalog.v_tour_place_browse_v1): the resolved places of each live tour for TripPlanner country browse.
     # Place facts only: no price, no text of the tour, no personal data.
     "catalog.tour_place_browse.v1": Policy(
@@ -358,6 +364,8 @@ REQUIRED_NEGATIVES: dict[str, tuple[str, ...]] = {
     "catalog.tenant_tour.v1": ("price", "quality_score"),
     # AA-1438: a tour-supplier row never carries the supplier's name or a net amount.
     "catalog.tour_supplier.v1": ("company_name", "net_amount"),
+    # AA-1480: a catalog tour never carries a price.
+    "catalog.tour.v1.4": ("price",),
     # AA-1461: a browse place row never carries a price or the tour's day text.
     "catalog.tour_place_browse.v1": ("price", "day_text"),
     # AA-1038: a lead never carries the guest session, an AA B2B price or a token.

@@ -1,0 +1,18 @@
+00:23:04Z CRM-4-cached http 200 /trip/b7766fb3-af2a-4e0e-8675-fb43cfaaae8f h1="Wildlife & Bird Watching Tour in Sri Lanka — 7 Days" imgs=0 broken=0 msgs=[]
+00:23:05Z BK-2-today http 200 /today h1="Today" imgs=1 broken=0 msgs=[]
+00:23:05Z TP-2-tour http 200 /tours/<token> h1="Twin City Tour, Metro Cebu and Mactan Island — 1 Day" imgs=31 broken=9 msgs=[]
+00:23:06Z CRM-2-pipeline http 200 /pipeline h1="Pipeline" imgs=1 broken=0 msgs=[]
+00:23:07Z CRM-4-uncached http 500 /trip/ee1a2614-ce9d-4bdb-b45f-1370969a3423 h1="This page couldn’t load" imgs=0 broken=0 msgs=["A server error occurred. Reload to try again.","ERROR 2192351325"]
+00:23:11Z BK-2-tour http 200 /pricing/workbench?tour=000e3340-d9f5-4b7b-8609-4cdaa9c272dc h1="Price setup" imgs=1 broken=0 msgs=[]
+00:23:12Z TP-3-preview http 500 /preview/tours/<token> h1="This page couldn't load right now" imgs=1 broken=0 msgs=["Please try again in a moment.","TRY AGAIN"]
+00:23:15Z CRM-2-trip http 200 /pipeline/bdd5098d-0f4b-4e67-aa49-b729777483bb h1="Vietnam, 6 nights" imgs=1 broken=0 msgs=[]
+00:23:19Z BK-2-tripplans http 200 /cases h1="Trip cases" imgs=1 broken=0 msgs=[]
+00:23:24Z CRM-2-clients http 200 /clients h1="Clients" imgs=1 broken=0 msgs=[]
+00:23:26Z TP-2-plan http 202 /plan h1="Trip Planner" imgs=1 broken=0 msgs=[]
+00:23:31Z CRM-2-aatours http 200 /aa-tariff h1="AA prices" imgs=1 broken=0 msgs=[]
+00:23:32Z CRM-2-edit POST note http 201
+00:23:33Z TP-2-stop "Your trip Plan with chat Your trip 1 day 1 DAY 1 COUNTRY — KM BY ROAD Start from a tour route Built from 1 Adventure Asia tour Afternoon Safari in Yala National Park — 1 Day · tour day 1 Getting there Fly into Colombo (CMB), then a scenic overland drive or a d"
+00:23:36Z CRM-3-studio http 200 /portal-access/none?next=%2Fportal%2Fdashboard&reason=unavailable h1="Content studio unavailable" imgs=1 broken=0 msgs=["Content studio unavailable","The Content studio could not check your access right now. Try again in a minute.","Try again"]
+00:23:42Z CRM-3-addons http 200 /settings/add-ons h1="Add-ons" imgs=1 broken=0 msgs=["Your add-ons cannot be shown right now. Try again in a few minutes."]
+00:23:46Z CRM-3-tripplanner http 200 /portal-access/none?next=%2Fportal%2Faccount%2Ftrip-planner&reason=unavailable h1="Content studio unavailable" imgs=1 broken=0 msgs=["Content studio unavailable","The Content studio could not check your access right now. Try again in a minute.","Try again"]
+00:23:46Z done 48 s

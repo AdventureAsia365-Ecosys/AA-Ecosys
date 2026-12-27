@@ -1,0 +1,16 @@
+ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat
+route order mode: model_first; connections: acc1 (on, ok), acc2 (on, ok), acc2-usw2 (off, unknown), acc3 (on, ok), anthropic-direct (on, ok), bedrock-guardrails (off, unknown), bedrock-llm-org (off, unknown), dataforseo (on, ok), geoapify (on, ok), openai-direct (on, ok), typesafe (on, ok)
+family anthropic: probe model haiku-4-5
+  hops: haiku-4-5@anthropic-direct > haiku-4-5@acc1 > haiku-4-5@acc3
+  step 0: switch off (nothing); expect haiku-4-5@anthropic-direct; 2 call(s), at most 0.0002 USD
+  step 1: switch off anthropic-direct; expect haiku-4-5@acc1; 2 call(s), at most 0.0002 USD
+  step 2: switch off anthropic-direct, acc1; expect haiku-4-5@acc3; 2 call(s), at most 0.0002 USD
+family openai: probe model gpt-6-luna
+  hops: gpt-6-luna@acc1 > gpt-6-luna@acc3 (no access on record) > gpt-6-luna-openai@openai-direct (vendor twin)
+  step 0: switch off (nothing); expect gpt-6-luna@acc1; 2 call(s), at most 0.0082 USD
+  step 1: switch off acc1; expect gpt-6-luna@acc3; 2 call(s), at most 0.0082 USD
+  step 2: switch off acc1, acc3; expect gpt-6-luna-openai@openai-direct; 2 call(s), at most 0.0082 USD
+estimate: at most 0.0252 USD for 12 call(s); ad-hoc run cap 5.00 USD (cis.spend.run_cap_adhoc_usd); drill bound 0.10 USD
+preconditions: shared.job queued or running = 0; open rerun waves = 0
+DRY RUN: nothing switched, no model called. Run again with APPLY=1 when the job tables are idle.
+ecsx: rc=0 bytes=1395 (output also in /home/nghiep/projects/AA-Ecosys/.tmp-session/ecsx/20261226T053139-445896-aa1194_failover_drill.out)

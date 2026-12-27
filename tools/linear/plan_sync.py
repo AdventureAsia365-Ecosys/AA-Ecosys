@@ -640,11 +640,30 @@ def _vi_date(iso: str | None) -> str:
     return d.strftime("%d/%m/%Y") if d else "chưa đặt"
 
 
-def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool = False) -> str:
+SELLABLE_LINE = re.compile(r"^SELLABLE (\{.*\})$", re.MULTILINE)
+
+
+def sellable_line(snapshot: Path) -> str:
+    """AA-1465: the live-tour and sellable-today numbers of a session snapshot (its evidence file), so the weekly report
+    quotes the snapshot's numbers and never counts the catalogue itself."""
+    try:
+        found = SELLABLE_LINE.search(snapshot.read_text(encoding="utf-8"))
+    except OSError as exc:
+        return f"- Tour bán được hôm nay: chưa đọc được snapshot ({type(exc).__name__})"
+    if not found:
+        return "- Tour bán được hôm nay: snapshot không có số (chạy mục sellable)"
+    doc = json.loads(found.group(1))
+    selling = [f"{name} {n}/{live}" for name, live, n in doc["countries"] if n]
+    return (f"- Tour bán được hôm nay: **{doc['sellable_today']}/{doc['live_tours']}** tour đang live (hệ thống thử, giá "
+            "mô phỏng)" + (f"; {', '.join(selling)}" if selling else ""))
+
+
+def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool = False,
+                  snapshot: Path | None = None) -> str:
     """Markdown for the PR-20 weekly report: three fixed lines + the generated human-review section.
 
     gate: the go-live gate summary of tools/ops/golive_gate.py evaluate() ({met, lines, golive_date, pilot_data_date}),
-    or an error text when the checklist could not be read."""
+    or an error text when the checklist could not be read. snapshot: also print its sellable-today line (AA-1465)."""
     def clean(text: str) -> str:
         return text if with_ids else jira_safe(text)
 
@@ -670,6 +689,8 @@ def weekly_report(plan: dict, today: dt.date, gate: dict | str, with_ids: bool =
         else:
             plan_line = f" (kế hoạch đầu {_vi_date(pilot.get('baseline'))})" if base is not None else ""
             out.append(f"- Ngày dự kiến xong: chưa đặt{plan_line} — tech lead đặt `forecast` trong plan.json")
+    if snapshot is not None:
+        out.append(sellable_line(snapshot))
     rows = human_review_rows(plan)
     tech = 0
     if not with_ids:
@@ -858,6 +879,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--today", help="YYYY-MM-DD for the flow rules and the weekly report (default: today, ICT)")
     ap.add_argument("--fail-on-red", action="store_true", help="with --validate: exit 1 on a RED flow line too")
     ap.add_argument("--with-ids", action="store_true", help="with --weekly-report: keep Linear ids (internal copy)")
+    ap.add_argument("--snapshot", metavar="STATE_SNAPSHOT_MD", type=Path,
+                    help="with --weekly-report: add the live-tour and sellable-today numbers of this session snapshot")
     args = ap.parse_args(argv)
 
     path = Path(args.plan)
@@ -866,7 +889,7 @@ def main(argv: list[str] | None = None) -> int:
     today = dt.date.fromisoformat(args.today) if args.today else now_local().date()
 
     if args.weekly_report:
-        print(weekly_report(plan, today, golive_summary(today), args.with_ids), end="")
+        print(weekly_report(plan, today, golive_summary(today), args.with_ids, args.snapshot), end="")
         return 0
 
     if args.validate or args.check_scope:

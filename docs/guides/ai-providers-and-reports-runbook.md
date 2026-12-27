@@ -35,16 +35,21 @@ buttons that cost money say so below.
 
 ## 2. AI providers
 
-The page has six tabs. Each tab has a **Guide** in plain words (the **Guide** tab, or **New here? Read the Guide**).
+Above the tabs, **Is spend OK?** lists every budget with its period (a UTC day or month), spent, cap, percent and state.
+A budget that warned keeps that warning on its line after the period restarts, so a bell of 84 % still shows 84 % there.
+The same strip is on **Spend**. A line under it names the budgets it does not list; if one could not be read (for example
+the partner CRM did not answer), the strip says the answer is not full instead of "Yes".
+
+The page has five tabs. The guide in plain words is **Routes** › **Guide**, or **New here? Read the Guide**.
 
 | Tab | What it shows | What you can change |
 |---|---|---|
 | **Providers** | Three tiles (**Spend this month**, **Spend today**, **Need a look**) and one row per paid source: **LLM connections**, **Decisions (Jev)**, **Data providers** (DataForSEO, Geoapify). Three views: **Overview**, **Connections**, **Jev credit** | **Connections**: switch a connection on or off, its limits and monthly budget, send one small test call. **Jev credit**: record a Jev top-up |
-| **Routing** | Which model each pipeline stage uses first, its fallback chain and its shadow; the **LLM availability** card | **Save** (primary model), **Save route** (fallbacks and shadow) |
+| **Routes** › **Routing** | Which model each pipeline stage uses first, its fallback chain and its shadow; the **LLM availability** card | **Save** (primary model), **Save route** (fallbacks and shadow) |
+| **Routes** › **Route control**, **Trace**, **Guide** | The order of models and providers; every attempt of one request and the route alerts; how to read the page | **Route control**: the order, presets and versions |
 | **Models & trials** | Every model the platform can call, where it runs, its price, and the shadow comparisons | Switch a model on or off (prices change only through a reviewed change) |
-| **Budgets** | Every spending cap: provider daily caps, job caps, connection budgets, tenant AI budgets | **Add a cap**, edit a cap. **Stops at the cap** ends a run; **Alert only** only warns |
-| **Calls** | Every logged call, one by one, with its outcome and latency | Filters only |
-| **Guide** | How to read the page | - |
+| **Budgets** | Every spending cap: provider daily caps, job caps, connection budgets, tenant AI budgets, each app's AI switch and daily budget (**App profiles**), TripPlanner's caps | **Add a cap**, edit a cap. **Stops at the cap** ends a run; **Alert only** only warns |
+| **Calls** | Every logged call, one by one, with its outcome and latency; the section **Batches** lists the batch jobs | Filters; **Batches**: send or cancel a batch |
 
 ### Read the status of a row
 
@@ -115,7 +120,7 @@ reviewed by the tech lead and then posted on Jira.
 | You see | Then |
 |---|---|
 | **Need a look** above zero | Open the row; the reason line says why. Tell the engineer on duty if it is **Cap reached**, **Unknown** or **Circuit open** for more than a day |
-| A budget alert e-mail | Open **Cost Operations** and **Budgets**; compare with the month so far; tell the tech lead |
+| A budget alert e-mail | Open the bell notice: it goes to that budget's line on **AI gateway**, with the period it warned in and the running one; tell the tech lead |
 | A provider row says access denied or no credit left | Do not change routes. The engineer on duty follows the [LLM access denied playbook](../ops/playbooks/llm-access-denied.md) or the [LLM cost spike playbook](../ops/playbooks/llm-cost-spike.md) |
 | A report is **Overdue** or a run **Failed** | Open the run for its error; tell the engineer on duty |
 

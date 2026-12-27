@@ -1,0 +1,45 @@
+{
+  "contract": "catalog.tour.v1.4",
+  "expect": "invalid",
+  "why": "No price on a catalog tour: prices are Booking's (contract price.from.v1)",
+  "rule": "price",
+  "payload": {
+    "contract": "catalog.tour",
+    "version": 1.4,
+    "source_system": "cis",
+    "source_id": "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    "tour_id": "6d2e3f4a-5b6c-4d7e-9f8a-0b1c2d3e4f5a",
+    "slug": "lantern-walk-laos-5c1d2e3f",
+    "title": "Lantern Walk",
+    "country": "Laos",
+    "cover_photo_path": "/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "cover_url_large": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=large",
+    "cover_url_medium": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=medium",
+    "cover_url_small": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=small",
+    "photo_count": 1,
+    "published_at": "2026-12-20T03:00:00Z",
+    "updated_at": "2026-12-20T03:00:00Z",
+    "content_hash": "00000000000000000000000000000000",
+    "days": [
+      {
+        "day_number": 1,
+        "title": "Torvane",
+        "body": "Walk through the old streets of Torvane.",
+        "places": []
+      }
+    ],
+    "places": [],
+    "photos": [
+      {
+        "photo_id": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "path": "/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "url_large": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=large",
+        "url_medium": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=medium",
+        "url_small": "https://api-cis.lumiguides.it.com/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d?size=small",
+        "place_label": "Torvane",
+        "position": 1
+      }
+    ],
+    "price": 120
+  }
+}

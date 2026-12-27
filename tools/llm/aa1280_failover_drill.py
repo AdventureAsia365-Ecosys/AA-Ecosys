@@ -18,14 +18,18 @@ outputs and writes one summary for the three apps:
   CRM          AA-Partner api/scripts/aa1280_failover_drill_crm.py through tools/ecs/ecsx.sh on aa-crm-dev-api
                (DRILL_APPLY, DRILL_STOP_USD, DRILL_CALLS): the draft route's hops (acc1, then the CRM's own
                connection), the earlier hops left out for the run only; ledger crm.llm_call stage
-               crm_adhoc_aa1280_drill.
+               crm_adhoc_aa1280_drill. AA-1440: ECS exec is off on the CRM services and ecsx.sh sends aa-crm-* to the
+               one-off read task (no task role, read-only DB sessions), where this drill cannot make model calls or
+               write its ledger rows. The CRM side therefore runs only inside the tech lead's exec window
+               (docs/ops/runbooks/crm-exec-break-glass.md) with --crm-break-glass, which runs ecsx.sh in its local
+               mode; without the flag a command that includes the CRM side is refused before anything runs.
 
 Budgets of the TripPlanner and CRM sides have no default: the operator states each (the issue expects the whole drill
 below 0.05 USD). A dry run (no --apply) makes no model call and switches nothing on any side.
 
   python3 tools/llm/aa1280_failover_drill.py plan
-  python3 tools/llm/aa1280_failover_drill.py all --actor s306-aa1280-drill                    # three dry runs
-  python3 tools/llm/aa1280_failover_drill.py all --actor s306-aa1280-drill --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02
+  python3 tools/llm/aa1280_failover_drill.py all --actor s306-aa1280-drill --crm-break-glass  # three dry runs (window open)
+  python3 tools/llm/aa1280_failover_drill.py all --actor s306-aa1280-drill --crm-break-glass --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02
   python3 tools/llm/aa1280_failover_drill.py tp --apply --stop-usd 0.02                       # one app only
 
 Outputs land in --out (default .tmp-session/aa1280-drill/<UTC date>/, gitignored): cis-output.txt, tp-invoke.json,
@@ -65,6 +69,14 @@ INVOKE_READ_TIMEOUT_S = 90
 EXEC_WAIT_S = 900
 DEFAULT_CALLS = 1
 MAX_CALLS = 5  # technical-constant: the per-hop bound every app drill enforces ("at most 5 calls per hop")
+# AA-1440: the CRM side needs the CRM task role (model calls, crm.llm_call rows), which the one-off read task of
+# tools/ecs/ecsx.sh does not have; it runs only in the tech lead's exec window, ecsx.sh in its local mode.
+CRM_WINDOW_REFUSAL = (
+    "the CRM side of the drill needs the CRM task role (model calls, crm.llm_call ledger rows); ECS exec is off on "
+    "aa-crm-dev-api and tools/ecs/ecsx.sh runs aa-crm-* in the one-off read task (no task role, read-only DB), where "
+    "the drill cannot run. Ask the tech lead to open the exec window (docs/ops/runbooks/crm-exec-break-glass.md), "
+    "then pass --crm-break-glass; or run the other apps alone (cis / tp)."
+)
 
 Run = Callable[..., subprocess.CompletedProcess]
 
@@ -88,9 +100,11 @@ def _count(res: AppResult, verdict: str) -> None:
     res.verdicts[verdict] = res.verdicts.get(verdict, 0) + 1
 
 
-def _ecsx(run: Run, service: str, script: Path, pairs: list) -> subprocess.CompletedProcess:
-    return run([str(ECSX), str(script), *pairs], capture_output=True, text=True, check=False,
-               env={**os.environ, "ECSX_SERVICE": service, "ECSX_TIMEOUT": str(EXEC_WAIT_S), "ECSX_PROFILE": PROFILE})
+def _ecsx(run: Run, service: str, script: Path, pairs: list, mode: Optional[str] = None) -> subprocess.CompletedProcess:
+    env = {**os.environ, "ECSX_SERVICE": service, "ECSX_TIMEOUT": str(EXEC_WAIT_S), "ECSX_PROFILE": PROFILE}
+    if mode:
+        env["ECSX_MODE"] = mode
+    return run([str(ECSX), str(script), *pairs], capture_output=True, text=True, check=False, env=env)
 
 
 # --- CIS -------------------------------------------------------------------------------------------------------------
@@ -211,7 +225,9 @@ def parse_crm(text: str, rc: int, applied: bool) -> AppResult:
 
 
 def run_crm(run: Run, *, apply: bool, calls: int, stop_usd: Optional[float], script: Path, agency: Optional[str],
-            out: Path) -> AppResult:
+            out: Path, break_glass: bool = False) -> AppResult:
+    if not break_glass:
+        raise SystemExit(CRM_WINDOW_REFUSAL)
     if apply and not (stop_usd and stop_usd > 0):
         raise SystemExit("crm --apply needs a CRM budget > 0 (--stop-usd / --stop-usd-crm)")
     if not script.is_file():
@@ -221,7 +237,7 @@ def run_crm(run: Run, *, apply: bool, calls: int, stop_usd: Optional[float], scr
         pairs += ["DRILL_APPLY=1", f"DRILL_STOP_USD={stop_usd}"]
     if agency:
         pairs.append(f"DRILL_AGENCY={agency}")
-    proc = _ecsx(run, CRM_SERVICE, script, pairs)
+    proc = _ecsx(run, CRM_SERVICE, script, pairs, mode="local")  # the exec window is open (break_glass)
     text = (proc.stdout or "") + (proc.stderr or "")
     (out / "crm-output.txt").write_text(text, encoding="utf-8")
     m = REPORT_RE.search(text)
@@ -237,12 +253,14 @@ def plan_text() -> str:
         "AA-1280 failover drill of the three apps: the plan",
         "0. No job queued or running in shared.job and crm.job, no wave open, no deploy in progress.",
         "1. Dry run (no switch, no model call):",
-        "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill",
+        "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass",
         "   Expect: CIS one hops line per family and DRY RUN; TripPlanner hops [acc3, acc1] (or [acc1] with acc3 in",
         "   not_drilled when its circuit is open) and blockers [];",
         "   CRM hops [acc1, own] and blockers [].",
+        "   The CRM side needs the CRM exec window (docs/ops/runbooks/crm-exec-break-glass.md, tech lead) and",
+        "   --crm-break-glass; without the window run `cis` and `tp` alone and note the CRM side as not run.",
         "2. Paid run, budgets stated by the operator (the whole drill below 0.05 USD):",
-        "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply "
+        "   python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass --apply "
         "--stop-usd-tp 0.02 --stop-usd-crm 0.02",
         "3. CIS: wait 5 minutes (connection registry cache), then tools/llm/gateway_status.py: same state as before.",
         "4. Ledger: shared.llm_call_log stages adhoc_aa1194 (CIS) and adhoc_aa1280_drill_tp (TripPlanner);",
@@ -295,11 +313,15 @@ def main(argv: Optional[list] = None, run: Run = subprocess.run) -> int:
     ap.add_argument("--function", help="the TripPlanner assembly Lambda (default: looked up)")
     ap.add_argument("--crm-script", type=Path, default=CRM_SCRIPT)
     ap.add_argument("--agency", help="synthetic Dev agency seed key of the CRM run (the script's default otherwise)")
+    ap.add_argument("--crm-break-glass", action="store_true",
+                    help="the CRM exec window is open (crm-exec-break-glass runbook): run the CRM side in local mode")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     if a.command == "plan":
         print(plan_text())
         return 0
+    if a.command in ("crm", "all") and not a.crm_break_glass:
+        raise SystemExit(CRM_WINDOW_REFUSAL)  # up front: no CIS switch and no TripPlanner call before the refusal
     if not 1 <= a.calls <= MAX_CALLS:
         ap.error(f"--calls must be 1..{MAX_CALLS}")
     now = datetime.now(timezone.utc)
@@ -314,7 +336,7 @@ def main(argv: Optional[list] = None, run: Run = subprocess.run) -> int:
     if a.command in ("crm", "all"):
         stop = a.stop_usd if a.command == "crm" else a.stop_usd_crm
         results.append(run_crm(run, apply=a.apply, calls=a.calls, stop_usd=stop, script=a.crm_script,
-                               agency=a.agency, out=out))
+                               agency=a.agency, out=out, break_glass=a.crm_break_glass))
     summary = summarise(results)
     (out / "summary.json").write_text(json.dumps(summary, indent=1), encoding="utf-8")
     (out / "report.md").write_text(report_md(results, now.strftime("%Y-%m-%d %H:%M UTC")), encoding="utf-8")

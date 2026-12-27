@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "description": "The one check register (AA-1473): every data sync and contract check of the platform's cross-app data, with its owner role, schedule and runner. A check failing is the owner role's to repair (its repair line is in the source). gate false: the count is reported, never a failure. Owner roles: the three roles of the team (tech lead, business owner, staff). List with: python3 tools/checks/register.py list (adds the last tour sync count of each check). Tests: tools/checks/test_register.py.",
+  "settings": {
+    "contract_minor_lag_days": {
+      "value": 14,
+      "default": 14,
+      "unit": "days",
+      "owner_role": "tech lead",
+      "meaning": "how many days a consumer may handle an older minor of a contract than the producer serves before the Contracts check goes red; the workflow input lag_days overrides it for one manual run"
+    }
+  },
+  "runners": {
+    "tour-sync-cis": "the root tool tools/tour-sync, query run in the CIS container by the orchestrator",
+    "tour-sync-crm": "the root tool tools/tour-sync, query run in the CRM container by the orchestrator",
+    "booking-job": "AA-Booking job bk_tour_sync_check in booking.job; the root tool reads its newest run (tools/tour-sync/checks/booking_scheduled_job.sql)",
+    "infra-schema-dump": "AA-CIS-Infra workflow DB Schema Dump",
+    "root-ci-contracts": "root workflow Contracts (.github/workflows/contracts.yml)"
+  },
+  "checks": [
+    {
+      "id": "cis_live_tour_source_trashed",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-cis",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "source": "tools/tour-sync/checks/cis_live_tour_source_trashed.sql",
+      "what": "no tour is live while its source tour is trashed, deleted or gone"
+    },
+    {
+      "id": "cis_live_tour_without_atoms",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-cis",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "source": "tools/tour-sync/checks/cis_live_tour_without_atoms.sql",
+      "what": "every live tour has at least one active atom of its own"
+    },
+    {
+      "id": "cis_tour_place_read_stale",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-cis",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "source": "tools/tour-sync/checks/cis_tour_place_read_stale.sql",
+      "what": "the stored places TripPlanner's country pages read match the catalogue places of each tour"
+    },
+    {
+      "id": "crm_tour_without_body",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-crm",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "moves_to": "a scheduled crm.job kind once the CRM command path into the services is closed (CRM check transport unchanged until then)",
+      "source": "tools/tour-sync/checks/crm_tour_without_body.sql",
+      "what": "every tour the agencies see in the CRM has its days"
+    },
+    {
+      "id": "booking_hotel_assignment_off_itinerary",
+      "owner_role": "staff",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_hotel_assignment_off_itinerary.sql",
+      "what": "no hotel AA assigned to a tour night sits on a night the tour no longer has, or at another destination"
+    },
+    {
+      "id": "booking_live_tour_without_days",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_live_tour_without_days.sql",
+      "what": "every live tour longer than one day has readable days in the catalogue"
+    },
+    {
+      "id": "booking_live_tour_without_plan",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_live_tour_without_plan.sql",
+      "what": "Booking has a trip plan for every live tour"
+    },
+    {
+      "id": "booking_night_mark_after_the_last_day",
+      "owner_role": "staff",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_night_mark_after_the_last_day.sql",
+      "what": "no 'no hotel' mark sits on a night the tour no longer has"
+    },
+    {
+      "id": "booking_page_days_differ_from_planner_days",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_page_days_differ_from_planner_days.sql",
+      "what": "the days on a tour page and the days the trip planner opens are the same"
+    },
+    {
+      "id": "booking_place_merged_away",
+      "owner_role": "staff",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_place_merged_away.sql",
+      "what": "no Booking hotel, service, add-on offer or supplier points at a place CIS merged into another"
+    },
+    {
+      "id": "booking_reference_price_differs",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_reference_price_differs.sql",
+      "what": "the reference price Booking shows equals the one of CIS"
+    },
+    {
+      "id": "booking_service_after_the_last_day",
+      "owner_role": "staff",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_service_after_the_last_day.sql",
+      "what": "no hotel or service sits on a day the tour no longer has"
+    },
+    {
+      "id": "booking_tour_address_shared",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_tour_address_shared.sql",
+      "what": "every live tour has its own web address on TripPlanner"
+    },
+    {
+      "id": "booking_tour_event_not_read",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_tour_event_not_read.sql",
+      "what": "Booking has read every tour event CIS sent more than one hour ago"
+    },
+    {
+      "id": "booking_tour_live_and_retired",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": true,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_tour_live_and_retired.sql",
+      "what": "no tour is live and retired at the same time in the catalogue the other apps read"
+    },
+    {
+      "id": "soft_key_trip_plans_tour",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": false,
+      "source": "docs/contracts/rules/soft-keys.v1.json (rendered by AA-Booking app/ops/soft_keys.py)",
+      "what": "orphan plans: Booking trip plans whose tour key CIS neither serves nor has retired (DM-4.2)"
+    },
+    {
+      "id": "soft_key_trip_case_legs_tour",
+      "owner_role": "tech lead",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": false,
+      "source": "docs/contracts/rules/soft-keys.v1.json (rendered by AA-Booking app/ops/soft_keys.py)",
+      "what": "orphan legs: keyed trip case legs whose tour key CIS neither serves nor has retired (DM-4.2)"
+    },
+    {
+      "id": "soft_key_nightly_dump",
+      "owner_role": "tech lead",
+      "runner": "infra-schema-dump",
+      "schedule": "nightly and after each migration apply (DB Schema Dump)",
+      "gate": false,
+      "source": "AA-CIS-Infra db/schema_dump.py SOFT_KEY_CHECKS",
+      "what": "the orphan rate of each soft key in the schema reference, section Soft-key orphans (against catalog.v_tour only)"
+    },
+    {
+      "id": "contract_minor_lag",
+      "owner_role": "tech lead",
+      "runner": "root-ci-contracts",
+      "schedule": "daily 03:17 UTC and on every pull request that changes docs/contracts",
+      "gate": true,
+      "source": "tools/contracts/minor_lag.py, declarations docs/contracts/rules/consumer-minors.v1.json",
+      "what": "no consumer handles an older minor of a contract than the producer serves for longer than the setting contract_minor_lag_days"
+    }
+  ]
+}

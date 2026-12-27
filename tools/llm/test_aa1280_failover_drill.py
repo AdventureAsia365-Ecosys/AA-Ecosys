@@ -86,7 +86,7 @@ class Base(unittest.TestCase):
 
 class TestAll(Base):
     def test_the_paid_run_reports_three_apps_and_the_total(self):
-        rc, run, summary = self.main("all", "--actor", "s306-test", "--apply", "--stop-usd-tp", "0.02",
+        rc, run, summary = self.main("all", "--actor", "s306-test", "--crm-break-glass", "--apply", "--stop-usd-tp", "0.02",
                                      "--stop-usd-crm", "0.02")
         self.assertEqual(rc, 0)
         self.assertEqual({k for k in summary if k != "total_spent_usd"}, set(drill.APPS))
@@ -100,6 +100,10 @@ class TestAll(Base):
         self.assertIn("DRILL_ACTOR=s306-test", cis)
         crm = run.exec_calls(drill.CRM_SERVICE)[0]
         self.assertIn("DRILL_APPLY=1", crm)
+        crm_env = [kw["env"] for c, kw in run.calls if kw.get("env", {}).get("ECSX_SERVICE") == drill.CRM_SERVICE][0]
+        self.assertEqual(crm_env["ECSX_MODE"], "local")  # the exec window, never the read-only one-off task
+        cis_env = [kw["env"] for c, kw in run.calls if kw.get("env", {}).get("ECSX_SERVICE") == drill.CIS_SERVICE][0]
+        self.assertNotIn("ECSX_MODE", cis_env)
         self.assertIn("DRILL_STOP_USD=0.02", crm)
         report = (self.out / "report.md").read_text()
         self.assertIn("| tripplanner | model-north | 1 | lead-aws | lead-aws | pass | 0.0004 |", report)
@@ -110,7 +114,7 @@ class TestAll(Base):
         tp_dry = {"status": 200, "dry_run": True, "hops": ["spare-aws", "lead-aws"], "bound_usd": 0.001,
                   "blockers": []}
         crm_dry = json.dumps({"dry_run": {"hops": ["a@x", "b@y"], "bound_usd": 0.002, "blockers": []}})
-        rc, run, summary = self.main("all", "--actor", "s306-test", run=FakeRun(tp_answer=tp_dry, crm=(crm_dry, 0)))
+        rc, run, summary = self.main("all", "--actor", "s306-test", "--crm-break-glass", run=FakeRun(tp_answer=tp_dry, crm=(crm_dry, 0)))
         self.assertEqual(rc, 0)
         self.assertNotIn("APPLY=1", run.exec_calls(drill.CIS_SERVICE)[0])
         self.assertFalse(any("DRILL_APPLY=1" in c for c in run.exec_calls(drill.CRM_SERVICE)))
@@ -119,7 +123,7 @@ class TestAll(Base):
         self.assertIn("dry run", (self.out / "report.md").read_text())
 
     def test_a_failing_app_makes_the_run_fail(self):
-        rc, _, summary = self.main("all", "--actor", "s306-test", "--apply", "--stop-usd-tp", "0.02",
+        rc, _, summary = self.main("all", "--actor", "s306-test", "--crm-break-glass", "--apply", "--stop-usd-tp", "0.02",
                                    "--stop-usd-crm", "0.02", run=FakeRun(crm=(CRM_OUT, 1)))
         self.assertEqual(rc, 1)
         self.assertFalse(summary["crm"]["ok"])
@@ -128,7 +132,8 @@ class TestAll(Base):
 
 class TestGuards(Base):
     def test_paid_sides_need_their_budget(self):
-        for args in (["tp", "--apply"], ["crm", "--apply"], ["all", "--actor", "x", "--apply", "--stop-usd-tp", "1"]):
+        for args in (["tp", "--apply"], ["crm", "--crm-break-glass", "--apply"],
+                     ["all", "--actor", "x", "--crm-break-glass", "--apply", "--stop-usd-tp", "1"]):
             with self.assertRaises(SystemExit):
                 self.main(*args)
 
@@ -147,7 +152,25 @@ class TestGuards(Base):
     def test_a_missing_crm_script_is_refused(self):
         self.script.unlink()
         with self.assertRaises(SystemExit):
-            self.main("crm")
+            self.main("crm", "--crm-break-glass")
+
+    def test_the_crm_side_is_refused_up_front_without_the_exec_window(self):
+        # AA-1440: ecsx sends aa-crm-* to the read-only one-off task; the drill needs the task role.
+        for args in (["crm"], ["crm", "--apply", "--stop-usd", "0.02"],
+                     ["all", "--actor", "x", "--apply", "--stop-usd-tp", "0.02", "--stop-usd-crm", "0.02"]):
+            run = FakeRun()
+            with self.assertRaises(SystemExit) as ctx:
+                drill.main([*args, "--out", str(self.out), "--crm-script", str(self.script)], run=run)
+            self.assertIn("crm-exec-break-glass", str(ctx.exception.code))
+            self.assertEqual(run.calls, [])  # nothing ran on any side, the CIS switches included
+        with self.assertRaises(SystemExit):
+            drill.run_crm(FakeRun(), apply=False, calls=1, stop_usd=None, script=self.script, agency=None,
+                          out=self.out)
+
+    def test_cis_and_tp_alone_need_no_window(self):
+        rc, run, summary = self.main("tp", "--apply", "--stop-usd", "0.02")
+        self.assertEqual(rc, 0)
+        self.assertEqual(set(summary) - {"total_spent_usd"}, {"tripplanner"})
 
     def test_plan_prints_and_calls_nothing(self):
         run = FakeRun()

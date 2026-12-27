@@ -1,0 +1,43 @@
+{
+  "contract": "catalog.tour.v1.4",
+  "expect": "valid",
+  "why": "Photo host cdn: the URLs are the files on the photos CDN",
+  "payload": {
+    "contract": "catalog.tour",
+    "version": 1.4,
+    "source_system": "cis",
+    "source_id": "5c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f",
+    "tour_id": "6d2e3f4a-5b6c-4d7e-9f8a-0b1c2d3e4f5a",
+    "slug": "lantern-walk-laos-5c1d2e3f",
+    "title": "Lantern Walk",
+    "country": "Laos",
+    "cover_photo_path": "/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+    "cover_url_large": "https://img.lumiguides.it.com/laos/zz_Sample-1-1600.webp?v=ab12cd34ef56",
+    "cover_url_medium": "https://img.lumiguides.it.com/laos/zz_Sample-1-960.webp?v=ab12cd34ef56",
+    "cover_url_small": "https://img.lumiguides.it.com/laos/zz_Sample-1-600.webp?v=ab12cd34ef56",
+    "photo_count": 1,
+    "published_at": "2026-12-20T03:00:00Z",
+    "updated_at": "2026-12-20T03:00:00Z",
+    "content_hash": "00000000000000000000000000000000",
+    "days": [
+      {
+        "day_number": 1,
+        "title": "Torvane",
+        "body": "Walk through the old streets of Torvane.",
+        "places": []
+      }
+    ],
+    "places": [],
+    "photos": [
+      {
+        "photo_id": "3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "path": "/content/photos/3f2b1c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d",
+        "url_large": "https://img.lumiguides.it.com/laos/zz_Sample-1-1600.webp?v=ab12cd34ef56",
+        "url_medium": "https://img.lumiguides.it.com/laos/zz_Sample-1-960.webp?v=ab12cd34ef56",
+        "url_small": "https://img.lumiguides.it.com/laos/zz_Sample-1-600.webp?v=ab12cd34ef56",
+        "place_label": "Torvane",
+        "position": 1
+      }
+    ]
+  }
+}

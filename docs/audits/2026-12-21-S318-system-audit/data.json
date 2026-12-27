@@ -1,0 +1,1776 @@
+{
+ "title": "Audit tổng thể hệ thống AA_Ecosys (S318)",
+ "date": "21/12/2026",
+ "verdict": "Nền kỹ thuật vững và có kiểm chứng trên Dev (khoảng 3/5), nhưng sản phẩm chưa bán được: 3/1.012 trip plan bán được hôm nay, chưa có đại lý pilot, ngày dữ liệu pilot chưa đặt; pilot 31/12 chỉ thực tế ở dạng 'pilot-ready trên Dev'.",
+ "conclusions": [
+  "Mức trưởng thành: luồng được định nghĩa, có guard và drill (khoảng 3/5); điểm gộp có trọng số: hoàn thiện 2,9, chất lượng 3,2, hiệu quả 2,7.",
+  "Pilot 31/12 với đại lý thật, dữ liệu thật, booking thật: không thực tế. Thực tế: diễn tập trọn chuỗi trên Dev với một đại lý tổng hợp, trên 30-50 tour do business owner chọn (ít nhất 10 tour bán được hôm nay); dữ liệu thật chuyển sang M5 khi GL-19 có ngày.",
+  "M-PILOT có thể lên 12/15 tiêu chí bằng việc của agent; 3 tiêu chí còn lại (tự duyệt của business owner, người dự phòng) cần người.",
+  "Rủi ro 1 (nghiêm trọng): không có hàng bán. 1.002/1.012 plan không có thành phần lẫn bản giá; kích hoạt 55 DMC mô phỏng sáng nay không làm tour nào bán được thêm, vì N3 đọc nhà cung cấp của thành phần, không đọc DMC vận hành.",
+  "Rủi ro 2 (cao): các bước cần người đứng yên từ 26/11: tự duyệt (AA-1158/AA-1189), người dự phòng (AA-1110), ISMS (AA-1166), DPA (GL-16); 10/11 dòng cổng trước dữ liệu pilot còn mở.",
+  "Rủi ro 3 (cao): nội dung cao cấp tự xuất bản mà không cổng nào giữ bài được; 16 lỗi / 97 tour chỉ lộ ra sau khi live; ảnh 26%, mục 'không bao gồm' 52%.",
+  "Đòn bẩy 1: một buổi owner cố định ngày trước 31/12 với phiếu điền sẵn (thị trường, 30-50 tour, GL-18/19, tự duyệt, người dự phòng, ký ISMS).",
+  "Đòn bẩy 2: sửa đường bán (N3 kiểm DMC vận hành, AA-1455; lưu DMC trên dòng báo giá; bản giá cho tập tour pilot) và đo bằng KPI sellable_today theo nước.",
+  "Đòn bẩy 3: đóng băng công cụ quy trình tới 31/12, ≥ 70% slot cho M-PILOT (AA-1329, AA-1332, AA-1456, AA-1443, AA-1440); bật cổng chất lượng rẻ (mẫu 5% mỗi wave, lật mã day-oracle)."
+ ],
+ "overall": {
+  "completeness": 2.9,
+  "quality": 3.2,
+  "efficiency": 2.7
+ },
+ "areas": [
+  {
+   "key": "writing",
+   "name": "Luồng viết nội dung (CIS)",
+   "completeness": 3.0,
+   "quality": 3.0,
+   "efficiency": 3.0,
+   "why": "Chuỗi Excel → S1 → review → publish → A3 → đồng bộ chạy hết và được tour-sync chứng minh, chi phí 0,03-0,06 USD/tour; nhưng không cổng LLM nào giữ bài được, nguồn mỏng, ~96k dòng cho 7 service viết và nhiều phần ngủ.",
+   "flows": [
+    {
+     "name": "Nhập tour từ Excel / S3",
+     "status": "complete",
+     "note": "27 sheet, 97 tour mới, 35 dòng bị từ chối (S313)."
+    },
+    {
+     "name": "Đồng bộ Google Sheets (CON-44)",
+     "status": "partial",
+     "note": "Script chạy tay, đối soát chỉ đọc; 48 tour còn thiếu; AA-1427 chờ content staff."
+    },
+    {
+     "name": "S1 viết lại catalogue (writer v2)",
+     "status": "complete",
+     "note": "97/97, 5,45 USD (S313); live 30 ngày 378 tour, 0,031 USD/tour."
+    },
+    {
+     "name": "Cổng chất lượng (validate / judge / repair)",
+     "status": "partial",
+     "note": "Judge tắt, day-oracle shadow từ 21/10, kiểm claim chỉ gỡ cờ."
+    },
+    {
+     "name": "Review Queue, attest, gửi duyệt",
+     "status": "complete",
+     "note": "Live: 75 chờ, 50 chưa giao, cũ nhất 74 ngày (gồm tour giữ theo chính sách)."
+    },
+    {
+     "name": "Publish, A3 atomize, lan truyền + tour-sync",
+     "status": "complete",
+     "note": "PASS 16/16 ngày 20/12; đóng wave trả 409 khi chưa qua; A3 chạy từng tour."
+    },
+    {
+     "name": "Bản cho đại lý (T2) và Content studio (T9)",
+     "status": "partial",
+     "note": "Chỉ tenant tổng hợp; writer blog quay về v13 sau proof r8 hỏng."
+    },
+    {
+     "name": "Ảnh tour và địa điểm",
+     "status": "partial",
+     "note": "245/952 tour live có ảnh (26%); 2.710 ảnh chưa nhập."
+    },
+    {
+     "name": "Đánh giá chất lượng viết (golden, regression)",
+     "status": "partial",
+     "note": "3 mẫu/writer, biên 4 claim; eval-regression chỉ test pipeline cũ."
+    },
+    {
+     "name": "LLM gateway, chi phí theo stage, wave rerun",
+     "status": "complete",
+     "note": "Ledger mỗi lần gọi; trần S1 theo ngày; wave chặn deploy và migrate."
+    },
+    {
+     "name": "Writing memory",
+     "status": "partial",
+     "note": "Phần chèn có; release 0 rỗng, khai thác đóng băng."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Tự xuất bản chỉ dựa cổng tất định; mọi công cụ LLM shadow hoặc tắt",
+     "severity": "high",
+     "note": "CW-1: judge tắt, day-oracle shadow, Jev chỉ 'accept' (không có ngưỡng reject). 16 lỗi / 97 tour lộ ra sau khi live. Làm: lật mã day-oracle đạt ≥ 0,70; mẫu 5% mỗi wave vào Review Queue."
+    },
+    {
+     "title": "Nguồn quá mỏng cho trang và ảnh mức pilot",
+     "severity": "high",
+     "note": "CW-2: exclusions 52%, giá 67%, thời điểm đẹp 9%, ảnh 26% (live). Làm: luật 'content-ready' theo tour, đếm theo nước, để business owner chọn tour pilot từ danh sách sẵn sàng."
+    },
+    {
+     "title": "Guard hứa bữa ăn không bao giờ giữ bài",
+     "severity": "medium",
+     "note": "CW-3: một lần viết lại rồi publish; MODES không có 'hold'. Làm: code tự sửa câu hoặc giữ bài; đo precision trước ($0)."
+    },
+    {
+     "title": "Kiểm claim LLM trên A1 có thể gỡ cờ số liệu và không bao giờ giữ",
+     "severity": "medium",
+     "note": "Bỏ sót được thêm: accept của Jev xoá cờ UNSUPPORTED_NUMBER; không có reject ceiling. Làm: bỏ override cho giá, thời lượng, số ngày, hoặc hiệu chỉnh ngưỡng reject."
+    },
+    {
+     "title": "Viết cho đại lý chỉ chạy trên tenant tổng hợp",
+     "severity": "medium",
+     "note": "CW-6: tenant_tour_pages ~0 dòng. Làm: diễn tập brand brief → 5 tour T2 + 2 blog T9 → review → WordPress thử."
+    },
+    {
+     "title": "Golden eval thiếu lực; workflow regression test pipeline đã bỏ",
+     "severity": "medium",
+     "note": "CW-5: biên tương đối, 6 mẫu cache trong cùng 1 USD; xoá hoặc trỏ eval-regression sang writer v2."
+    },
+    {
+     "title": "Ảnh phủ 26% và chờ đổi tên thư mục",
+     "severity": "medium",
+     "note": "CW-7: dùng bộ khớp có điểm (#1910) cho tập tour pilot, đặt KPI phủ ảnh."
+    },
+    {
+     "title": "Bề mặt code lớn, nhiều phần ngủ cho nhóm 3 người",
+     "severity": "medium",
+     "note": "CW-8: dọn S1 batch (giữ batch_prompt, nó nuôi T2 flag-fix và nhánh A+), eval-regression s1_old, mode T8/T9 hỏng; đóng băng writing memory."
+    },
+    {
+     "title": "quality_score 10/10 là 'qua validate', hiển thị như điểm chất lượng",
+     "severity": "low",
+     "note": "CW-4 (hạ xuống thấp): đổi nhãn thành 'số kiểm đã qua'."
+    }
+   ]
+  },
+  {
+   "key": "data",
+   "name": "Luồng dữ liệu và nền tảng dữ liệu",
+   "completeness": 3.3,
+   "quality": 3.6,
+   "efficiency": 3.2,
+   "why": "Quản trị schema chạy bằng máy, drift sạch, drill khôi phục đạt, contract có field policy; còn thiếu xoá dữ liệu khách ở Booking/TripPlanner, kiểm đồng bộ liên app chỉ khi agent chạy, DB chung chậm khi có wave AI.",
+   "flows": [
+    {
+     "name": "Migration: repo chủ → copy Infra → Apply",
+     "status": "complete",
+     "note": "Từ 01/12: 139 thành công / 0 lỗi; 92 bản copy do ci-bot."
+    },
+    {
+     "name": "Schema reference, drift, guard RLS",
+     "status": "complete",
+     "note": "Drift sạch (S300: 17 mở); 0 vi phạm chưa allowlist."
+    },
+    {
+     "name": "CIS → Booking catalogue",
+     "status": "complete",
+     "note": "Live: 952 = 952; bản catalogue CRM 952, cách 0,2 giờ."
+    },
+    {
+     "name": "CIS → Booking DMC vận hành (AA-1438)",
+     "status": "partial",
+     "note": "783 tour có supplier; Việc 11 M-PILOT chưa tick."
+    },
+    {
+     "name": "Booking → CIS nguồn cung",
+     "status": "partial",
+     "note": "View đã live, sổ contract vẫn ghi 'planned'."
+    },
+    {
+     "name": "Booking → CRM B2B",
+     "status": "complete",
+     "note": "Field policy chặn net và margin; đại lý tổng hợp."
+    },
+    {
+     "name": "CIS → TripPlanner read model địa điểm",
+     "status": "partial",
+     "note": "13.206 dòng; AA-1461 In Review; browse trượt p95 4 tuần."
+    },
+    {
+     "name": "TripPlanner → CRM lead",
+     "status": "complete",
+     "note": "Kỹ thuật xong; ~7 dòng outbox từ trước tới nay."
+    },
+    {
+     "name": "Kiểm đồng bộ tour liên app",
+     "status": "partial",
+     "note": "Booking/CRM chỉ khi agent gọi CLI."
+    },
+    {
+     "name": "Job runner theo chủ",
+     "status": "complete",
+     "note": "7 ngày: 29.890 thành công / 8 lỗi; 0 job quá hạn."
+    },
+    {
+     "name": "Retention TTL",
+     "status": "partial",
+     "note": "CIS và CRM chạy thật; ~25 dòng Booking/TripPlanner chưa có cửa sổ."
+    },
+    {
+     "name": "Xoá dữ liệu khách (DSAR) và saga xoá tenant",
+     "status": "partial",
+     "note": "DRY RUN đạt; GL-28 / AA-1443 còn mở; saga liên app chưa apply."
+    },
+    {
+     "name": "Sao lưu, PITR, copy khác vùng, khôi phục",
+     "status": "partial",
+     "note": "Drill đạt (17 phút PITR, 8,5 phút copy); mục tiêu khôi phục pilot chưa viết (GL-22)."
+    },
+    {
+     "name": "Chất lượng dữ liệu, khoá mềm",
+     "status": "partial",
+     "note": "Orphan check 1/~10 khoá; 60 plan Booking mồ côi (live)."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Xoá dữ liệu khách ở Booking / TripPlanner và saga xoá tenant liên app: còn mở",
+     "severity": "high",
+     "note": "DATA-01: xem GL-28, AA-1443. Dùng lại đường xoá tenant AA-1093 để thu nhỏ việc."
+    },
+    {
+     "title": "Khôi phục trước dữ liệu thật: còn mở",
+     "severity": "high",
+     "note": "DATA-02: xem GL-22, AA-1182."
+    },
+    {
+     "title": "Đồng bộ tour liên app chỉ được kiểm khi agent chạy CLI",
+     "severity": "medium",
+     "note": "DATA-03: chuyển check Booking/CRM thành job có lịch của từng chủ, trang tour-sync CIS đọc kết quả."
+    },
+    {
+     "title": "Kiểm khoá mềm phủ 1/~10 khoá liên app",
+     "severity": "medium",
+     "note": "DATA-04: sinh check từ sổ contract; tỷ lệ orphan > 0 là dòng RED. Live: 60 plan mồ côi."
+    },
+    {
+     "title": "Cô lập dữ liệu theo đại lý ở Booking: còn mở",
+     "severity": "medium",
+     "note": "DATA-05: xem bản riêng."
+    },
+    {
+     "title": "Sổ contract và data standards trễ so với thực tế",
+     "severity": "medium",
+     "note": "DATA-06: check_contracts.py đọc bản dump và báo lỗi khi lệch."
+    },
+    {
+     "title": "DB chung chậm cho mọi app khi có wave AI",
+     "severity": "medium",
+     "note": "DATA-07: DB time 26,4 → 52,1 s/giờ, C3 = 8 > 5; trần cho wave AI, probe fix ngay."
+    },
+    {
+     "title": "Cửa sổ lưu chưa quyết cho đa số bảng Booking / TripPlanner",
+     "severity": "medium",
+     "note": "DATA-08: một lượt quyết trên trang quyết định tuần."
+    },
+    {
+     "title": "pg_stat_statements bão hoà làm yếu số đo tuần",
+     "severity": "low",
+     "note": "Bỏ sót được thêm: chạy C4.3a (reset, nâng max)."
+    }
+   ]
+  },
+  {
+   "key": "booking",
+   "name": "Nghiệp vụ Booking (B2B)",
+   "completeness": 2.5,
+   "quality": 3.0,
+   "efficiency": 2.5,
+   "why": "Code cho gần hết chuỗi quote → hold → DMC → hoá đơn → chi trả → voucher → huỷ, guard trong DB và 4.300+ test; nhưng chưa có quyết toán, N3 bị bỏ qua ở đường giá tay, 3 plan bán được, mọi phê duyệt do danh tính E2E làm.",
+   "flows": [
+    {
+     "name": "Đọc catalogue từ CIS",
+     "status": "complete",
+     "note": "Live view, có test hiệu năng."
+    },
+    {
+     "name": "Cổng bán + N1-N3",
+     "status": "partial",
+     "note": "5 plan có cờ bán, 3 bán được hôm nay; N3 bỏ qua dòng giá tay; không kiểm lại khi hold/confirm."
+    },
+    {
+     "name": "Nhận và kích hoạt nhà cung cấp",
+     "status": "partial",
+     "note": "55 DMC mô phỏng kích hoạt sáng 21/12 (66 active); chưa có liên hệ, hợp đồng, ngân hàng."
+    },
+    {
+     "name": "DMC vận hành, nhiều DMC, khách sạn theo đêm",
+     "status": "partial",
+     "note": "Backend xong; màn staff (AA-1455) và bộ chọn CRM (AA-1456) chưa có."
+    },
+    {
+     "name": "Bản giá tour 2 năm và duyệt",
+     "status": "partial",
+     "note": "5 published, 24 withdrawn; 0 bản do business owner tự duyệt."
+    },
+    {
+     "name": "Quote → hold → yêu cầu DMC → giá cuối → AA xác nhận",
+     "status": "partial",
+     "note": "Diễn tập S308 35/35 (tổng hợp)."
+    },
+    {
+     "name": "Hoá đơn đại lý, thanh toán ghi tay, cổng chi trả",
+     "status": "partial",
+     "note": "Không cổng thanh toán, không PDF/e-mail hoá đơn; e-mail NCC về hộp staff ngoài prod."
+    },
+    {
+     "name": "Cổng trước chuyến, voucher, vòng đời",
+     "status": "partial",
+     "note": "Có code; diễn tập chưa phủ."
+    },
+    {
+     "name": "Đại lý huỷ có chuyển phí DMC",
+     "status": "partial",
+     "note": "TC-000064: phí 864 USD chuyển cho đại lý (tổng hợp)."
+    },
+    {
+     "name": "Đóng case và quyết toán (AA-1364)",
+     "status": "missing",
+     "note": "Case thành completed theo ngày, dù còn nợ."
+    },
+    {
+     "name": "Điều khoản đại lý",
+     "status": "partial",
+     "note": "Chung; chưa ghi nhận ký theo đại lý."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "N3 bị bỏ qua với tour giá từ bản giá tay",
+     "severity": "high",
+     "note": "BK-01: quotes.py truyền None cho dòng giá tay; không kiểm trạng thái DMC vận hành. Tech lead chốt hôm nay: chặn bán khi DMC chưa active (AA-1455)."
+    },
+    {
+     "title": "Chỉ 3/1.012 plan bán được; 1.002 không có thành phần lẫn bản giá",
+     "severity": "high",
+     "note": "Bỏ sót được thêm (S318): business owner chọn 30-50 tour và publish bản giá; KPI tour pilot bán được."
+    },
+    {
+     "title": "Chưa booking thật nào chạy được hết chuỗi",
+     "severity": "high",
+     "note": "BK-02: e-mail NCC và đại lý chuyển về hộp staff ngoài prod; Booking không nằm trong phạm vi pilot ADR 0019 d16. Tech lead quyết Booking có trong pilot 31/12 không."
+    },
+    {
+     "title": "Mọi phê duyệt phụ thuộc hai Admin; business owner chưa duyệt lần nào",
+     "severity": "high",
+     "note": "BK-03: buổi owner trước dữ liệu thật; màn duyệt hàng loạt."
+    },
+    {
+     "title": "Kích hoạt nhà cung cấp chỉ kiểm trạng thái",
+     "severity": "medium",
+     "note": "Bỏ sót được thêm: DMC 'active' có thể thiếu liên hệ, hợp đồng, ngân hàng; N3 qua không có nghĩa là đặt được. Thêm kiểm sẵn sàng khi kích hoạt."
+    },
+    {
+     "title": "DMC của tour giá tay đọc lại lúc Generate, không lưu trên dòng báo giá",
+     "severity": "medium",
+     "note": "BK-06: đổi hoặc undo DMC khi đang có hold không bị chặn."
+    },
+    {
+     "title": "Chưa có đóng case và quyết toán",
+     "severity": "medium",
+     "note": "BK-04 / AA-1364: checklist quyết toán → settled, tile trên Today của owner."
+    },
+    {
+     "title": "Nhiều DMC và khách sạn theo đêm chỉ có API",
+     "severity": "medium",
+     "note": "BK-05: AA-1455 + AA-1456 + AA-1457 thành một bản phát hành."
+    },
+    {
+     "title": "Diễn tập B2B cũ và chưa tới các bước sau bán",
+     "severity": "medium",
+     "note": "BK-07: lần chạy đủ cuối S308 35/35; thêm bước 11-14, chạy hằng tuần."
+    },
+    {
+     "title": "'AA không gánh phí DMC' còn đường lọt",
+     "severity": "medium",
+     "note": "BK-08: bắt buộc bậc huỷ khi publish hợp đồng; hiện số bị gánh trên lợi nhuận case."
+    },
+    {
+     "title": "Tải quản trị cao: 89 tham số chính sách giá",
+     "severity": "medium",
+     "note": "BK-09: tách ~15 tham số kinh doanh cho owner duyệt, phần còn lại kỹ thuật."
+    }
+   ]
+  },
+  {
+   "key": "partner",
+   "name": "CRM đại lý, TripPlanner và trang thương mại",
+   "completeness": 3.0,
+   "quality": 3.3,
+   "efficiency": 2.5,
+   "why": "Đại lý làm được gần hết việc trên Dev (diễn tập 37/37, walk rò rỉ từng lá JSON) nhưng chỉ trên đại lý tổng hợp; trang trip chưa sẵn sàng, CRM chậm 2 minor contract, ~110k dòng Python và 526 route cho 0 đại lý thật.",
+   "flows": [
+    {
+     "name": "Cấp tài khoản đại lý",
+     "status": "partial",
+     "note": "Chỉ qua API, hai lời mời, runbook chưa chạy; Dev cho 1 đại lý pilot."
+    },
+    {
+     "name": "Mời, đăng nhập, mật khẩu, thu hồi phiên",
+     "status": "partial",
+     "note": "AA-1276/1399/1441 xong; đại lý tổng hợp."
+    },
+    {
+     "name": "Lead → pipeline",
+     "status": "partial",
+     "note": "~849 trip trên đại lý tổng hợp."
+    },
+    {
+     "name": "Báo giá bằng giá AA",
+     "status": "partial",
+     "note": "Chưa thấy net trước khi thêm (AA-1332); chưa đọc phương án giá 1.24 (AA-1456)."
+    },
+    {
+     "name": "Đề xuất → chấp nhận → hold → cọc → AA xác nhận → hoá đơn",
+     "status": "partial",
+     "note": "Diễn tập 37/37 (S307)."
+    },
+    {
+     "name": "Huỷ có chuyển phí DMC",
+     "status": "partial",
+     "note": "Walk trên Dev."
+    },
+    {
+     "name": "Hoá đơn, thanh toán khách, hoàn tiền",
+     "status": "partial",
+     "note": "Thủ công hoặc VNPay; Stripe tạm dừng."
+    },
+    {
+     "name": "Content studio trong CRM web",
+     "status": "partial",
+     "note": "Một cửa, CRM-first; E2E 3/3."
+    },
+    {
+     "name": "Đại lý chọn phương án giá nhiều DMC",
+     "status": "missing",
+     "note": "Booking phục vụ 1.24 từ 19/12; CRM chưa đọc (tiềm ẩn)."
+    },
+    {
+     "name": "Planner white-label → lead CRM",
+     "status": "partial",
+     "note": "Có; ~7 dòng outbox; chưa có trình sửa theme."
+    },
+    {
+     "name": "Lập kế hoạch chuyến (TripPlanner demo)",
+     "status": "partial",
+     "note": "GL-12 p95 487 ms; read model In Review."
+    },
+    {
+     "name": "Trang thương mại",
+     "status": "partial",
+     "note": "Tĩnh, noindex, demo qua mailto, giá chép tay 03/12."
+    },
+    {
+     "name": "Form hỏi hàng trên site, tự đăng ký",
+     "status": "missing",
+     "note": "Chờ luật sư (AA-1348); tự đăng ký chủ ý không làm."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Không gian báo giá của đại lý chưa sẵn sàng pilot",
+     "severity": "high",
+     "note": "CRM-TP-03: AA-1329 Todo, AA-1332 Backlog; trang trip gọi tới 19 request mỗi lần mở, 7 là danh sách toàn tenant."
+    },
+    {
+     "title": "CRM chậm booking.b2b.v1 hai minor; 1.24 đã live ở Booking",
+     "severity": "medium",
+     "note": "CRM-TP-02 (hạ xuống vừa, tiềm ẩn): AA-1456 xếp S318; giá 'từ' dùng min thay vì phương án mặc định."
+    },
+    {
+     "title": "Pilot với dữ liệu khách thật phụ thuộc nhóm cổng M5",
+     "severity": "medium",
+     "note": "CRM-TP-01 (hạ xuống vừa): quyết định đã ghi trong M-PILOT/M5; xem AA-1440, AA-1054, AA-1443, AA-1352."
+    },
+    {
+     "title": "Onboarding đại lý chỉ tech lead làm được, hai bước, chưa diễn tập",
+     "severity": "medium",
+     "note": "CRM-TP-04: chạy runbook trên đại lý tổng hợp; gộp thành một thao tác Tenant 360."
+    },
+    {
+     "title": "E2E Partner đỏ ~22% lượt, quarantine rỗng",
+     "severity": "medium",
+     "note": "CRM-TP-05: 12/54 lượt 10-21/12 (S300: 16,7%); một danh tính mỗi spec."
+    },
+    {
+     "title": "Phạm vi CRM quá lớn so với một đại lý pilot",
+     "severity": "medium",
+     "note": "CRM-TP-07: đóng băng module mới; ≥ 70% slot CRM cho báo giá / giá AA / trang trip."
+    },
+    {
+     "title": "AI của CRM cho dữ liệu đại lý thật: chờ quyết định tài khoản",
+     "severity": "medium",
+     "note": "Bỏ sót được thêm; xem OC-029."
+    },
+    {
+     "title": "Thanh toán thẻ chỉ qua cổng Việt Nam",
+     "severity": "low",
+     "note": "CRM-TP-08: xác nhận thị trường pilot; nếu ngoài VN thì Stripe Connect BYO (AA-980) hoặc ghi 'chỉ chuyển khoản' trong thư pilot."
+    }
+   ]
+  },
+  {
+   "key": "platform",
+   "name": "Nền tảng, định danh, vận hành",
+   "completeness": 3.0,
+   "quality": 3.3,
+   "efficiency": 3.0,
+   "why": "Rollback tự động sau deploy, drill DRL-01..07, guard đêm xanh, chi phí hạ tầng thấp; các kiểm soát trước dữ liệu thật, liên tục vận hành và prod (M5) còn mở.",
+   "flows": [
+    {
+     "name": "Đăng nhập staff CIS / Booking",
+     "status": "partial",
+     "note": "Còn mở, xem GL-25."
+    },
+    {
+     "name": "Đăng nhập thành viên đại lý (CRM / portal)",
+     "status": "complete",
+     "note": "ADR 0006f Accepted; Dev."
+    },
+    {
+     "name": "Truy cập máy-máy và probe vận hành",
+     "status": "complete",
+     "note": ""
+    },
+    {
+     "name": "Phân quyền theo vai trò, tab theo vai trò",
+     "status": "complete",
+     "note": "M-ROLES xong."
+    },
+    {
+     "name": "Danh tính E2E tách khỏi dữ liệu pilot",
+     "status": "partial",
+     "note": "Còn mở, xem AA-1054, GL-24."
+    },
+    {
+     "name": "Giao hàng: PR → CI → merge queue → deploy → verify → rollback",
+     "status": "partial",
+     "note": "Từ 07/12: CIS API 60/60, Booking 44/44, CIS admin 50/60; Lambda TripPlanner chưa có rollback tự động."
+    },
+    {
+     "name": "Cảnh báo → báo → xử lý",
+     "status": "partial",
+     "note": "Còn mở, xem AA-1454, GL-05."
+    },
+    {
+     "name": "Sự cố và trang trạng thái",
+     "status": "partial",
+     "note": "Drill SEV2 khai báo trong 1 phút; tabletop chưa chạy."
+    },
+    {
+     "name": "Sao lưu và khôi phục",
+     "status": "partial",
+     "note": "Drill đạt; GL-22 chưa viết."
+    },
+    {
+     "name": "Quản lý chi phí",
+     "status": "partial",
+     "note": "7 budget dưới hạn; tháng 12 ~182/300 USD; kịch bản sau credit (OC-111) chưa có."
+    },
+    {
+     "name": "Ký tuân thủ (ISMS, DPA)",
+     "status": "partial",
+     "note": "Bản nháp có; chưa ký (AA-1166, GL-16)."
+    },
+    {
+     "name": "Liên tục: người thứ hai vận hành được",
+     "status": "missing",
+     "note": "AA-1110; tài liệu có, chưa chạy."
+    },
+    {
+     "name": "Cổng go-live cho ngày dữ liệu pilot",
+     "status": "partial",
+     "note": "5/26 dòng có bằng chứng (28 dòng gồm GL-18/19); GL-18/19 trống."
+    },
+    {
+     "name": "Prod (M5)",
+     "status": "missing",
+     "note": "Deploy Prod là khung từ chối mọi lượt chạy; P0 chưa bắt đầu."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Cổng dữ liệu pilot: 13 dòng hạn 31/12 chưa có bằng chứng, GL-18/19 trống",
+     "severity": "high",
+     "note": "PLT-01: tách theo người làm được; agent làm ngay GL-21, GL-24, GL-28; owner gom vào một buổi."
+    },
+    {
+     "title": "Kiểm soát truy cập và xác thực trước dữ liệu thật: còn mở",
+     "severity": "high",
+     "note": "PLT-02, PLT-03: xem AA-1440, AA-1054, GL-25."
+    },
+    {
+     "title": "Phát hiện và phản hồi cảnh báo ngoài phiên: còn mở",
+     "severity": "high",
+     "note": "PLT-04: xem AA-1454, GL-05."
+    },
+    {
+     "title": "Liên tục vận hành: bus factor 1, chưa từng vận hành không có agent",
+     "severity": "medium",
+     "note": "PLT-06: xem AA-1110."
+    },
+    {
+     "title": "Credit hết 31/12, kịch bản không tài trợ chưa bắt đầu",
+     "severity": "medium",
+     "note": "PLT-07: OC-111/112/113; đối soát hoá đơn AI (AA-1279)."
+    },
+    {
+     "title": "Prod (M5) chưa bắt đầu và chồng lên vận hành pilot",
+     "severity": "medium",
+     "note": "PLT-08: làm P0 ngay (0 USD, không đổi Dev)."
+    },
+    {
+     "title": "Khoảng trống giao hàng mang từ S300",
+     "severity": "low",
+     "note": "PLT-09: Lambda TripPlanner có version nhưng chưa có alias và rollback tự động; smoke test admin phụ thuộc dữ liệu catalogue."
+    },
+    {
+     "title": "Nhịp quản lý lỗ hổng chậm lại",
+     "severity": "low",
+     "note": "PLT-10: thiếu bản triage tháng 12; xem bản riêng."
+    }
+   ]
+  },
+  {
+   "key": "readiness",
+   "name": "Sẵn sàng pilot và trạng thái live",
+   "completeness": 2.5,
+   "quality": 3.0,
+   "efficiency": 2.5,
+   "why": "Live sạch (8/8 ECS, migration khớp main, 0 alarm, chi phí thấp); nhưng hàng bán được ~0, GL-18/19 trống, 10/11 dòng cổng dữ liệu pilot mở, và cách hiểu của nhóm về cổng bán sai một chỗ.",
+   "flows": [
+    {
+     "name": "Quản trị go / no-go (ngày cổng, milestone)",
+     "status": "partial",
+     "note": "5/26 đạt; GL-18/19 trên agenda owner từ 12/12."
+    },
+    {
+     "name": "Catalogue → tour publish → Booking / TripPlanner / CRM",
+     "status": "complete",
+     "note": "Tour-sync PASS 16/16; ba nguồn cùng 952."
+    },
+    {
+     "name": "Tour → DMC (gợi ý, xác nhận, kích hoạt)",
+     "status": "partial",
+     "note": "Kích hoạt DMC không làm tour bán được: cần thành phần hoặc gói DMC + bản giá."
+    },
+    {
+     "name": "Thiết lập giá → duyệt → bán được → đại lý thấy giá",
+     "status": "partial",
+     "note": "7 plan có giá B2B hôm nay, 3 bán được."
+    },
+    {
+     "name": "Business owner duyệt tiền",
+     "status": "partial",
+     "note": "AA-1158 In Review, AA-1189 Todo; E2E chứng minh luồng."
+    },
+    {
+     "name": "Chuyển sang ngày dữ liệu pilot",
+     "status": "partial",
+     "note": "Thứ tự công tắc chưa viết (PR-12)."
+    },
+    {
+     "name": "Hiệu năng (load và DB)",
+     "status": "partial",
+     "note": "GL-12 đạt; fix W52 kiểm lại ở W53 (27/12)."
+    },
+    {
+     "name": "Liên tục (người giữ khoá thứ hai, người dự phòng)",
+     "status": "missing",
+     "note": "Tài liệu có, chưa chạy (AA-1110)."
+    },
+    {
+     "name": "Ký pháp lý và bảo mật trước dữ liệu thật",
+     "status": "partial",
+     "note": "Bản nháp có; chưa ký, chưa qua luật sư."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Không có hàng bán và chưa có phạm vi pilot, 10 ngày trước mốc",
+     "severity": "critical",
+     "note": "PR-01: 3/1.012 plan bán được hôm nay (S300: 3/892). Business owner chọn thị trường và tour; agent đưa tập tour tới 'bán được hôm nay'."
+    },
+    {
+     "title": "Hiểu sai cổng bán: kích hoạt DMC không làm tour bán được",
+     "severity": "high",
+     "note": "Bỏ sót được thêm: N3 đọc nhà cung cấp của thành phần; cần gói DMC hoặc thành phần có giá + bản giá được duyệt. Live: 784 plan có DMC active, 5 có cờ bán."
+    },
+    {
+     "title": "GL-18/19 trống; 13 dòng hạn 31/12 không bằng chứng",
+     "severity": "high",
+     "note": "PR-02: dời dòng phụ thuộc prod hoặc luật sư (GL-02, GL-26, GL-14) sang GL-18."
+    },
+    {
+     "title": "Điều kiện cần người đứng yên từ tháng 11",
+     "severity": "high",
+     "note": "PR-03: GL-16, AA-1166, GL-25, OC-029, AA-1110 trong một buổi owner."
+    },
+    {
+     "title": "Việc cổng mà agent đóng được chưa được xếp lịch",
+     "severity": "high",
+     "note": "PR-04: AA-1443 (GL-28), AA-1440 trước lane tính năng."
+    },
+    {
+     "title": "Tiêu chí M-PILOT đóng theo issue, không theo kết quả",
+     "severity": "medium",
+     "note": "PR-05: Việc 11 cần số đo kết quả; AA-1455/1456 phải về M-PILOT hoặc ghi rõ sau pilot."
+    },
+    {
+     "title": "Việc 10 (trang trip CRM 5 tab) chưa bắt đầu",
+     "severity": "medium",
+     "note": "PR-06: giao slot nặng kế tiếp hoặc ghi quyết định cắt phạm vi trên trang quyết định 25/12."
+    },
+    {
+     "title": "Fix hiệu năng chỉ kiểm lại ở W53",
+     "severity": "medium",
+     "note": "PR-09: probe 4 câu đã sửa ngay."
+    },
+    {
+     "title": "Chi phí sau khi hết credit chưa biết",
+     "severity": "medium",
+     "note": "PR-10: OC-111 tuần này, đưa số vào báo cáo owner."
+    },
+    {
+     "title": "Cổng N1-N5 chỉ ở dòng tailor-made khi báo giá",
+     "severity": "medium",
+     "note": "Bỏ sót được thêm: khởi hành cố định không kiểm, hold / confirm không kiểm lại."
+    }
+   ]
+  },
+  {
+   "key": "process",
+   "name": "Quy trình giao hàng và hiệu quả",
+   "completeness": 3.5,
+   "quality": 3.5,
+   "efficiency": 2.5,
+   "why": "Vòng lõi chặt và đo được (first-pass 76-94%, 0 revert, WIP 4-5, token mỗi phiên giảm 3×); nhưng công cụ quy trình +31,8k dòng trong 21 ngày, lane guard lặp mỗi phiên, slot không ưu tiên pilot.",
+   "flows": [
+    {
+     "name": "Bắt đầu phiên (snapshot → đề xuất → duyệt)",
+     "status": "complete",
+     "note": "3-4 lệnh snapshot; duyệt trong 10-15 phút."
+    },
+    {
+     "name": "Chạy lane (context pack → làm → review độc lập → kiểm)",
+     "status": "complete",
+     "note": "Trung vị lane 49 → 29 phút."
+    },
+    {
+     "name": "Ship tới Done (merge queue → deploy → verify live)",
+     "status": "complete",
+     "note": "First-pass 76-94% (S313-S317); 0 revert ở 6 repo từ 01/12."
+    },
+    {
+     "name": "Đóng phiên",
+     "status": "partial",
+     "note": "50-95 phút (mục tiêu ≤ 30); snapshot đóng chạy trước PR đóng."
+    },
+    {
+     "name": "Bài học → guard",
+     "status": "partial",
+     "note": "12-22 bài học/phiên; 21 dòng GRD mở."
+    },
+    {
+     "name": "Backlog, WIP, giới hạn Linear Free",
+     "status": "complete",
+     "note": "WIP 5/8; 96 issue mở trong plan.json."
+    },
+    {
+     "name": "Ưu tiên pilot trước",
+     "status": "partial",
+     "note": "5/6 lane S318 mang nhãn 'later'; AA-1329 xếp cuối."
+    },
+    {
+     "name": "Quyết định của người và bước chờ",
+     "status": "partial",
+     "note": "Danh sách chờ 79 → 8 dòng; hai tiêu chí pilot cần người còn mở."
+    },
+    {
+     "name": "Báo cáo cho bên liên quan (Jira)",
+     "status": "complete",
+     "note": "Nháp có bảng bằng chứng; lỗi câu khi gỡ ID (DP-13)."
+    },
+    {
+     "name": "Đo quy trình",
+     "status": "partial",
+     "note": "Trường thiếu theo phiên; log guard không có timestamp."
+    },
+    {
+     "name": "Liên tục khi không có agent",
+     "status": "missing",
+     "note": "run-without-agent.md vẫn UNTESTED."
+    },
+    {
+     "name": "Máy trạm và năng lực",
+     "status": "partial",
+     "note": "WSL 8 GB từ 20/12; RAM chặn ship trong S318."
+    }
+   ],
+   "top_issues": [
+    {
+     "title": "Việc quy trình và guard chen chỗ tiêu chí pilot",
+     "severity": "high",
+     "note": "DP-01: đóng băng tới 31/12; validator RED khi < 70% slot là M-PILOT/M5."
+    },
+    {
+     "title": "Liên tục khi không có agent chưa từng thử",
+     "severity": "high",
+     "note": "DP-02: drill runbook-only 60-90 phút với người dự phòng; cùng buổi với owner (AA-1110)."
+    },
+    {
+     "title": "Việc nuôi pilot bị gắn nhãn 'later'",
+     "severity": "medium",
+     "note": "Bỏ sót được thêm: gắn lại M-PILOT đầu phiên trước khi đo tỷ lệ slot."
+    },
+    {
+     "title": "Công cụ quy trình quá lớn và còn lớn nhanh",
+     "severity": "medium",
+     "note": "DP-03: ~39,5k dòng không tính test; ngân sách 'không tăng ròng' tới pilot."
+    },
+    {
+     "title": "Vòng bài học → guard chạy không kịp",
+     "severity": "medium",
+     "note": "DP-04: chỉ guard lỗi lặp ≥ 2 hoặc chạm tiền/dữ liệu/bảo mật; tối đa 1 lane guard/tuần."
+    },
+    {
+     "title": "Log guard không cho tỷ lệ chặn nhầm",
+     "severity": "medium",
+     "note": "DP-05: một hàm ghi chung có ts/session/lane/quyết định; test ghi ra file tạm."
+    },
+    {
+     "title": "Ma sát máy trạm là nguồn chặn lớn nhất; WSL 8 GB",
+     "severity": "medium",
+     "note": "DP-06 + bỏ sót: Bash chạy bằng bash, helper chờ pid, cap lane theo RAM, test đầy đủ đẩy lên CI."
+    },
+    {
+     "title": "Ngân sách lane chỉ tham khảo, thường vượt",
+     "severity": "medium",
+     "note": "DP-08: dừng lane ở 1,5× ngân sách để điều phối quyết."
+    },
+    {
+     "title": "Nhịp 7 ngày, 13-15 giờ dựa trên một người",
+     "severity": "medium",
+     "note": "DP-10: phiên cuối tuần chạy vận hành theo lịch; trần giờ có người."
+    }
+   ]
+  }
+ ],
+ "live": [
+  {
+   "label": "Tour live (catalog.v_tour)",
+   "value": "952",
+   "note": "Khớp CIS published active và bản catalogue của CRM (952, cách 0,2 giờ); 61 tour inactive."
+  },
+  {
+   "label": "Trip plan bán được hôm nay",
+   "value": "3 / 1.012",
+   "note": "Cờ bán + giá B2B hiệu lực + DMC active. 5 có cờ bán, 7 có giá B2B hôm nay. S300: 3/892."
+  },
+  {
+   "label": "Plan không thành phần, không bản giá",
+   "value": "1.002",
+   "note": "Nút thắt thật của việc bán: thiếu thành phần hoặc bản giá, không phải thiếu DMC."
+  },
+  {
+   "label": "Plan có DMC vận hành active",
+   "value": "784",
+   "note": "Chỉ 5 trong số đó có cờ bán; 228 plan chưa có DMC."
+  },
+  {
+   "label": "Nhà cung cấp active",
+   "value": "66",
+   "note": "56 DMC; 55 DMC mô phỏng kích hoạt sáng nay; 9 inactive."
+  },
+  {
+   "label": "Plan mồ côi (không còn tour)",
+   "value": "60",
+   "note": "Khoá mềm chưa được check nào đếm (DM-4.2)."
+  },
+  {
+   "label": "Tour live có ảnh",
+   "value": "26%",
+   "note": "245/952; 707 không ảnh, 172 có ≥ 10 ảnh."
+  },
+  {
+   "label": "Tour có mục 'không bao gồm'",
+   "value": "52%",
+   "note": "Giá 67%, thời điểm đẹp 9%, inclusions 85%, nối nhà cung cấp 82%."
+  },
+  {
+   "label": "Review Queue chờ",
+   "value": "75",
+   "note": "50 chưa giao, cũ nhất 74 ngày (gồm tour giữ theo chính sách)."
+  },
+  {
+   "label": "Bản giá published",
+   "value": "5",
+   "note": "24 withdrawn, 6 draft, 1 pending; 0 bản do business owner tự duyệt."
+  },
+  {
+   "label": "Trip case B2B",
+   "value": "46",
+   "note": "42 từ đại lý tổng hợp; 10 completed, 30 cancelled; 0 case pilot."
+  },
+  {
+   "label": "Tenant pilot",
+   "value": "0",
+   "note": "10 demo tổng hợp, 4 agency đang phục vụ (dữ liệu mô phỏng), 6 đang offboarding."
+  },
+  {
+   "label": "Chi LLM tháng 12 (tới 21/12)",
+   "value": "27,12 USD",
+   "note": "Tháng 11: 53,37 USD. S1 30 ngày: 0,031 USD/tour (378 tour)."
+  },
+  {
+   "label": "Job 7 ngày (CIS + Booking + CRM)",
+   "value": "29.890",
+   "note": "8 lỗi, đều ở CIS; 0 job quá hạn trong hàng đợi."
+  }
+ ],
+ "mechanisms": [
+  {
+   "name": "S1 writer v2 + fact sheet do code dựng",
+   "designed_for": "Viết Master chỉ từ dữ kiện nguồn, chi phí cố định",
+   "observed": "97/97, 0 giá bịa, 0 sai số ngày; 1 ngày mất, 3 bữa bị hứa, 4 câu lộ nguồn (đã sửa)",
+   "verdict": "keep",
+   "upgrade": "Chạy lại copy guard ($0) trên mọi tour live sau mỗi lần đổi prompt hoặc guard, thành bước chuẩn của wave"
+  },
+  {
+   "name": "Copy guard tất định",
+   "designed_for": "Chặn lỗi đã biết bằng code trước khi publish",
+   "observed": "Phần lớn enforce; hứa bữa ăn chỉ viết lại một lần, không bao giờ giữ",
+   "verdict": "adjust",
+   "upgrade": "Giữ bài hoặc code tự sửa câu sau một lần viết lại hỏng"
+  },
+  {
+   "name": "Judge LLM, brand-fit, quality_score",
+   "designed_for": "Chấm giọng và gate publish",
+   "observed": "Judge tắt; điểm 10/10 là 'qua validate', hiển thị như điểm chất lượng",
+   "verdict": "adjust",
+   "upgrade": "Đổi nhãn 'số kiểm đã qua'; gỡ code gate sẽ không bật trước kappa ≥ 0,6"
+  },
+  {
+   "name": "Day oracle",
+   "designed_for": "Bắt ngày trùng, lệch thứ tự, thiếu, thừa",
+   "observed": "Mọi mã shadow từ 21/10, chưa đọc precision",
+   "verdict": "adjust",
+   "upgrade": "Chạy báo cáo ($0), lật mã đạt ≥ 0,70, xoá mã không bắn"
+  },
+  {
+   "name": "Tour-sync (job CIS + CLI gốc + hook)",
+   "designed_for": "Chứng minh dữ liệu dẫn xuất theo kịp bài đang phục vụ",
+   "observed": "Tốt cho CIS; Booking/CRM chỉ khi agent gọi; hai bộ code trùng",
+   "verdict": "adjust",
+   "upgrade": "Mỗi chủ một job check có lịch; một sổ check; CLI chỉ điều phối"
+  },
+  {
+   "name": "Review Queue + attest + gửi duyệt",
+   "designed_for": "Quyết định của người với bài bị giữ hoặc bị sửa",
+   "observed": "Công cụ tốt; tour tự xuất bản không qua người",
+   "verdict": "keep",
+   "upgrade": "Mẫu 5% tour tự xuất bản mỗi wave và mọi tour pilot vào tab Ready"
+  },
+  {
+   "name": "Writing memory",
+   "designed_for": "Học từ chỉnh sửa của reviewer",
+   "observed": "~12,4k dòng, release 0 rỗng",
+   "verdict": "not_fit",
+   "upgrade": "Gác tới khi có chỉnh sửa thật trên nội dung pilot"
+  },
+  {
+   "name": "Cổng N1-N3 khi báo giá",
+   "designed_for": "Không bán tour AA không đặt được",
+   "observed": "Bỏ qua dòng giá tay; không kiểm DMC vận hành; không kiểm lại khi hold/confirm",
+   "verdict": "adjust",
+   "upgrade": "Kiểm trạng thái DMC vận hành (AA-1455); kiểm lại khi hold và confirm"
+  },
+  {
+   "name": "Maker-checker, chỉ Admin duyệt",
+   "designed_for": "Kiểm soát hai người với tiền, giá, nhà cung cấp",
+   "observed": "Guard DB kỹ; người duyệt thật chưa từng duyệt",
+   "verdict": "adjust",
+   "upgrade": "Buổi owner trước booking thật; màn duyệt hàng loạt; tuổi hàng chờ trên Today"
+  },
+  {
+   "name": "Chuyển phí huỷ DMC cho đại lý",
+   "designed_for": "AA không bao giờ gánh phí DMC",
+   "observed": "Đúng ở đường chính; lọt khi thiếu bậc huỷ hoặc vượt tổng booking",
+   "verdict": "adjust",
+   "upgrade": "Bắt buộc bậc huỷ khi publish hợp đồng; hiện số bị gánh"
+  },
+  {
+   "name": "Lọc dữ liệu B2B (DMC ẩn)",
+   "designed_for": "Đại lý không bao giờ biết nhà cung cấp",
+   "observed": "Test OpenAPI, schema, walk từng lá JSON",
+   "verdict": "keep",
+   "upgrade": "Walk rò rỉ theo lịch tuần và mỗi minor contract"
+  },
+  {
+   "name": "booking.b2b.v1 + reader dễ dãi ở CRM",
+   "designed_for": "Booking thêm trường không làm vỡ CRM",
+   "observed": "Dễ dãi che độ trễ: CRM ~1.22, Booking 1.24",
+   "verdict": "adjust",
+   "upgrade": "Mỗi bên tiêu thụ khai minor đang xử lý; CI đỏ khi trễ quá N ngày"
+  },
+  {
+   "name": "Cổng go-live + CI + lịch vận hành",
+   "designed_for": "Mọi điều kiện có bằng chứng và hạn",
+   "observed": "5/26 đạt thật; 13 dòng hạn 31/12 là ngày giữ chỗ",
+   "verdict": "adjust",
+   "upgrade": "Trường 'ai làm được'; dời dòng phụ thuộc prod sang GL-18"
+  },
+  {
+   "name": "Hàng chờ việc của owner",
+   "designed_for": "Gom mọi quyết định cần người",
+   "observed": "Gom tốt, không làm xong trước hạn: G4 chờ từ 26/11",
+   "verdict": "not_fit",
+   "upgrade": "Một buổi cố định ngày trước 31/12; nếu không thì chính thức đổi mốc M-PILOT"
+  },
+  {
+   "name": "Bài học → guard, ngân sách lane",
+   "designed_for": "Biến lỗi lặp thành từ chối bằng máy; giới hạn token",
+   "observed": "12-22 bài học/phiên, 21 GRD mở; 33-71% lane vượt ngân sách",
+   "verdict": "adjust",
+   "upgrade": "Guard chỉ cho lỗi lặp ≥ 2 hoặc chạm tiền/dữ liệu; tối đa 1 lane guard/tuần; dừng lane ở 1,5× ngân sách"
+  },
+  {
+   "name": "RDS dùng chung cho 4 app",
+   "designed_for": "Rẻ trên Dev, ngân sách theo role",
+   "observed": "DB time ×2 trong wave AI; C3 = 8 > 5; browse TripPlanner trượt 4 tuần",
+   "verdict": "adjust",
+   "upgrade": "Trần đồng thời / DB time cho wave AI; probe fix ngay"
+  }
+ ],
+ "market": {
+  "positioning": "AA không thắng bằng tồn kho (Asian Trails) hay thương hiệu người (Remote Lands, A&K). Chỗ đứng hợp lý: 'nhà thiết kế tour cao cấp có công cụ tức thì' — một thương hiệu AA ổn định che DMC, nội dung viết lại theo từng đại lý đã kiểm chứng, giá và phí huỷ minh bạch, chi phí vận hành rất thấp. Đối thủ có vốn (JTB đồng ý mua 100% EXO 06/2026, WeTravel mua Tourwriter 09/2026) sẽ có công cụ tương tự trong 12-24 tháng; cửa sổ của AA là pilot và vài đại lý tham chiếu đầu tiên. Không vendor nào gộp được hợp đồng DMC theo tier đại lý, nội dung viết lại theo giọng đại lý, CRM cho đại lý và planner; phần hàng hoá (kế toán, cổng thẻ, app khách) nên tích hợp, không tự xây.",
+  "players": [
+   {
+    "name": "EXO Travel",
+    "type": "DMC premium châu Á (JTB đồng ý mua 100%, 06/2026, ngày hoàn tất chưa xác nhận)",
+    "segment": "Premium, 10 thị trường châu Á + Ai Cập, Maroc",
+    "b2b_tech": "EXO Create: dựng lịch trình nhiều ngày, giá và chỗ thật, báo giá chia sẻ với consultant; chỉ desktop; AI mới hứa (03/2026)",
+    "vs_aa": "Chuẩn cho báo giá chia sẻ; AA hơn về nội dung theo đại lý và mobile, kém xa về hàng bán được"
+   },
+   {
+    "name": "Asian Trails",
+    "type": "DMC + bán buôn B2B",
+    "segment": "Trung đến premium, tồn kho rộng",
+    "b2b_tech": "eConnect (20.000+ khách sạn, 5.000+ dịch vụ, < 0,5 s); Cloud Tariff 5 ngôn ngữ, 200.000+ ảnh; cấm đăng lại nội dung",
+    "vs_aa": "Không đua tồn kho; học điều khoản B2B rõ và đa ngôn ngữ"
+   },
+   {
+    "name": "Destination Asia",
+    "type": "DMC premium",
+    "segment": "Leisure premium và MICE, 9 nước",
+    "b2b_tech": "Agent Hub: 3.500+ ảnh, 160+ video, 400+ factsheet khách sạn, 1.000+ lịch trình",
+    "vs_aa": "Chuẩn kho tài nguyên; AA kém xa về ảnh"
+   },
+   {
+    "name": "Khiri Travel",
+    "type": "DMC chỉ B2B",
+    "segment": "Premium, bền vững; GSTC 8 nước gồm Việt Nam",
+    "b2b_tech": "Không portal công khai; báo giá tay hiệu lực 30 ngày, không kiểm chỗ",
+    "vs_aa": "AA có thể nhanh hơn ở báo giá; Khiri hơn ở chứng nhận bền vững"
+   },
+   {
+    "name": "Abercrombie & Kent DMC",
+    "type": "Mạng DMC luxury toàn cầu, chỉ trade",
+    "segment": "Luxury; 3.000+ nhân sự, 65+ văn phòng",
+    "b2b_tech": "Trade Hub, cổng thanh toán DMC, 24/7/365, vận hành dưới thương hiệu đại lý",
+    "vs_aa": "Chuẩn white-label và 24/7; AA ẩn DMC tương đương, thiếu 24/7"
+   },
+   {
+    "name": "Remote Lands",
+    "type": "Tour riêng ultra-luxury châu Á",
+    "segment": "Ultra-luxury, bán trực tiếp và qua advisor",
+    "b2b_tech": "Không portal; quản lý tài khoản mỗi chuyến, 24/7, app khách",
+    "vs_aa": "Thắng bằng người; AA chỉ cần chuỗi khẩn cấp rõ"
+   },
+   {
+    "name": "Trails of Indochina",
+    "type": "DMC luxury Đông Dương",
+    "segment": "Luxury tailor-made và MICE",
+    "b2b_tech": "Có đăng nhập, tính năng không công khai; hotline 24/7",
+    "vs_aa": "Đối thủ trực tiếp ở vùng lõi của AA"
+   },
+   {
+    "name": "Smiling Albino",
+    "type": "DMC trải nghiệm luxury",
+    "segment": "Riêng tư cao cấp Thái Lan / Đông Dương",
+    "b2b_tech": "Không công cụ; công bố dải giá theo người/ngày từ 400 USD",
+    "vs_aa": "Mẫu cho dải giá 'từ' công khai"
+   },
+   {
+    "name": "LuxGroup (luxtraveldmc.asia)",
+    "type": "DMC luxury gốc Việt Nam",
+    "segment": "Advisor, tour operator; VN, Lào, Campuchia, Myanmar, Thái",
+    "b2b_tech": "Portal trade 5 ngôn ngữ (ITB Berlin 03/2026), không mô tả chức năng đặt",
+    "vs_aa": "Gần nhất về định vị nội dung + portal"
+   },
+   {
+    "name": "DTH Travel, Discova",
+    "type": "DMC B2B quy mô lớn",
+    "segment": "B2B, MICE, nhóm",
+    "b2b_tech": "Tourplan + front-end riêng; tailor-made vẫn offline",
+    "vs_aa": "Mua back office, tuỳ biến front-end"
+   },
+   {
+    "name": "Tourplan",
+    "type": "ERP DMC kỳ cựu",
+    "segment": "DMC, inbound operator, 50+ nhân sự",
+    "b2b_tech": "API portal đại lý, XML; nhiều front-end tích hợp; không thấy AI gốc",
+    "vs_aa": "Sâu ở hợp đồng, allotment, kế toán; giá không công bố"
+   },
+   {
+    "name": "Kaptio",
+    "type": "Nền tảng multi-day trên Salesforce",
+    "segment": "Operator multi-day lớn",
+    "b2b_tech": "API thương mại; AI teammate Kai, Ari, Rúna",
+    "vs_aa": "Câu chuyện AI agentic rõ nhất ở nhóm cũ; chi phí doanh nghiệp"
+   },
+   {
+    "name": "Lemax",
+    "type": "Back office cloud cho DMC",
+    "segment": "Operator và DMC vừa đến lớn",
+    "b2b_tech": "Portal B2B có thương hiệu, API phân phối",
+    "vs_aa": "Mẫu cho allotment, PO, credit stop"
+   },
+   {
+    "name": "Tourwriter (WeTravel)",
+    "type": "Lịch trình và giá FIT luxury",
+    "segment": "FIT luxury 1-50 nhân sự",
+    "b2b_tech": "Hoa hồng đại lý (Pro); không portal đại lý",
+    "vs_aa": "99-149 USD/user/tháng; thiếu phần đại lý"
+   },
+   {
+    "name": "Wetu",
+    "type": "Trình bày lịch trình, kho nội dung, phân phối cho đại lý",
+    "segment": "Operator, DMC, đại lý; mạnh ở safari luxury",
+    "b2b_tech": "Co-brand / white-label, Share, Agent Access, 17 ngôn ngữ",
+    "vs_aa": "Gần nhất với studio AA; AA hơn ở viết lại theo đại lý, kém ở trình bày"
+   },
+   {
+    "name": "Safari Portal",
+    "type": "Builder đề xuất + CRM + thanh toán",
+    "segment": "Advisor đến DMC, safari",
+    "b2b_tech": "AI mọi gói, MCP ở Pro, white-label ở Enterprise",
+    "vs_aa": "Chuẩn trình bày luxury giàu ảnh"
+   },
+   {
+    "name": "TourConnect AI",
+    "type": "Copilot e-mail → lịch trình có giá",
+    "segment": "DMC tailor-made trên Tourplan / Hero",
+    "b2b_tech": "Đọc e-mail đại lý thành lịch trình có giá (số liệu vendor tự báo)",
+    "vs_aa": "Khoảng trống lớn nhất của AA: AI soạn báo giá"
+   },
+   {
+    "name": "Maya, Jyper, flyo.ai",
+    "type": "Agent hộp thư cho DMC",
+    "segment": "DMC nhiều yêu cầu báo giá B2B",
+    "b2b_tech": "E-mail, WhatsApp; 'giá và ngoại lệ luôn qua người trước' (Maya)",
+    "vs_aa": "Mẫu 'AI soạn, người duyệt' khớp nhóm 3 người"
+   },
+   {
+    "name": "TourRadar",
+    "type": "Marketplace multi-day + MCP",
+    "segment": "50.000+ tour",
+    "b2b_tech": "Portal đại lý, MCP và endpoint ChatGPT",
+    "vs_aa": "Hướng phân phối qua trợ lý AI; chưa cần cho pilot"
+   }
+  ],
+  "matrix": [
+   {
+    "capability": "Hàng bán được (tour có giá, chỗ, DMC)",
+    "market": "Tariff đầy đủ theo thị trường",
+    "best": "Asian Trails eConnect",
+    "aa": "3 plan bán được hôm nay",
+    "gap": "behind"
+   },
+   {
+    "capability": "Một cửa cho đại lý (tariff, lịch trình, media)",
+    "market": "Gần như mọi DMC premium có hub",
+    "best": "Destination Asia Agent Hub",
+    "aa": "CRM + studio một cửa, tariff AA theo tier",
+    "gap": "par"
+   },
+   {
+    "capability": "Lịch trình nhiều ngày + báo giá chia sẻ",
+    "market": "Hiếm; báo giá qua e-mail",
+    "best": "EXO Create",
+    "aa": "Builder có giá AA, diễn tập 37/37; trang trip chưa sẵn (AA-1329/1332)",
+    "gap": "behind"
+   },
+   {
+    "capability": "Nội dung cho đại lý tự đăng",
+    "market": "Tài nguyên thô",
+    "best": "Wetu (co-brand), Destination Asia (khối lượng)",
+    "aa": "Master viết lại + bản theo giọng từng đại lý; chưa thử với đại lý thật",
+    "gap": "ahead"
+   },
+   {
+    "capability": "White-label, ẩn DMC",
+    "market": "Chỉ A&K nói thẳng",
+    "best": "A&K (dịch vụ), Wetu (tài liệu)",
+    "aa": "DMC ẩn, có test từng lá JSON",
+    "gap": "ahead"
+   },
+   {
+    "capability": "AI viết nội dung có kiểm chứng",
+    "market": "AI chung, miễn phí",
+    "best": "Grounding vào catalog (Nezasa), người ký (Tern)",
+    "aa": "Fact sheet do code dựng, 0,031 USD/tour; chưa có cổng giữ bài",
+    "gap": "ahead"
+   },
+   {
+    "capability": "AI soạn báo giá từ e-mail đại lý",
+    "market": "DMC mới hứa, vendor đã có",
+    "best": "TourConnect Itinerary Assist",
+    "aa": "Chưa có",
+    "gap": "missing"
+   },
+   {
+    "capability": "Tốc độ báo giá",
+    "market": "Không chuẩn công khai; trong ngày hoặc ngày làm việc sau",
+    "best": "Đề xuất đầy đủ trong ngày",
+    "aa": "Chưa đo, chưa cam kết",
+    "gap": "behind"
+   },
+   {
+    "capability": "Ảnh và media",
+    "market": "Kho ảnh lớn cho đại lý",
+    "best": "Asian Trails 200.000+ ảnh",
+    "aa": "26% tour live có ảnh",
+    "gap": "behind"
+   },
+   {
+    "capability": "Đa ngôn ngữ",
+    "market": "5 ngôn ngữ ở DMC lớn",
+    "best": "Wetu 17 ngôn ngữ",
+    "aa": "Tiếng Anh",
+    "gap": "missing"
+   },
+   {
+    "capability": "Dịch vụ 24/7, duty of care",
+    "market": "Bắt buộc ở luxury",
+    "best": "A&K 24/7/365; Remote Lands mỗi chuyến",
+    "aa": "Chưa có mô hình dịch vụ viết thành văn",
+    "gap": "missing"
+   },
+   {
+    "capability": "Thanh toán trade",
+    "market": "Hoá đơn + chuyển khoản",
+    "best": "Cổng thanh toán DMC của A&K",
+    "aa": "Hoá đơn theo booking, ghi tay + 2 người duyệt; không PDF/e-mail",
+    "gap": "behind"
+   },
+   {
+    "capability": "Điều khoản huỷ và phí trên báo giá",
+    "market": "Thang huỷ công bố",
+    "best": "Hiện khi đặt (Asian Trails)",
+    "aa": "Chuyển phí DMC theo luật (AA-1416); chưa in đủ trên báo giá",
+    "gap": "par"
+   },
+   {
+    "capability": "Kiểm soát hai người với giá, tiền",
+    "market": "Hiếm khi quảng bá",
+    "best": "Maya đưa giá về người",
+    "aa": "Maker-checker trong DB",
+    "gap": "ahead"
+   },
+   {
+    "capability": "API / MCP cho đối tác",
+    "market": "XML ở DMC lớn",
+    "best": "Asian Trails API; TourRadar MCP",
+    "aa": "Contract nội bộ cho CRM; chưa API công khai",
+    "gap": "behind"
+   },
+   {
+    "capability": "Chính sách động vật, bền vững",
+    "market": "ABTA: cưỡi voi 'không chấp nhận được'; GSTC",
+    "best": "Khiri GSTC 8 nước",
+    "aa": "Giữ tour + người duyệt; chưa có chính sách công bố",
+    "gap": "behind"
+   },
+   {
+    "capability": "Chi phí sở hữu",
+    "market": "Bộ SME 3 user ~400-450 USD/tháng",
+    "best": "(Tourplan ~1.250+ USD/tháng, số bên thứ ba)",
+    "aa": "Dev ~182/300 USD hạ tầng + 27 USD LLM tháng 12; chi phí thật là công bảo trì 5 app",
+    "gap": "par"
+   }
+  ],
+  "advisor_expectations": [
+   "Thấy tiền của mình trên mỗi báo giá: net, giá bán lẻ gợi ý, biên của đại lý; hoa hồng cao là tiêu chí số 1 (Travel Weekly 2026).",
+   "An toàn và an ninh là nhu cầu mới số 1 của khách (Virtuoso 07/2026): số khẩn cấp 24/7, quy trình sự cố, yêu cầu bảo hiểm.",
+   "Nội dung chính xác: 74% thành viên Virtuoso dùng AI, mối lo lớn nhất là độ chính xác (62%); 'thông tin người trong cuộc' được 40% nêu.",
+   "Đề xuất nhanh, đẹp, mang thương hiệu đại lý; AA nên tự cam kết trả lời trong ngày, đề xuất có giá trong 24-48 giờ.",
+   "Điều khoản rõ trên báo giá: cọc, hạn trả, tiền tệ, ai chịu phí ngân hàng và tỷ giá, thang huỷ (tham chiếu Khiri: miễn phí từ 22 ngày, 25% ở 21-8 ngày, 50% từ 7 ngày).",
+   "Sản phẩm cho gia đình nhiều thế hệ, chuyến riêng tư, giá theo cấu hình phòng.",
+   "Thanh toán tin cậy, trả hoa hồng và hoàn tiền đúng hạn; hỏi thông tin consortium khi onboarding.",
+   "Chính sách động vật và dữ liệu khách viết thành văn (UK / Úc theo ABTA; GDPR Art. 3(2) khi phục vụ khách EU)."
+  ],
+  "trends": [
+   {
+    "trend": "Hợp nhất: JTB-EXO, WeTravel-Tourwriter, TBO-Classic Vacations",
+    "implication": "Đối thủ có vốn sẽ có công cụ trong 12-24 tháng; khoá quan hệ đại lý sớm bằng nội dung và tốc độ."
+   },
+   {
+    "trend": "Copilot báo giá AI cho DMC đi qua vendor; DMC châu Á mới hứa",
+    "implication": "Bước AI tiếp theo dễ thấy nhất: soạn trip plan từ e-mail đại lý, người duyệt."
+   },
+   {
+    "trend": "AI cơ bản thành hàng miễn phí",
+    "implication": "'Dùng AI' không còn là lợi thế; lợi thế là nội dung đã kiểm chứng và giọng riêng từng đại lý."
+   },
+   {
+    "trend": "'Travel slop': địa điểm bịa, hình giả làm mất niềm tin",
+    "implication": "Mọi địa điểm, khách sạn, khoảng cách đối chiếu dữ liệu có cấu trúc; chặn publish khi lạ."
+   },
+   {
+    "trend": "Google yêu cầu người kiểm chứng nội dung AI; quy tắc scaled content abuse",
+    "implication": "Giữ bản ghi review mỗi tour; bản theo đại lý phải khác nhau thật."
+   },
+   {
+    "trend": "EU AI Act Art. 50 áp dụng từ 02/08/2026",
+    "implication": "AA không là pháp nhân EU, nhưng đại lý EU có thể hỏi; bước biên tập của người là lối miễn trừ."
+   },
+   {
+    "trend": "Kênh advisor tăng: Virtuoso Mỹ +21% năm 2025",
+    "implication": "Thị trường đích đang lớn; consortium là kênh của 2027."
+   },
+   {
+    "trend": "Japan đứng đầu, Việt Nam đi lên trong xếp hạng luxury",
+    "implication": "Pilot nên dẫn bằng tuyến lấy Việt Nam làm trục, kết hợp Nhật / Thái."
+   },
+   {
+    "trend": "Cấm cưỡi voi lan rộng (Indonesia; Đắk Lắk sau 2026)",
+    "implication": "Business owner chốt chính sách công bố trước khi gặp đại lý UK / Úc."
+   },
+   {
+    "trend": "Phân phối qua trợ lý AI (MCP) bắt đầu",
+    "implication": "Để sau; giữ trigger 'tenant trả tiền yêu cầu'."
+   }
+  ],
+  "sources": [
+   {
+    "label": "JTB to acquire EXO Travel (BusinessWire, 15/06/2026)",
+    "url": "https://www.businesswire.com/news/home/20260615106801/en/JTB-to-Acquire-Asian-DMC-Leader-EXO-Travel-for-Accelerated-Global-Growth"
+   },
+   {
+    "label": "Skift: JTB expands out of Japan, EXO (18/06/2026)",
+    "url": "https://skift.com/2026/06/18/jtb-is-expanding-out-of-japan-exo-travel-is-the-latest-deal/"
+   },
+   {
+    "label": "EXO Create",
+    "url": "https://www.exotravel.com/exo-create"
+   },
+   {
+    "label": "EXO Create story (AI promised)",
+    "url": "https://www.exotravel.com/blog/exo-create-story/"
+   },
+   {
+    "label": "Asian Trails eConnect",
+    "url": "https://www.asiantrails.travel/econnect/"
+   },
+   {
+    "label": "Asian Trails B2B terms",
+    "url": "https://www.asiantrails.travel/destinations/b2b-terms-and-conditions/"
+   },
+   {
+    "label": "Destination Asia Agent Hub",
+    "url": "https://www.destination-asia.com/tailormade/"
+   },
+   {
+    "label": "Khiri group-wide GSTC (TTG Asia, 07/01/2026)",
+    "url": "https://www.ttgasia.com/2026/01/07/khiri-travel-achieves-group-wide-gstc-certification-in-asia/"
+   },
+   {
+    "label": "Khiri terms and conditions",
+    "url": "https://khiri.com/terms-conditions/"
+   },
+   {
+    "label": "Abercrombie & Kent DMC",
+    "url": "https://abercrombiekent.com/dmc"
+   },
+   {
+    "label": "Remote Lands for advisors",
+    "url": "https://www.remotelands.com/advisors"
+   },
+   {
+    "label": "Trails of Indochina",
+    "url": "https://www.trailsofindochina.com/"
+   },
+   {
+    "label": "Smiling Albino price bands",
+    "url": "https://www.smilingalbino.com/what-does-private-luxury-travel-cost/"
+   },
+   {
+    "label": "DTH digitalising (TTG Asia)",
+    "url": "https://www.ttgasia.com/2023/11/07/digitalising-with-a-personal-touch/"
+   },
+   {
+    "label": "LuxGroup luxtraveldmc.asia (Travolution)",
+    "url": "https://www.travolution.com/news/luxgroup-launches-luxtraveldmc.asia-and-strengthens-its-b2b-pivot/"
+   },
+   {
+    "label": "Tourplan",
+    "url": "https://www.tourplan.com/"
+   },
+   {
+    "label": "Kaptio",
+    "url": "https://www.kaptio.com/"
+   },
+   {
+    "label": "Lemax: forces splitting the multi-day market (Arival data)",
+    "url": "https://lemax.net/blog/the-forces-splitting-the-multi-day-tour-market/"
+   },
+   {
+    "label": "Tourwriter pricing",
+    "url": "https://tourwriter.com/software-pricing-plans"
+   },
+   {
+    "label": "WeTravel buys Tourwriter (Dealroom)",
+    "url": "https://dealroom.co/news/148559-wetravel-buys-tourwriter-after-92m-raise-to-chase-luxury-travel-operator/"
+   },
+   {
+    "label": "Wetu for operators",
+    "url": "https://webflow.wetu.com/operators"
+   },
+   {
+    "label": "Safari Portal pricing",
+    "url": "https://safariportal.app/pricing"
+   },
+   {
+    "label": "Travefy pricing",
+    "url": "https://travefy.com/pricing"
+   },
+   {
+    "label": "WeTravel pricing",
+    "url": "https://product.wetravel.com/pricing"
+   },
+   {
+    "label": "TourConnect Itinerary Assist 2.0",
+    "url": "https://www.einpresswire.com/article/860317220/tourconnect-ai-launches-itinerary-assist-2-0-new-chat-interface-sets-benchmark-in-travel-ai-for-dmcs"
+   },
+   {
+    "label": "Maya for DMCs",
+    "url": "https://www.mayatravel.ai/solutions/dmcs"
+   },
+   {
+    "label": "TourRadar AI agent / MCP",
+    "url": "https://www.tourradar.com/mlp/ai-agent"
+   },
+   {
+    "label": "Virtuoso Network Pulse Survey, July 2026",
+    "url": "https://static.virtuoso.com/division-finance/Network%20Pulse%20Surveys/VirtuosoNetworkPulseSurvey_2026_July_FINAL%20RESULTS%20-%20Global.pdf"
+   },
+   {
+    "label": "Virtuoso Luxe Report",
+    "url": "https://static.virtuoso.com/division-marketing/PR/2025%20Press%20Releases/2026%20Luxe%20Report_Global_FINAL.pdf"
+   },
+   {
+    "label": "Virtuoso US +21% (Luxury Travel Advisor)",
+    "url": "https://www.luxurytraveladvisor.com/data-trends/virtuoso-us-forum-2026-network-reports-21-us-sales-growth-and-bullish-hiring-outlook"
+   },
+   {
+    "label": "Travel Weekly industry survey 2026",
+    "url": "https://www.travelweekly.com/industry-survey-2026"
+   },
+   {
+    "label": "Google: using generative AI content",
+    "url": "https://developers.google.com/search/docs/fundamentals/using-gen-ai-content"
+   },
+   {
+    "label": "EU AI Act Article 50",
+    "url": "https://artificialintelligenceact.eu/article/50/"
+   },
+   {
+    "label": "Skift: travel slop era",
+    "url": "https://skift.com/2026/01/02/welcome-travel-slop-era/"
+   },
+   {
+    "label": "Phocuswright 2026 day 1 (Hospitality Net)",
+    "url": "https://www.hospitalitynet.org/news/4135583/ai-agents-and-the-battle-for-the-traveler-dominate-day-1-of-the-phocuswright-conference-2026.html"
+   },
+   {
+    "label": "ABTA animal welfare guidelines",
+    "url": "https://www.abta.com/sustainability/animal-welfare/abta-animal-welfare-guidelines-basic-welfare-requirements-and"
+   },
+   {
+    "label": "Indonesia bans elephant riding (World Animal Protection)",
+    "url": "https://www.worldanimalprotection.org/latest/news/indonesia-bans-elephant-riding-to-protect-welfare/"
+   }
+  ]
+ },
+ "risks": [
+  {
+   "risk": "Không có hàng bán được, chưa có phạm vi pilot",
+   "severity": "critical",
+   "owner": "business owner (chọn tour, giá); agent (đường bán, bản giá)",
+   "note": "3/1.012 plan bán được hôm nay; 1.002 plan không có thành phần lẫn bản giá; thị trường và 30-50 tour chưa chọn."
+  },
+  {
+   "risk": "Bước cần người đứng yên: tự duyệt, người dự phòng, ISMS, DPA, GL-18/19",
+   "severity": "high",
+   "owner": "tech lead (chốt ngày); business owner",
+   "note": "G4 chờ từ 26/11; 10/11 dòng cổng dữ liệu pilot mở. AA-1158, AA-1189, AA-1110, AA-1166, GL-16."
+  },
+  {
+   "risk": "Kiểm soát truy cập, xác thực và khôi phục trước dữ liệu thật: còn mở",
+   "severity": "high",
+   "owner": "agent; tech lead",
+   "note": "Xem AA-1440, AA-1054, AA-1182, GL-22, GL-24, GL-25."
+  },
+  {
+   "risk": "Phát hiện và phản hồi cảnh báo ngoài phiên làm việc: còn mở",
+   "severity": "high",
+   "owner": "agent; tech lead",
+   "note": "Xem AA-1454, GL-05."
+  },
+  {
+   "risk": "Nội dung tự xuất bản không có cổng giữ bài",
+   "severity": "high",
+   "owner": "agent",
+   "note": "Judge tắt, day-oracle shadow; 16 lỗi / 97 tour sau khi live (CW-1)."
+  },
+  {
+   "risk": "N3 bỏ qua DMC vận hành ở đường giá tay; DMC đọc lại lúc Generate",
+   "severity": "high",
+   "owner": "agent",
+   "note": "BK-01 (sửa trong AA-1455), BK-06."
+  },
+  {
+   "risk": "Trang báo giá CRM chưa sẵn sàng; CRM chậm 2 minor contract",
+   "severity": "high",
+   "owner": "agent",
+   "note": "AA-1329 Todo, AA-1332 Backlog; AA-1456."
+  },
+  {
+   "risk": "Năng lực dồn vào quy trình thay vì pilot",
+   "severity": "high",
+   "owner": "tech lead",
+   "note": "5/6 lane S318 'later'; công cụ quy trình +31,8k dòng / 21 ngày (DP-01)."
+  },
+  {
+   "risk": "Nguồn nội dung mỏng",
+   "severity": "medium",
+   "owner": "content staff; agent",
+   "note": "Ảnh 26%, exclusions 52%, thời điểm đẹp 9%."
+  },
+  {
+   "risk": "Xoá dữ liệu khách theo yêu cầu ở Booking / TripPlanner: còn mở",
+   "severity": "medium",
+   "owner": "agent",
+   "note": "GL-28, AA-1443."
+  },
+  {
+   "risk": "Liên tục vận hành khi không có agent: còn mở",
+   "severity": "medium",
+   "owner": "tech lead; business owner",
+   "note": "AA-1110; runbook-only drill chưa chạy."
+  },
+  {
+   "risk": "Chi phí sau khi hết credit 31/12 chưa có kịch bản",
+   "severity": "medium",
+   "owner": "agent",
+   "note": "OC-111/112/113 chưa bắt đầu."
+  },
+  {
+   "risk": "DB chung chậm khi có wave AI",
+   "severity": "medium",
+   "owner": "agent",
+   "note": "DB time ×2; C3 8 > 5; browse TripPlanner trượt 4 tuần."
+  },
+  {
+   "risk": "Chưa có quyết toán case; phí DMC còn đường lọt",
+   "severity": "medium",
+   "owner": "agent; business owner (luật phí)",
+   "note": "AA-1364 Backlog; BK-08."
+  },
+  {
+   "risk": "Mô hình dịch vụ cao cấp chưa viết: 24/7, khiếu nại, dòng tiền và pháp nhân, kinh tế đơn vị",
+   "severity": "medium",
+   "owner": "business owner; tech lead",
+   "note": "Không lĩnh vực nào audit được (critic)."
+  },
+  {
+   "risk": "E2E Partner đỏ ~22% lượt, quarantine rỗng",
+   "severity": "medium",
+   "owner": "agent",
+   "note": "12/54 lượt 10-21/12."
+  },
+  {
+   "risk": "Số liệu catalogue không thống nhất giữa các nguồn",
+   "severity": "low",
+   "owner": "agent",
+   "note": "845 / 929 / 952 / 1.011 ở các log; hôm nay ba nguồn cùng 952."
+  }
+ ],
+ "roadmap": [
+  {
+   "phase": "Giai đoạn 0: pilot-ready trên Dev",
+   "window": "21/12 → 31/12/2026",
+   "items": [
+    {
+     "text": "Buổi owner cố định ngày (60-90 phút, phiếu điền sẵn): thị trường, 30-50 tour, GL-18/19, tự duyệt một lần, cấp quyền người dự phòng, ký ISMS, giờ làm cho thư pilot",
+     "issue": "AA-1158, AA-1189, AA-1110, AA-1166"
+    },
+    {
+     "text": "N3 chặn tour có DMC vận hành chưa active; lưu DMC trên dòng báo giá, chặn đổi DMC khi có hold",
+     "issue": "AA-1455"
+    },
+    {
+     "text": "Viết đúng 'đường bán' (thành phần hoặc gói DMC + bản giá); đưa tập tour pilot tới 'bán được hôm nay'",
+     "issue": "AA-1189"
+    },
+    {
+     "text": "KPI sellable_today theo nước và định nghĩa 'tour live' duy nhất trong snapshot và M-PILOT",
+     "issue": ""
+    },
+    {
+     "text": "Trang trip CRM 5 tab, net trước khi thêm dòng AA, CRM đọc phương án giá 1.24",
+     "issue": "AA-1329, AA-1332, AA-1456"
+    },
+    {
+     "text": "Script xoá dữ liệu khách Booking / TripPlanner dùng lại đường AA-1093; một lần apply trên đối tượng tổng hợp",
+     "issue": "AA-1443"
+    },
+    {
+     "text": "Các hạng mục truy cập trước dữ liệu thật mà agent làm được",
+     "issue": "AA-1440, AA-1054"
+    },
+    {
+     "text": "Chạy lại diễn tập B2B, thêm bước 11-14; chạy runbook onboarding đại lý trên đại lý tổng hợp",
+     "issue": ""
+    },
+    {
+     "text": "Cổng chất lượng rẻ: lật mã day-oracle đạt, mẫu 5% mỗi wave vào Review Queue, giữ hoặc tự sửa câu hứa bữa ăn",
+     "issue": ""
+    },
+    {
+     "text": "Kịch bản chi phí không tài trợ",
+     "issue": "OC-111"
+    },
+    {
+     "text": "Dời dòng cổng phụ thuộc prod / luật sư (GL-02, GL-26, GL-14) sang GL-18; probe fix truy vấn ngay",
+     "issue": "AA-1460, AA-1461"
+    },
+    {
+     "text": "Gắn lại nhãn M-PILOT cho issue nuôi tiêu chí mở; tick tiêu chí 6 và 9 có bằng chứng",
+     "issue": ""
+    }
+   ]
+  },
+  {
+   "phase": "Giai đoạn 1: tháng 1",
+   "window": "01/2027",
+   "items": [
+    {
+     "text": "Đóng case và quyết toán",
+     "issue": "AA-1364"
+    },
+    {
+     "text": "Một bản phát hành: màn staff DMC / khách sạn + bộ chọn CRM + chặn ghi E2E; chứng minh bằng tour tổng hợp hai DMC",
+     "issue": "AA-1455, AA-1456, AA-1457"
+    },
+    {
+     "text": "Check tour-sync Booking và CRM thành job có lịch của từng chủ; một sổ check",
+     "issue": ""
+    },
+    {
+     "text": "Check khoá mềm sinh từ sổ contract; trạng thái contract từ bản dump; guard độ trễ minor",
+     "issue": ""
+    },
+    {
+     "text": "Một lượt quyết cửa sổ lưu L3, thêm kind TTL Booking / TripPlanner",
+     "issue": ""
+    },
+    {
+     "text": "Ảnh: đề xuất khớp có điểm cho tập tour pilot, KPI phủ ảnh",
+     "issue": "AA-1427, AA-1452"
+    },
+    {
+     "text": "Golden eval đủ lực; xoá eval-regression s1_old; dọn đường S1 batch (giữ batch_prompt)",
+     "issue": "AA-790"
+    },
+    {
+     "text": "Copilot staff soạn trip plan và báo giá từ e-mail đại lý, người duyệt (hỏi trước khi tạo issue)",
+     "issue": ""
+    },
+    {
+     "text": "Trang mô hình dịch vụ pilot (chuỗi khẩn cấp 24/7, khiếu nại, phản hồi sau chuyến) và trang dòng tiền + hoà vốn",
+     "issue": ""
+    },
+    {
+     "text": "E2E một danh tính mỗi spec, ghim đồng hồ; A3 atomize song song 2-4",
+     "issue": ""
+    },
+    {
+     "text": "M5 P0: tách module, Deploy Prod chỉ plan, bảo vệ môi trường prod (0 USD)",
+     "issue": ""
+    },
+    {
+     "text": "Miền gửi thư của pilot; thử hoá đơn, voucher, yêu cầu DMC như người nhận thật",
+     "issue": "OC-114"
+    }
+   ]
+  },
+  {
+   "phase": "Giai đoạn 2: trước prod",
+   "window": "M5",
+   "items": [
+    {
+     "text": "Đóng nhóm cổng trước dữ liệu thật và trước prod",
+     "issue": "AA-1182, AA-1166, AA-1352, GL-19"
+    },
+    {
+     "text": "Mục tiêu khôi phục vào thư pilot và DPA; hạ tầng prod",
+     "issue": "GL-22"
+    },
+    {
+     "text": "Rà soát cô lập dữ liệu theo đại lý ở Booking (DATA-05)",
+     "issue": ""
+    },
+    {
+     "text": "Thanh toán thẻ cho đại lý ngoài Việt Nam nếu thị trường pilot cần",
+     "issue": "AA-980"
+    },
+    {
+     "text": "Form hỏi hàng trên site vào CRM; kiểm lệch giá tự động",
+     "issue": "AA-1348"
+    },
+    {
+     "text": "Trigger build-vs-buy cho back office; kênh consortium 2027; MCP chỉ đọc khi tenant trả tiền yêu cầu",
+     "issue": ""
+    }
+   ]
+  }
+ ],
+ "stop_doing": [
+  "Công cụ quy trình mới và lane guard tới 31/12 (trừ main đỏ hoặc lỗ an toàn thật); sau đó tối đa 1 lane guard/tuần.",
+  "Guard cho mọi bài học: chỉ làm cho lỗi lặp ≥ 2 lần hoặc chạm tiền / dữ liệu / bảo mật.",
+  "Implementation notes cho mọi issue (+457 file từ 01/12): chỉ giữ cho migration, auth, nhiều repo (quyết định của tech lead).",
+  "Phát triển writing memory: đóng băng, giữ test.",
+  "Đường S1 Bedrock Batch, eval-regression s1_old, code gate brand-fit sẽ không bật.",
+  "Module CRM mới tới khi có đại lý thật; tắt module không dùng cho tenant pilot.",
+  "Tính năng Booking mới sau AA-1455/1456: một cửa sổ cứng hoá (BK-01, BK-06, diễn tập).",
+  "Phiên cuối tuần 13-15 giờ: chuyển sang vận hành theo lịch.",
+  "Hai bộ tour-sync song song: giữ một sổ check."
+ ],
+ "since_s300": [
+  "Drift schema 17 mở → sạch; vi phạm RLS 1 → 0; Migration Apply 0 lỗi; 92 bản copy migration tự động.",
+  "Có kế hoạch sao lưu với bản copy khác vùng hằng tuần (S300: 0); PITR RTO 17 phút; khôi phục bản copy 8,5 phút; một đối tác Booking 1.726/1.726 dòng.",
+  "Cổng go-live 1/20 → 5/26; load test GL-12 đạt (p95 400 / 487 ms, 0% lỗi).",
+  "GuardDuty bật; nguồn cảnh báo vào snapshot với log sự kiện bảo mật 365 ngày (AA-1454).",
+  "Tour-sync thành tính năng: chứng minh dữ liệu dẫn xuất và chặn đóng wave (AA-1428).",
+  "Booking: epic B2B 12/13 xong, chuyển phí huỷ DMC, bản giá 2 năm, nhiều DMC (backend); CONTEXT 3.300 → 279 dòng.",
+  "CRM và TripPlanner: tài khoản cơ bản đủ chuẩn, CRM + studio một sản phẩm, đường acc1 cho AI TripPlanner.",
+  "Quy trình: first-pass 4/9 → 76-94%; WIP 21 → 4-5; danh sách chờ người 79 → 8; token mỗi phiên 300M → 99M; tin nhắn tech lead 38 → 2.",
+  "Không đổi: hàng bán được (3/892 → 3/1.012), GL-18/19 trống, các bước của business owner, bus factor 1."
+ ],
+ "method": [
+  "7 lane audit theo lĩnh vực: luồng có trạng thái, cơ chế (thiết kế → quan sát → kết luận → nâng cấp), điểm, vấn đề, so với S300.",
+  "Mỗi lane có người thẩm định đối kháng đọc lại code và bằng chứng; dùng điểm của người thẩm định, bỏ vấn đề bị bác, dùng mức đã sửa, thêm vấn đề bỏ sót.",
+  "Một critic chỉ ra 10 khoảng trống không lane nào phủ (dòng tiền, vận hành trong chuyến, manifest khách, thao tác thật, kinh tế đơn vị, sự kiện hỏng, e-mail, joiner/leaver, thị trường).",
+  "Nghiên cứu thị trường 4 góc (DMC, nền tảng, AI, advisor) từ nguồn công khai, kiểm chứng lại: 12 chỗ sửa, 9 khẳng định bị bỏ.",
+  "Số live: ba câu SELECT chỉ đọc trong container CIS, Booking, CRM ngày 21/12/2026.",
+  "Mốc so sánh: audit S300 ngày 01/12/2026."
+ ],
+ "limits": [
+  "Số theo từng đại lý CRM (trip, đề xuất, yêu cầu AA, outbox TripPlanner) nằm sau RLS FORCE, chưa đọc.",
+  "Dòng setting_in_force chỉ đếm cài đặt đã duyệt, không cho biết giá trị bật / tắt.",
+  "Toàn bộ dữ liệu Dev là mô phỏng hoặc từ Excel; không luồng nào chạy với đại lý, DMC hay tiền thật.",
+  "Không đi bộ UI, không đo thời gian thao tác theo vai trò; dòng tiền ngoài hệ thống, vận hành trong chuyến, manifest khách chỉ được critic nêu.",
+  "Không đọc lại Linear; dựa vào plan.json, backlog và log phiên.",
+  "Giá vendor và số liệu AI do vendor tự báo chưa xác nhận; không có kiểm thử xâm nhập bên ngoài."
+ ]
+}

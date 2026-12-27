@@ -2,7 +2,7 @@
 // what the owner of the fresh pilot-rehearsal-01 seed does once in the CRM UI so the later CRM steps can pass.
 // Given: the CRM seed made the agency and its owner and agent members only (AA-Partner api/app/seed): no payment
 //        instructions, no booking terms, no waiver; the owner (crm-rehearsal) is signed in outside the recording.
-// When:  the owner saves the bank-transfer instructions on Settings > Payments ("How clients pay you"), then on
+// When:  the owner saves the bank-transfer instructions on Settings > How clients pay, then on
 //        Settings > Agreements writes and publishes booking terms and a waiver (invented texts).
 // Then:  a manual payment method is active with instructions (REH-08b step 3: the client's pay details,
 //        payments/claims.py PAY_BY_SQL); a published booking_terms version (REH-08 step 5: the client accepts it with the
@@ -54,8 +54,8 @@ module.exports = R.scenario({
   titleVi: 'Diễn tập: chủ đại lý thiết lập thanh toán, điều khoản đặt chỗ và bản miễn trừ',
   allowWrites: R.bffWrites(['PUT', 'settings/payment-methods/manual'], ['POST', 'agreements'], ['POST', `agreements/${R.UUID}/publish`]),
   steps: [
-    step('The owner of the new agency opens Settings, Payments. Clients pay the agency directly, so it says how.',
-      'Chủ của đại lý mới mở Settings, mục Payments. Khách trả tiền thẳng cho đại lý, nên đại lý ghi rõ cách trả.',
+    step('The owner of the new agency opens Settings, How clients pay. Clients pay the agency directly, so it says how.',
+      'Chủ của đại lý mới mở Settings, mục How clients pay. Khách trả tiền thẳng cho đại lý, nên đại lý ghi rõ cách trả.',
       async (page, h) => {
         module.exports.meta.writes = await R.cap(page, [
           ['payment_method', 'PUT', R.bffPath('settings/payment-methods/manual'), 1],
@@ -63,7 +63,7 @@ module.exports = R.scenario({
           ['publish', 'POST', R.bffPath(`agreements/${R.UUID}/publish`), 2],
         ]);
         await R.sha(page, module.exports, 'start');
-        await R.open(page, h, '/settings/payments', 'crm-payments-settings');
+        await R.open(page, h, '/settings/payments/methods', 'crm-settings-methods');
         await R.me(page, 'owner');
         const panel = page.getByTestId('payment-methods');
         await h.expect(panel.locator('form')).toHaveAttribute('data-hydrated', 'true', { timeout: 20_000 });

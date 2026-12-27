@@ -8,9 +8,12 @@
 #   s3     (default for aa-cis-* services) the runner puts the output on the bronze bucket (scripts/out/); this side
 #          waits for the .done marker, prints the output and removes the objects. Needs a task role that can write
 #          the bucket: CIS only.
-#   local  (default for every other service: Booking, CRM, S257) the output stays in /tmp of the container and
-#          short exec calls read it back in byte ranges (tools/ecs/ecsx_local.py); the script reaches the container
-#          through a presigned S3 GET or inline in the exec command.
+#   local  (default for Booking, S257) the output stays in /tmp of the container and short exec calls read it back
+#          in byte ranges (tools/ecs/ecsx_local.py); the script reaches the container through a presigned S3 GET or
+#          inline in the exec command.
+#   task   (default for aa-crm-* services, AA-1440: ECS exec is off on the CRM services) no exec at all: the script runs
+#          in a one-off task of the family aa-crm-dev-ops-read (no task role, only DATABASE_URL, every DB session
+#          read-only) and the output comes back from the task log (tools/ecs/ecsx_task.py).
 # Orchestrator only (the subagent hook blocks ECS exec).
 set -euo pipefail
 
@@ -21,7 +24,7 @@ Usage: tools/ecs/ecsx.sh <script.py> [VAR=value ...]
 
 Runs <script.py> with python3 in a running task of the service, cwd /app, /app on sys.path, and prints all of
 its output; exits with the script's exit code. VAR=value pairs become the script's environment. The script reads
-the container's own DATABASE_URL (CIS: cis_app, Booking: booking, CRM: crm_app). The pair
+the container's own DATABASE_URL (CIS: cis_app, Booking: booking, CRM: crm_app, opened read-only in task mode). The pair
 ECSX_SCRIPT_TIMEOUT=<seconds> sets how long the script may run in the container (default 3300, at most 10800).
 ECSX_SCRIPT_TIMEOUT goes AFTER the script path, as a VAR=value pair; set in the environment it has no effect and is
 refused. ECSX_TIMEOUT (the wait on this side) is the environment one:
@@ -34,7 +37,10 @@ Environment:
   ECSX_SERVICE        aa-cis-dev-api (default) | aa-cis-dev-worker | aa-booking-dev-api | aa-crm-dev-api
   ECSX_CONTAINER      container name; default "worker" for *-worker services, else "api" (the Booking and CRM
                       task definitions name their container "api", infra/AA-CIS-Infra/accounts/aa365/)
-  ECSX_MODE           s3 | local; default s3 for aa-cis-* services, local for the others
+  ECSX_MODE           s3 | local | task; default s3 for aa-cis-*, task for aa-crm-*, local for the others. Task mode
+                      has no exec, no --resume and no rollout guard (a one-off task is not cut by a deploy); only
+                      aa-crm-dev-api has a one-off family. ECSX_MODE=local on a CRM service works only inside the
+                      tech lead's break-glass window (docs/ops/runbooks/crm-exec-break-glass.md)
   ECSX_TIMEOUT        seconds to wait for the result (default 900)
   ECSX_PROFILE        AWS profile (default: AA_AWS_PROFILE, else aa365-sso, the Identity Center profile)
   ECSX_OUT_DIR        where the local copy of the output goes (default .tmp-session/ecsx/<run id>.out)
@@ -61,7 +67,7 @@ also kept in .tmp-session/ecsx/<run id>.out.
 Examples:
   tools/ecs/ecsx.sh .tmp-session/check.py LIMIT=20
   ECSX_SERVICE=aa-booking-dev-api tools/ecs/ecsx.sh .tmp-session/bk_check.py
-  ECSX_SERVICE=aa-crm-dev-api ECSX_SHIP=inline tools/ecs/ecsx.sh .tmp-session/crm_check.py
+  ECSX_SERVICE=aa-crm-dev-api tools/ecs/ecsx.sh .tmp-session/crm_check.py      (task mode: one-off read task)
 EOF
 }
 
@@ -76,14 +82,18 @@ B=${ECSX_BUCKET:-aa-cis-bronze-005097885195}
 SVC=${ECSX_SERVICE:-aa-cis-dev-api}
 case $SVC in *-worker) dctr=worker ;; *) dctr=api ;; esac
 CTR=${ECSX_CONTAINER:-$dctr}
-case $SVC in aa-cis-*) dmode=s3 ;; *) dmode=local ;; esac
+case $SVC in aa-cis-*) dmode=s3 ;; aa-crm-*) dmode=task ;; *) dmode=local ;; esac
 MODE=${ECSX_MODE:-$dmode}
 WAIT=${ECSX_TIMEOUT:-900}
 here=$(cd "$(dirname "$0")" && pwd)
 
-[[ $MODE == s3 || $MODE == local ]] || { echo "ecsx: ECSX_MODE must be s3 or local (got $MODE)" >&2; exit 2; }
-TASK=$(aws ecs list-tasks --cluster aa-cis-dev-cluster --service-name "$SVC" "${P[@]}" --query 'taskArns[0]' --output text)
-[[ $TASK == arn:* ]] || { echo "ecsx: no running task for $SVC (got: $TASK)" >&2; exit 2; }
+[[ $MODE == s3 || $MODE == local || $MODE == task ]] || { echo "ecsx: ECSX_MODE must be s3, local or task (got $MODE)" >&2; exit 2; }
+if [[ $MODE == task ]]; then
+  [[ $1 != --resume ]] || { echo "ecsx: --resume is for the local mode (task mode keeps the output in .tmp-session/ecsx/)" >&2; exit 2; }
+else
+  TASK=$(aws ecs list-tasks --cluster aa-cis-dev-cluster --service-name "$SVC" "${P[@]}" --query 'taskArns[0]' --output text)
+  [[ $TASK == arn:* ]] || { echo "ecsx: no running task for $SVC (got: $TASK)" >&2; exit 2; }
+fi
 
 if [[ $1 == --resume ]]; then
   [[ $MODE == local ]] || { echo "ecsx: --resume is for the local mode" >&2; exit 2; }
@@ -115,6 +125,10 @@ seen() { aws s3api head-object --bucket "$B" --key "$1" "${P[@]}" >/dev/null 2>&
 # S313 lesson guards (AA-1425 slice C). Script lint first: Sentry pair, CIS settings cache; a small pool only warns
 # (ecsx_local.py lint_script; ECSX_SKIP_LINT=1 skips it).
 python3 "$here/ecsx_local.py" --lint "$script" "$@" || { echo "ecsx: fix the script (or ECSX_SKIP_LINT=1, the tech lead's call)" >&2; exit 2; }
+# AA-1440: task mode (CRM) runs a one-off task, so no exec, no rollout guard and no heartbeat check apply.
+if [[ $MODE == task ]]; then
+  ECSX_PROFILE=${P[1]} exec python3 "$here/ecsx_task.py" --service "$SVC" --id "$id" "$script" "$@"
+fi
 # GRD-1: a long exec script started while the same service still rolls out is cut by the deploy (lesson log).
 if [[ ${ECSX_ALLOW_ROLLOUT:-} != 1 ]]; then
   deps=$(aws ecs describe-services --cluster aa-cis-dev-cluster --services "$SVC" "${P[@]}" --query 'services[0].deployments[].[status,rolloutState]' --output text)

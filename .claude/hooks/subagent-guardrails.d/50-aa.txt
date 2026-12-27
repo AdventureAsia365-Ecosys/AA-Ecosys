@@ -15,6 +15,8 @@
 # tools above (dry runs too: they need the MFA session; lanes edit these files with Read/Edit and `git add <dir>`).
 # Their tests (test_ecs_rollback.py, test_ecsx.py, test_gameday_seed_job.py) stay open.
 (^|[ /"'=(`;&|])(ecs_rollback|ecsx)\.sh
+# AA-1440: the task mode of the ECS exec wrapper starts a one-off ECS task (run-task) itself; its test stays open.
+(^|[ /"'=(`;&|])ecsx_task\.py
 # AA-1209 (S310 hook test M2): a subagent never sets an override switch of the AA guards, in any form: a prefix
 # (`AA_RAM_OVERRIDE=1 pytest`), `X=1 true; ...`, `export`, `env`, `declare -x`, or text written into a start-up file.
 # These switches belong to the orchestrator (AA_ECSX_BYPASS to the tech lead); a subagent reports the need instead.

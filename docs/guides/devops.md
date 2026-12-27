@@ -90,7 +90,7 @@ environment `org` with the tech lead as reviewer.
 |---|---|---|---|
 | CIS | Merge to `main` → `Deploy Dev` (`deploy-dev.yml`): image `dev-<sha>` to ECR (immutable tags), new task definitions for api **and** worker on the same image | `deploy-admin-dev.yml` (admin on ECS `aa-cis-dev-admin`), followed by a Playwright UI smoke and the visual run. The portal is no longer deployed from here (AA-979, CIS #997) | Refuses only while a rerun wave is open or a deploy-blocking kind (`data_erasure`, `s1_batch_ingest`, `writing_memory_r2`, `writing_memory_shadow`) runs or is due within 15 min (C6.3a, AA-993 G5); other queued/running jobs are released and re-claimed by the new task |
 | Booking | Merge to `main` → `Deploy Dev`: image tagged with the git SHA, role `aa-booking-dev-app-deploy`, smoke `/booking/health` (same `git_sha`) and `/booking/health/ready` | `deploy-admin-dev.yml` (admin on ECS `aa-booking-dev-admin`), followed by the public smoke and the visual run | Asks `/booking/ops/deploy-gate`; refuses only while a retention job (`bk_retention_job`, `bk_retention_inbox_redact`) runs or is due within 15 min (C6.3a, AA-993 G5) |
-| TripPlanner | Merge to `main` touching `backend/**` → `deploy-lambdas.yml`: zips to the artifacts bucket, `UpdateFunctionCode` on the three Lambdas (browse, assembly, jobs) | `deploy-web-dev.yml` (web on ECS `aa-tripplanner-dev-web` behind CloudFront: verify through the distribution, then the release verify and the visual run) | None: `tripplanner.job` (tp-021) has no deploy-blocking kind, and a Lambda deploy does not interrupt a running invocation |
+| TripPlanner | Merge to `main` touching `backend/**` → `deploy-lambdas.yml`: an SBOM per zip and a signed attestation (SBOM and build provenance), then the zips to the artifacts bucket, `UpdateFunctionCode` on the three Lambdas (browse, assembly, jobs) | `deploy-web-dev.yml` (web on ECS `aa-tripplanner-dev-web` behind CloudFront: verify through the distribution, then the release verify and the visual run) | None: `tripplanner.job` (tp-021) has no deploy-blocking kind, and a Lambda deploy does not interrupt a running invocation |
 | Partner | Merge to `main` touching `api/**` → `Deploy Dev`: image tagged with the git SHA (native arm64), service `aa-crm-dev-api`; `web/**` → `Deploy Web Dev`, service `aa-crm-dev-web` | The tenant Content studio is part of the web since AA-1036 (`web/app/(studio)`): `Deploy Web Dev` verifies its paths on `portal.lumiguides.it.com` and runs its UI smoke; `portal/`, `Deploy Portal Dev` and the service `aa-crm-dev-portal` are retired. The Vercel project `aa-cis-portal` went at the AA-979 clean-up (S256) | The API deploy has the same guard, but no Partner kind blocks a deploy today (`crm_dispatch` stopped blocking in AA-993 G4b); the web deploy has no job gate |
 | Infra | PR → **Terraform Plan** (read it; the ruleset's required checks are listed below) → merge → **Terraform Apply Dev** run by hand (`workflow_dispatch` on `main`) | - | Plan read in the PR; OIDC trust only for `refs/heads/main` |
 
@@ -108,12 +108,12 @@ Release versions on `main` (release-please):
 
 | Repo | Release version |
 |---|---|
-| AA-Booking | `0.25.0` |
-| AA-CIS-App | `0.29.0` |
-| AA-Partner | `0.22.0` |
-| AA-TripPlanner-Web | `0.24.0` |
+| AA-Booking | `0.26.0` |
+| AA-CIS-App | `0.30.0` |
+| AA-Partner | `0.23.0` |
+| AA-TripPlanner-Web | `0.25.0` |
 
-From each repo's `.release-please-manifest.json` on main (AA-Booking `1907546a`, AA-CIS-App `500cb032`, AA-Partner `42e55784`, AA-TripPlanner-Web `7cf13ac5`); release-please raises it when its release PR merges.
+From each repo's `.release-please-manifest.json` on main (AA-Booking `ce43af5b`, AA-CIS-App `c2168a62`, AA-Partner `8af852b7`, AA-TripPlanner-Web `defff23b`); release-please raises it when its release PR merges.
 
 <!-- /gen -->
 
@@ -173,12 +173,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `556` |
+| CIS | `NNN` | `574` |
 | TripPlanner | `tp-NNN` | `tp-037` |
-| Booking | `bk-NNN` | `bk-104` |
-| CRM | `crm-NNN` | `crm-108` |
+| Booking | `bk-NNN` | `bk-111` |
+| CRM | `crm-NNN` | `crm-110` |
 
-From the live schema dump of 2026-12-19 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2026-12-26 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 
@@ -218,7 +218,9 @@ aws cloudwatch describe-alarms --state-value ALARM --profile aa365-sso --region 
 Humans and agents reach the database only through the **S3-mediated ECS exec** pattern over SSM: upload a Python
 script to the scripts bucket, presign it, run it in the CIS `api` container with `python3` and `asyncpg`
 (`skill/aa-cis-schema/references/ecs-exec.md`). Never SSH, never a public endpoint, never a laptop `psql`. Every
-session is logged for 365 days. Deleting data follows the DRY RUN procedure
+session is logged for 365 days. ECS exec into the CRM API and web is off (AA-1440): CRM reads run in a one-off read task
+with no AWS credentials and read-only sessions (task mode of `tools/ecs/ecsx.sh`; the CRM deploy keeps its image
+current), and the tech lead alone can open a bounded exec window (`docs/ops/runbooks/crm-exec-break-glass.md`). Deleting data follows the DRY RUN procedure
 (`skill/aa-cis-schema/references/destructive-ops.md`).
 
 ## Backups and restore

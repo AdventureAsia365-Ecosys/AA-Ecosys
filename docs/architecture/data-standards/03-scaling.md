@@ -251,12 +251,12 @@ event checks); CIS also writes the admin bell. No app publishes a CloudWatch cus
 | Job backlog age, per owner (`shared.job`, `booking.job`, `crm.job`) | oldest **claimable** `queued` row > 15 min, capacity-aware (CIS: starved while workers are full; Booking / CRM: 0 while a healthy job runs), or any `running` past 2 × the kind's `expected_seconds` | **In-app** in each owner's sampler (`jobs_starved` / `jobs_stuck`, `jobs_overdue`). The CIS job check mails from the api, not through the worker |
 | Sampler stopped (heartbeat) | — | **Removed**: each sampler runs in its API process; the API down is the service's `*-no-healthy-task` alarm. The heartbeats treated missing data as breaching, so they also mailed when the database was down; that case is now the RDS instance events rule (next row) |
 | Shared RDS down, stopped, failed, recovering or low on storage | any RDS instance event of category availability, failure, low storage or recovery, and `RDS-EVENT-0087` / `0088` / `0154` (stopped, started, started after 7 days) | **EventBridge** rule `aa-sec-<env>-rds-instance-event` (free, one e-mail per event). Every in-app check needs the database, so nothing else reports it down. Not covered: a database AWS reports healthy that the apps cannot log in to (failing requests reach Sentry) |
-| Service down (every ECS service behind the ALB, CIS api included) | no healthy target for 5 min | **CloudWatch**: `*-no-healthy-task` (ALB `HealthyHostCount`) |
+| Service down (every ECS service behind the ALB, CIS api included) | no healthy target for 5 min | **CloudWatch**: `*-no-healthy-task` (ALB `HealthyHostCount`, missing data breaching: zero tasks alarm, AA-1481); first signal within 5 min: `*-service-short` (running below desired, published every minute) |
 | Lambda errors (Cognito triggers, TripPlanner, snapshot expiry), TripPlanner browse throttles, NAT recover and NAT guest-OS check, SES bounce / complaint, backup copy age, break-glass token, CRM KMS decrypt anomaly | as defined | **CloudWatch** (what only AWS sees) |
 
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
-| C4.1a | Every CloudWatch alarm MUST exist in Terraform (no console-only alarms) and treat missing data as not breaching (the backup copy age and TripPlanner jobs not-run alarms are the documented exceptions: missing data there means the function did not run). A signal an app can read from its own database or process MUST be an in-app check, not a custom metric + alarm. State alarms e-mail on ALARM and OK, event alarms on ALARM only. | Dev is stopped on purpose at times; console alarms drift; acc2 has no CloudWatch free tier (every alarm-metric 0.10 USD, every custom metric 0.30 USD a month). | Review checklist on `observability_ecosys.tf`; diet table. |
+| C4.1a | Every CloudWatch alarm MUST exist in Terraform (no console-only alarms) and treat missing data as not breaching. Documented exceptions: the backup copy age and TripPlanner jobs not-run alarms (missing data there means the function did not run) and the service-down alarms `*-no-healthy-task` / `*-no-healthy-target` (a service at zero tasks has no registered target, so the ALB publishes no datapoint; AA-1481, Terraform `var.service_down_alarm`), the `*-service-short-silent` alarm (missing data is breaching there: it means the function that compares running with desired tasks stopped reporting) and the per-service `*-service-short` alarms (missing data is ignored: the alarm keeps its last state). A signal an app can read from its own database or process MUST be an in-app check, not a custom metric + alarm. State alarms e-mail on ALARM and OK, event alarms on ALARM only. | Dev is stopped on purpose at times; console alarms drift; acc2 has no CloudWatch free tier (every alarm-metric 0.10 USD, every custom metric 0.30 USD a month). | Review checklist on `observability_ecosys.tf`; diet table. |
 | C4.1b | An alarm or check threshold tied to `max_connections` or RAM MUST be updated in the same PR as an instance resize. | A stale absolute threshold silently stops protecting. | C9.1 runbook step; review checklist. |
 
 ### C4.2 Logs
@@ -401,7 +401,7 @@ them manually in VSCode, never through a generated script.
 | # | Rule | Why | Enforced by |
 |---|---|---|---|
 | C7.1a | Production personal data MUST NOT be copied to Dev; Dev seed data MUST be synthetic or masked. | Dev has weaker controls and public repos describe its schema. | Review checklist; PII tags (`COMMENT 'pii:<class>'`). |
-| C7.1b | Dev MAY be stopped to save cost; every alarm treats missing data as not breaching (C4.1a). | Stopping must not page. | Terraform. |
+| C7.1b | Dev MAY be stopped to save cost; every alarm treats missing data as not breaching (C4.1a), except the C4.1a exceptions: a service stopped on purpose mails its service-down alarm (ticket severity, never page). | Stopping must not page. | Terraform. |
 
 ### C7.2 Prod blueprint (L9, built when a go-live date is set)
 
@@ -414,24 +414,45 @@ them manually in VSCode, never through a generated script.
 | C7.2e | Prod runtime roles MUST be the split roles from day one (`cis_app`, `bk_owner`/`booking`, `tp_owner`/`tripplanner`, `db_migrator`); `aa_cis_admin` is break-glass only. Prod SHOULD enable Enhanced Monitoring (60 s) and pgaudit for forensics. | Prod must not inherit the Dev master-credential blast radius (review P1). | X1 Done is a prerequisite of L9. |
 | C7.2f | Prod DSNs MUST point at a private CNAME, not the RDS endpoint. | A split or restore then needs a DNS change, not a secret rotation in every app. | X10 pattern; Terraform. |
 
-### C7.3 Prod capacity baseline (proposed S309 for the tech lead's review; go-live gate GL-14)
+### C7.3 Prod capacity baseline (reviewed and approved S325, 27/12/2026; go-live gate GL-14)
 
 What prod starts with, so the prod Terraform plan (GL-01) and its monthly cost have one agreed input. Proposed by the
-engineer on duty from the Dev values and C7.2; it becomes the baseline when the tech lead records the review (a dated
-line under this table). Numbers in prod Terraform that differ from it change this table in the same PR (C2.3c).
+engineer on duty from the Dev values and C7.2 (S309), corrected from two weeks of Dev measurements and approved by the
+tech lead on 27/12/2026 (review note under this table). Numbers in prod Terraform that differ from it change this table in the same PR (C2.3c).
 
 | Component | Dev today | Prod at go-live (proposed) | Why |
 |---|---|---|---|
 | CIS api | 1 task, 0.5 vCPU / 1 GiB, FARGATE base 1 + Spot, autoscaling max 3 | 2 tasks minimum (FARGATE base 1, the rest Spot), max 3, same size | two tasks keep the API up through a Spot interruption or a task replacement; max 3 keeps the C2.2 `cis_app` budget |
-| CIS worker | FARGATE base 1 + Spot, up to `worker_max_count` 3 | the same | the job claim (C6) and the `cis_app` budget are sized for 3 |
-| Booking api (+ `booking.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size | agency bookings must survive one task loss; needs the `booking` CONNECTION LIMIT raised from 10 to 15, or the pool cut from 5 to 3 (C2.3c) |
-| CRM api (+ `crm.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size | as Booking; needs the `crm_app` CONNECTION LIMIT raised from 6 to 9 (pool 3 x 3 with the deploy overlap) |
-| CRM web (agency-facing) | 1 Spot task | 2 tasks (FARGATE base 1); on Dev, FARGATE base 1 from the pilot data date (GL-21) | the agency's app; a Spot interruption is about 40 s of 503 |
+| CIS worker | 1 task, 0.5 vCPU / 1 GiB, FARGATE base 1 + Spot, up to `worker_max_count` 3 | the same count, **0.5 vCPU / 2 GiB** | the job claim (C6) and the `cis_app` budget are sized for 3; memory reached 100 % of 1 GiB on Dev on 15/12 and averaged 86 % in its busiest hour |
+| Booking api (+ `booking.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size, **`deployment_maximum_percent` 150** | agency bookings must survive one task loss; pool 5 x 3 processes = 15, the live `booking` CONNECTION LIMIT. At 200 % a deploy runs 4 processes (20) and the database refuses the new tasks |
+| CRM api (+ `crm.job` worker) | 1 task, 0.25 vCPU / 0.5 GiB, FARGATE base 1 + Spot | 2 tasks (FARGATE base 1), same size, **`deployment_maximum_percent` 150** | as Booking; needs the `crm_app` CONNECTION LIMIT raised from 6 to 9 (pool 3 x 3 processes; 200 % would need 12) |
+| CRM web (agency-facing) | 1 Spot task, 0.25 vCPU / 1 GiB | 2 tasks (FARGATE base 1), same size; on Dev, FARGATE base 1 from the pilot data date (GL-21) | the agency's app; a Spot interruption is about 40 s of 503 |
 | TripPlanner web | 1 Spot task, 0.5 vCPU / 1 GiB | 2 tasks (FARGATE base 1) when real travellers arrive (GL-21) | traveller-facing |
 | CIS admin, Booking admin (staff) | 1 Spot task each | 1 Spot task each | staff only; an interruption costs staff a reload (S286) |
 | RDS | `db.t4g.small`, single-AZ, 14-day PITR, weekly copy to a second region (AA-1269) | `db.t4g.medium`, Multi-AZ, 14-day PITR, AWS Backup daily with a cross-region copy (C7.2a, C7.2b) | about 400 `max_connections` (300 ceiling) leave room for the larger per-role limits above |
+| Redis (CIS cache) | 1 node `cache.t3.micro`, Valkey, no failover | 1 node of the same size, prod's own | callers go on without it (rate limit, live progress and card caches fail open), so a node loss costs speed, not data |
 | TripPlanner Lambdas | reserved concurrency browse 15, assembly 5, jobs 1 | the same, on prod's own account quota (C2.3e: reserve only after the quota is raised) | the `tripplanner` role limit 30 stays met |
-| Connection budget | 121 of 135 (C2.2) | recomputed on `db.t4g.medium` with the limits above (about 135 of 300) by `check_connection_budget.py` before the plan is approved | C2.3c |
+| Connection budget | 121 of 135 (C2.2) | **129 of 300** on `db.t4g.medium` with the counts above (CIS api 30 + tenant 6 + worker 30, TripPlanner 21, Booking 15, CRM 9, migrator 3, reserve 10, RDS 5); checked again by `check_connection_budget.py` before the plan is approved | C2.3c |
+
+**Review note (tech lead, 27/12/2026, S325): approved with four corrections**, marked in bold or added above: worker memory,
+the deploy overlap of Booking and CRM, the live `booking` limit (already 15) with the one limit still to raise (`crm_app`),
+and the Redis row. Measured on Dev over 13 to 27/12 (CloudWatch, hourly):
+
+| | Busiest hour, average CPU | Busiest hour, average memory | Highest memory peak |
+|---|---|---|---|
+| CIS api | 19 % | 50 % | 75 % |
+| CIS worker | 100 % | 86 % | 100 % (15/12; at most 67 % since 18/12) |
+| Booking api | 19 % | 46 % | 60 % |
+| CRM api | 31 % | 56 % | 71 % |
+| CRM web | 45 % | 43 % | 88 % (15/12) |
+
+RDS: CPU 6 % on average, 56 % at most; 48 connections at most of 181. TripPlanner browse reached its 15 concurrent
+runs once, with one refused call. Dev carries synthetic load only, so read these as a floor and look again after the first
+pilot month. The worker's CPU stays at 0.5 vCPU: a full CPU makes a batch slower and loses nothing; raise it if waves lag.
+
+List price of the ECS tasks and the RDS instance alone (us-west-1, 730 h, 27/12/2026): about 300 USD a month with every
+task on demand, about 240 USD if the Spot tasks cost 70 % less (an assumption). Network, storage, backups, Redis and
+the edge are not in it.
 
 The monthly cost of this table goes into the one reconciled prod figure of GL-01, with the edge web ACL of GL-13
 (about 6 USD a month: one CloudFront web ACL at 5 USD, one rate rule at 1 USD, plus 0.60 USD per million requests).

@@ -42,7 +42,7 @@ sc.steps = [
       await sha(page, sc, 'start');
       await open(page, h, '/settings', 'crm-settings');
       await h.expect(page.getByTestId('settings-agency-name')).toContainText('Lữ hành Sen Vàng');
-      for (const id of ['settings-team', 'settings-payments']) await h.hover(page.getByTestId(id));
+      for (const id of ['settings-group-agency', 'settings-group-money']) await h.hover(page.getByTestId(id));
     },
   },
   {
@@ -89,7 +89,7 @@ sc.steps = [
       vi: 'Thanh toán: thông tin ngân hàng khách nhìn thấy, và các nhà cung cấp thanh toán. Thanh toán thẻ hiện chưa có.',
     },
     run: async (page, h) => {
-      await open(page, h, '/settings/payments', 'crm-payments-settings');
+      await open(page, h, '/settings/payments/methods', 'crm-settings-methods');
       const providers = page.getByTestId('payment-providers');
       await h.scrollTo(providers);
       await h.expect(providers).toBeVisible();

@@ -14,6 +14,7 @@ into the model's context; this tool runs them and keeps the raw output in a file
     python3 tools/session/snapshot.py --live --out <path>               # + job tables and AI gateway (orchestrator)
     python3 tools/session/snapshot.py --json
     python3 tools/session/snapshot.py --measure S313                    # + the process numbers of a session
+    python3 tools/session/snapshot.py --live --section sellable --pilot-list .tmp-session/<file>.md   # + the pilot set
     python3 tools/session/snapshot.py --section alerts                  # every alert source (hourly in a session)
     python3 tools/session/snapshot.py --section alerts --alerts-since 2h   # another window: ISO time, Nh, Nd, S<nnn>
 
@@ -24,10 +25,12 @@ entries: tools/docs/check_memory_cap.py), process (with --measure S<nnn>: W, W p
 PR, tool calls, lanes and first PR of that session from its transcripts, tools/session/measure.py; /aa-start passes the
 previous session, /aa-end the current one), alerts (AA-1454: one line per alert source since the previous session close:
 CloudWatch alarms, GuardDuty findings, the aa-sec-* / aa-identity-* EventBridge rules (with the newest raw events of
-the security events log group when one matched), ops_alert_email jobs with --live, AWS Budgets). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
+the security events log group when one matched), ops_alert_email jobs with --live, AWS Budgets), sellable (AA-1465, live
+step: the tours an agency can buy today, in total and per country, out of the live tours = the rows of catalog.v_tour;
+Booking computes it, tools/session/sellable_today.py). Each gives OK, WARN (worth a line, not a failure), DRIFT (state differs from what it should be),
 RED (alerts: an alert to fix or explain), UNKNOWN (a source could not be read: never a silent pass) or SKIP (not run).
 
-Live steps. `jobs`, `gateway` and the alert-mail line of `alerts` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
+Live steps. `jobs`, `gateway`, `sellable` and the alert-mail line of `alerts` run scripts inside the app containers through tools/ecs/ecsx.sh (ECS exec). They run
 only with --live and never inside a subagent: the subagent guardrail hook reads only the command line, so a script
 that runs ECS exec internally would let a subagent past it (AA-1418 problem 4). Three layers:
   1. without --live they print "not run (live step: orchestrator, --live)";
@@ -79,8 +82,8 @@ SERVICES = ("aa-cis-dev-api", "aa-cis-dev-worker", "aa-cis-dev-admin", "aa-booki
 # acc2 ends in these digits (a suffix, not an account ID: the full number never goes into the public repo).
 ACC2_SUFFIX = "5195"
 SECTIONS = ("sts", "ecs", "health", "migrations", "jobs", "gateway", "repos", "guards", "calendar", "plan", "lanes",
-            "host", "process", "alerts")
-LIVE_SECTIONS = frozenset({"jobs", "gateway"})
+            "host", "process", "sellable", "alerts")
+LIVE_SECTIONS = frozenset({"jobs", "gateway", "sellable"})
 # The repos of the session-end check: the root repo and the six app / infra repos (local dir under the workspace).
 REPOS = {"AA-Ecosys": "", "AA-CIS-App": "apps/AA-CIS-App", "AA-Booking": "apps/AA-Booking",
          "AA-Partner": "apps/AA-Partner", "AA-TripPlanner-Web": "apps/AA-TripPlanner-Web",
@@ -106,7 +109,8 @@ GH_MIN = (2, 72)  # older gh (Ubuntu's 2.45) fails `gh pr edit` on the retired p
 GH_VERSION = re.compile(r"gh version (\d+)\.(\d+)(?:\.(\d+))?")
 LEVELS = ("RED", "DRIFT", "UNKNOWN", "WARN", "OK", "SKIP")
 # A header, one line per section, the alerts section one line per source (AA-1454), then further DRIFT / UNKNOWN lines.
-SUMMARY_MAX_LINES = 20
+SUMMARY_MAX_LINES = 21
+PILOT_LIST_SIZE = 45  # the owner session sheet asks for about 40 candidates, the issue for at least 40 (AA-1465)
 # Sections whose every check is a summary line (one per source), in their own order.
 EVERY_LINE_SECTIONS = frozenset({"alerts"})
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}")
@@ -212,7 +216,7 @@ class Context:
                  subagent: str | None = None, fetch_git: bool = True, now: datetime | None = None,
                  statvfs: Callable[[str], os.statvfs_result] = os.statvfs, measure_session: str | None = None,
                  transcripts: Path | None = None, memory_index: Path | None = None,
-                 alerts_since: str | None = None):
+                 alerts_since: str | None = None, pilot_list: Path | None = None):
         self.runner = runner or Runner()
         self.fetch = fetch
         self.profile = profile or ship_common.aws_profile()
@@ -226,6 +230,7 @@ class Context:
         self.transcripts = transcripts
         self.memory_index = memory_index
         self.alerts_since = alerts_since
+        self.pilot_list = pilot_list
         self.now = now or datetime.now(timezone.utc)
         self._ecs: dict | None = None
         self._health: dict | None = None
@@ -543,6 +548,63 @@ def sec_jobs(ctx: Context) -> list[Check]:
     if unknown:
         return unknown + [c for c in out if c.level == "OK"]
     return [Check("jobs", "OK", "3 job tables idle, no open wave", [e for c in out for e in c.evidence])]
+
+
+def _json_lines(out: str, tag: str) -> list[dict]:
+    """The JSON objects of the `<tag> {...}` lines of a container script; a broken line raises (never half a list)."""
+    return [json.loads(x.strip()[len(tag) + 1:]) for x in out.splitlines() if x.strip().startswith(tag + " {")]
+
+
+def sellable_text(doc: dict) -> str:
+    """The one sellable_today line: the total, the countries that sell, then how many countries do not."""
+    selling = sorted((c for c in doc["countries"] if c[2]), key=lambda c: (-c[2], c[0]))
+    rest = len(doc["countries"]) - len(selling)
+    parts = [f"{name} {n}/{live}" for name, live, n in selling]
+    parts += [f"0 in {rest} {'other ' if parts else ''}countries"] if rest else []
+    return f"sellable_today {doc['sellable_today']} of {doc['live_tours']} live tours: " + ", ".join(parts)
+
+
+def sec_sellable(ctx: Context) -> list[Check]:
+    """AA-1465: Booking's own count (app.catalog.sellable_today); no sell rule here."""
+    refused = live_refusal(ctx, "sellable")
+    if refused:
+        return refused
+    pairs = [f"CANDIDATES={PILOT_LIST_SIZE}"] if ctx.pilot_list else []
+    r = ecsx(ctx, "tools/session/sellable_today.py", "aa-booking-dev-api", *pairs)
+    try:
+        doc = next(iter(_json_lines(r.out, "SELLABLE")), None) if r.ok else None
+        items = _json_lines(r.out, "CANDIDATE") if doc else []
+    except ValueError:
+        doc, items = None, []
+    if doc is None:
+        return [Check("sellable", "UNKNOWN", "not read (" + ("broken output" if r.ok else first_line(r)) + ")")]
+    if doc["sellable_today"] is None or doc["live_tours"] is None:
+        return [Check("sellable", "UNKNOWN", f"no number: Booking could not read {', '.join(doc['degraded'])}")]
+    evidence = ["SELLABLE " + json.dumps(doc, ensure_ascii=False)]  # plan_sync.py --weekly-report --snapshot reads it
+    evidence += [f"  {name}: {n} of {live}" for name, live, n in doc["countries"]]
+    checks = [Check("sellable", "OK", sellable_text(doc), evidence)]
+    if ctx.pilot_list:
+        checks.append(write_pilot_list(ctx, doc, items))
+    return checks
+
+
+def write_pilot_list(ctx: Context, doc: dict, items: list[dict]) -> Check:
+    """The pilot-set readiness list: the candidates plus their Review Queue state from CIS."""
+    import pilot_list  # local: stdlib only, next to this file
+
+    if not items:
+        return Check("sellable", "UNKNOWN", "pilot list not written: Booking gave no candidate")
+    keys = ",".join(i["tour_key"] for i in items)
+    r = ecsx(ctx, "tools/session/review_state.py", "aa-cis-dev-api", f"TOUR_KEYS={keys}")
+    lines = [x.split() for x in r.out.splitlines()]
+    review = None
+    if r.ok and ["REVIEW_DONE"] in lines:
+        review = {x[1]: x[2] for x in lines if len(x) == 3 and x[0] == "REVIEW"}
+    ctx.pilot_list.parent.mkdir(parents=True, exist_ok=True)
+    ctx.pilot_list.write_text(pilot_list.render(doc, items, review, ctx.now), encoding="utf-8")
+    if review is None:
+        return Check("sellable", "UNKNOWN", f"pilot list: {len(items)} tours, Review Queue not read ({first_line(r)})")
+    return Check("sellable", "OK", "", [f"pilot list: {len(items)} tours written"])
 
 
 CONN_LINE = re.compile(r"^\s+(?P<key>\S+)\s+(?P<on>ON|off)\s+(?P<access>\S+)\s.*24h (?P<ok>\d+) ok / (?P<err>\d+) err")
@@ -1347,7 +1409,8 @@ def sec_alerts(ctx: Context) -> list[Check]:
 RUNNERS: dict[str, Callable[[Context], list[Check]]] = {
     "sts": sec_sts, "ecs": sec_ecs, "health": sec_health, "migrations": sec_migrations, "jobs": sec_jobs,
     "gateway": sec_gateway, "repos": sec_repos, "guards": sec_guards, "calendar": sec_calendar, "plan": sec_plan,
-    "lanes": sec_lanes, "host": sec_host, "process": sec_process, "alerts": sec_alerts,
+    "lanes": sec_lanes, "host": sec_host, "process": sec_process, "sellable": sec_sellable,
+    "alerts": sec_alerts,
 }
 
 
@@ -1431,7 +1494,7 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch: Fet
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], allow_abbrev=False)
     ap.add_argument("--section", help=f"comma-separated subset of {','.join(SECTIONS)} (default all)")
     ap.add_argument("--out", help="write the evidence (Markdown) to this path, e.g. docs/audits/<dir>/state-snapshot.md")
-    ap.add_argument("--live", action="store_true", help="also run the ECS exec sections jobs and gateway "
+    ap.add_argument("--live", action="store_true", help="also run the ECS exec sections jobs, gateway and sellable "
                                                         "(orchestrator only; refused inside a subagent)")
     ap.add_argument("--no-fetch", action="store_true", help="do not git fetch the workspace checkouts first")
     ap.add_argument("--json", action="store_true", help="print the checks as JSON instead of the summary")
@@ -1439,13 +1502,21 @@ def main(argv: list[str] | None = None, runner: Runner | None = None, fetch: Fet
     ap.add_argument("--alerts-since", metavar="WHEN",
                     help="section alerts: window start, an ISO time, Nh, Nd or S<nnn> (that session's close); default "
                          "the previous session close")
+    ap.add_argument("--pilot-list", metavar="PATH",
+                    help="section sellable (live step): also write the pilot-set readiness list, under .tmp-session/ "
+                         "only (it names suppliers, the repos are public)")
     a = ap.parse_args(argv)
     if a.measure and not re.match(r"^S[0-9]{3,4}$", a.measure):
         ap.error(f"--measure takes a session like S314, got {a.measure!r}")
     if a.alerts_since and not ALERTS_SINCE_SPEC.match(a.alerts_since.strip()) and not parse_stamp(a.alerts_since):
         ap.error(f"--alerts-since takes an ISO time, Nh, Nd or S<nnn>, got {a.alerts_since!r}")
     sections = parse_sections(a.section)
-    ctx = Context(runner=runner, fetch=fetch, workspace=workspace, live=a.live, subagent=subagent_reason(),
+    pilot_list = Path(a.pilot_list).resolve() if a.pilot_list else None
+    if pilot_list:
+        tmp = ((workspace or ship_common.ROOT) / ".tmp-session").resolve()
+        if "sellable" not in sections or not a.live or not pilot_list.is_relative_to(tmp):
+            ap.error("--pilot-list needs the live section sellable and a path under .tmp-session/")
+    ctx = Context(runner=runner, fetch=fetch, workspace=workspace, pilot_list=pilot_list, live=a.live, subagent=subagent_reason(),
                   fetch_git=not a.no_fetch, measure_session=a.measure, alerts_since=a.alerts_since)
     results = collect(ctx, sections)
     summary = summary_lines(results, ctx)

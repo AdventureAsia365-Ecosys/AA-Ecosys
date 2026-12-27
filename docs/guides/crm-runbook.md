@@ -83,8 +83,8 @@ The old host `partner-dev.lumiguides.it.com` forwards to `portal.lumiguides.it.c
 3. Open the agency's panel and choose **Invite first owner** with the owner's e-mail address. The address is never
    stored in clear or shown again.
 
-A new agency gets the seats of its CRM subscription in CIS. The CRM plans bill at least 3 seats (the plan's minimum,
-edited on CIS Tenants › Plans & add-ons); a request for fewer seats is raised to 3.
+A new agency gets the seats of its CRM subscription in CIS. The CRM is billed per user from one user (the plan's
+minimum, edited on CIS Tenants › Plans & add-ons); active members and open invitations each hold a seat.
 
 ### Joining an agency (every member)
 
@@ -152,7 +152,7 @@ reads ops releases and may open emergency access; the **CRM platform-admin** gro
 
 - **Home**: what needs you, the getting-started checklist, the last 12 months.
 - **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
-- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner and agent: your AA bookings, AA's invoices to you
+- **Money**: **Payments**, **Bookings**, **My account with AA** (owner and agent: your AA bookings, AA's invoices to you
   and your billing status with AA), **AA prices** (owner and agent), **Commissions** (owner and agent), **Partners**
   (sub-agents, referrers and online agencies who bring you clients, and the commission you pay them).
 - **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (your own extras with their prices, ready to add to
@@ -251,7 +251,7 @@ transport, guides) to confirm. On the trip's **Bookings** panel the AA line show
 ### Money and follow-up
 
 - **Payments** and **Bookings**: what is paid, owed and booked. **Commissions** (owner and agent).
-- **Bookings with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
+- **My account with AA**: your AA bookings, AA's invoices to you and your billing status with AA (owner and agent).
 - **Travelling now**, **Departures** and **Calendar**: who is away today, the departures your trips travel on, and what
   is coming; the calendar can feed Google, Outlook or Apple Calendar through a private link. Each member can also have
   the CRM add their departures and tasks to their own Google or Microsoft 365 calendar: connect it in
@@ -388,7 +388,7 @@ tech lead) follows [incident response](../ops/incident-response.md); the CRM enc
 - You can create as many agencies as you need on Dev (for a demo, for training): **Create agency** marks every agency created on Dev as **synthetic** (test data) by itself, and the agency then has every CRM feature. The label keeps test data apart from real data: production will refuse synthetic agencies, and Dev must never hold real customer data (real names, phone numbers, passports). For a demo, invite your own e-mail as the owner, or use the ready test agency that already has sample trips, proposals, invoices and WhatsApp messages.
 - AI reply drafts come from a real AI model, within the agency's monthly AI budget (capped by its plan).
 - SMS and WhatsApp use a sandbox provider that sends nothing. Online payment runs on the agency's own VNPay account
-  (**Settings › Payments › Online payment (VNPay)**); on Dev it can run in a test mode that moves no money. Card
+  (**Settings › How clients pay › Online payment (VNPay)**); on Dev it can run in a test mode that moves no money. Card
   payments by Stripe are paused. Other payments are recorded by hand.
 - `portal.lumiguides.it.com` and the traveller host `go-dev.lumiguides.it.com` are Dev addresses; the production host
   names come with go-live.

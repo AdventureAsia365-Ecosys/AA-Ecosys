@@ -334,7 +334,7 @@ agencies › Create agency**. The dialog has no retry button.
 
 ### B2. Give it a small AI budget
 
-1. Open the agency's **Tenant 360 › Cost › AI budget**.
+1. Open the agency's **Tenant 360 › Usage & money › Cost › AI budget**.
 2. Set a small monthly budget (amount to confirm with the tech lead). A budget of 0 stops all its content AI.
 
 The CRM has its own AI budget, set by the agency owner in CRM **Settings › AI** (default 2 USD, AI off by default).
@@ -351,7 +351,7 @@ Expected: two lines, "Partner CRM: first-owner invitation sent…" and "Content 
 e-mails arrive.
 
 If one invitation fails: **Withdraw owner invitation** in the same drawer, then invite again. In **Tenant 360 ›
-Members**, **Send invitation again…** resends the Content studio one.
+People › Members**, **Send invitation again…** resends the Content studio one.
 
 ### B4. Accept the first invitation
 
@@ -405,7 +405,7 @@ business owner confirms, which raises a security alarm. Use an authenticator app
 | Where | Expected |
 |---|---|
 | New Tenant result dialog | Every row done |
-| **Tenant 360 › Members** | The business owner's row: Owner, **Active** (before accepting: "Invited") |
+| **Tenant 360 › People › Members** | The business owner's row: Owner, **Active** (before accepting: "Invited") |
 | **Tenants › CRM agencies**, the agency | **Synthetic** ticked, one active owner, **Features allowed** shows the plan after the next sync |
 | Booking **Partners** page | The agency is active within about 5 minutes, tier `standard` |
 | CIS **Platform › Audit log** | `tenant.crm_onboarded` and the membership rows |
@@ -921,7 +921,7 @@ published version needs a second person. Plan for the tech lead to withdraw it a
 
 Order that works (read from the code, not tried live):
 
-1. **Tenant 360 › Members** → the owner row → **Remove…**. The CRM member is disabled and the CRM agency is locked.
+1. **Tenant 360 › People › Members** → the owner row → **Remove…**. The CRM member is disabled and the CRM agency is locked.
 2. **Tenants › CRM agencies** → the agency → **Delete test agency**. Type the agency name exactly. This cannot be
    undone.
 

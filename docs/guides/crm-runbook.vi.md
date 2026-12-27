@@ -142,7 +142,7 @@ Nhóm nhân sự AA: **hỗ trợ đại lý** chỉ được đọc một đạ
 
 - **Home**: việc cần bạn xử lý, danh sách việc bắt đầu, 12 tháng qua.
 - **CRM**: **Pipeline**, **Clients**, **Inbox**, **Tasks**, **Travelling now**, **Calendar**, **Departures**.
-- **Money**: **Payments**, **Bookings**, **Bookings with AA** (owner và agent: các đặt chỗ AA của bạn, hoá đơn AA gửi
+- **Money**: **Payments**, **Bookings**, **My account with AA** (owner và agent: các đặt chỗ AA của bạn, hoá đơn AA gửi
   bạn và tình trạng thanh toán của bạn với AA), **AA prices** (owner và agent), **Commissions** (owner và agent),
   **Partners** (đại lý con, người giới thiệu và đại lý trực tuyến mang khách tới cho bạn, và hoa hồng bạn trả họ).
 - **Grow**: **Reports**, **Marketing**, **Suppliers**, **Services** (các dịch vụ thêm của riêng bạn kèm giá, sẵn sàng
@@ -239,7 +239,7 @@ vận chuyển, hướng dẫn viên) để xác nhận. Trên khung **Bookings*
 ### Tiền và theo dõi
 
 - **Payments** và **Bookings**: đã trả, còn nợ và đã đặt. **Commissions** (owner và agent).
-- **Bookings with AA**: các đặt chỗ AA của bạn, hoá đơn AA gửi bạn và tình trạng thanh toán của bạn với AA (owner và
+- **My account with AA**: các đặt chỗ AA của bạn, hoá đơn AA gửi bạn và tình trạng thanh toán của bạn với AA (owner và
   agent).
 - **Travelling now**, **Departures** và **Calendar**: ai đang đi hôm nay, các đoàn khởi hành mà chuyến đi của bạn tham
   gia, và việc sắp tới; lịch có thể đồng bộ sang Google, Outlook hoặc Apple Calendar qua một đường link riêng. Mỗi thành
@@ -370,7 +370,7 @@ tech lead) theo [ứng phó sự cố](../ops/incident-response.md); runbook kho
 - Trên Dev, bạn tạo được bao nhiêu đại lý cũng được (để trình diễn, để đào tạo): **Create agency** tự đánh dấu mọi đại lý tạo trên Dev là **synthetic** (dữ liệu thử), và đại lý đó dùng được đầy đủ chức năng CRM. Nhãn này để tách dữ liệu thử khỏi dữ liệu thật: bản production sẽ từ chối đại lý mang nhãn thử, và Dev không bao giờ được chứa dữ liệu khách thật (tên, số điện thoại, hộ chiếu của khách hàng thật). Để trình diễn, mời e-mail của chính bạn làm owner, hoặc dùng đại lý thử có sẵn đã có chuyến, đề xuất, hoá đơn và tin nhắn WhatsApp mẫu.
 - Nháp trả lời bằng AI đến từ một model AI thật, trong ngân sách AI hằng tháng của đại lý (có mức trần theo gói).
 - SMS và WhatsApp dùng một nhà cung cấp sandbox không gửi gì. Thanh toán trực tuyến chạy trên tài khoản VNPay của chính
-  đại lý (**Settings › Payments › Online payment (VNPay)**); trên Dev nó có thể chạy ở chế độ thử, không chuyển tiền
+  đại lý (**Settings › How clients pay › Online payment (VNPay)**); trên Dev nó có thể chạy ở chế độ thử, không chuyển tiền
   thật. Thanh toán thẻ qua Stripe đang tạm dừng. Các khoản thanh toán khác được ghi bằng tay.
 - `portal.lumiguides.it.com` và host cho khách du lịch `go-dev.lumiguides.it.com` là địa chỉ Dev; tên host production
   có khi go-live.

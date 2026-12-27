@@ -170,3 +170,10 @@ test('REH-06 replay: the listener skips the marked repeat and replaySend records
   assert.match(src, /answers\.push\(R\.sendAnswer\(res\.status, res\.text\)\)/);
   assert.ok(!/waitForResponse\([^)]*\/api\/trip\/send[^)]*\)[\s\S]{0,200}fetch\('\/api\/trip\/send'/.test(src), 'no listener-dependent wait for the repeat');
 });
+
+test('the planner lead can carry a name of its own (AA-1443), plain characters only', () => {
+  const T = require('../scenarios/tripplanner/_rehearsal.cjs');
+  assert.equal(T.traveller({}).name, 'Rehearsal Traveller');
+  assert.equal(T.traveller({ UAT_REH_LEAD_NAME: 'GL28 Drill Traveller' }).name, 'GL28 Drill Traveller');
+  assert.throws(() => T.traveller({ UAT_REH_LEAD_NAME: '<b>x</b>' }), /invented name/);
+});

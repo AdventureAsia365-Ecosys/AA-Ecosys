@@ -12,7 +12,7 @@ owner and agent members. The later steps also need agency settings that the CRM 
 
 | Setting | Needed by | Without it | Who sets it |
 |---|---|---|---|
-| A manual payment method with bank-transfer instructions (Settings > Payments, "How clients pay you") | REH-08b step 3 (the client's pay details, `client-pay-details`) | The client page has no pay details (`payments/claims.py`: `pay_by` is null), so step 3 fails | Owner, in the UI: **REH-02b-agency-setup** |
+| A manual payment method with bank-transfer instructions (Settings > How clients pay) | REH-08b step 3 (the client's pay details, `client-pay-details`) | The client page has no pay details (`payments/claims.py`: `pay_by` is null), so step 3 fails | Owner, in the UI: **REH-02b-agency-setup** |
 | A published `booking_terms` agreement (Settings > Agreements) | REH-08 step 5 (the client accepts the terms with the proposal); REH-10 step 5 (`portal-doc-booking_terms`) | No terms to accept, and the signing envelope has no booking terms | Owner, in the UI: **REH-02b-agency-setup** |
 | A published `waiver` agreement (Settings > Agreements) | REH-10 step 5 (`portal-waiver`) | The portal builds no signing envelope (`portal/public.py` `WAIVER_SQL`) | Owner, in the UI: **REH-02b-agency-setup** |
 | No connected mailbox | Every step that mails the traveller | Nothing breaks. With a mailbox, mails go out through it. Without one they stay held (`no_sender`), and the links still show once in the UI | Leave it unconnected |

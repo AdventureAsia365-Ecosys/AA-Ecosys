@@ -44,7 +44,11 @@ import tour_state  # noqa: E402
 OK, FAILED, REFUSED, WAIT = 0, 1, 2, 3
 # TripPlanner has no container with a database login; cis_app reads its tripplanner.v_ops_* views.
 SERVICES = {"cis": "cis", "booking": "booking", "crm": "crm", "tripplanner": "cis"}
-HEADER = re.compile(r"^--\s*(id|service|compares|needs_empty_queue|repair|datasets):\s*(.+?)\s*$", re.M)
+HEADER = re.compile(r"^--\s*(id|service|compares|needs_empty_queue|repair|datasets|reads):\s*(.+?)\s*$", re.M)
+# AA-1473: `reads: job` = the query reads the newest result of an app's scheduled check job (one row per check of that
+# job: status, run_at, id, count, gate, datasets), not one count. Booking runs its checks as bk_tour_sync_check.
+READS = ("count", "job")
+JOB_COLUMNS = ["status", "run_at", "id", "count", "gate", "datasets"]
 OUTPUT = re.compile(r"(\d{8}T\d{6})-\d+-\w+-[0-9a-f]{12}\.out")
 
 
@@ -62,6 +66,7 @@ class Check:
     path: Path
     script: str  # the name tools/db gives the script of this SQL, without .py
     datasets: list[str] = field(default_factory=list)
+    reads: str = "count"
 
 
 def load(path: Path) -> Check:
@@ -74,6 +79,8 @@ def load(path: Path) -> Check:
         raise Refused(f"{path.name}: the id must be the file name ({path.stem})")
     if h["service"] not in SERVICES or h["needs_empty_queue"] not in ("yes", "no"):
         raise Refused(f"{path.name}: service is {' | '.join(SERVICES)}, needs_empty_queue is yes | no")
+    if h.get("reads", "count") not in READS:
+        raise Refused(f"{path.name}: reads is {' | '.join(READS)}")
     problem = q_build.read_only_problem(sql)
     if problem:
         raise Refused(f"{path.name}: not a read-only query: {problem}")
@@ -81,7 +88,8 @@ def load(path: Path) -> Check:
     script = q_build.build_script(q_build.query_text(sql, False), 50, 200, False, 60)
     name = q_build.script_name(q_build.service_of(SERVICES[h["service"]]), script)
     return Check(h["id"], h["service"], h["compares"], h["needs_empty_queue"] == "yes", h["repair"], path,
-                 name.removesuffix(".py"), [d.strip() for d in h.get("datasets", "").split(",") if d.strip()])
+                 name.removesuffix(".py"), [d.strip() for d in h.get("datasets", "").split(",") if d.strip()],
+                 h.get("reads", "count"))
 
 
 def steps_of(here: Path) -> tuple[Check, list[Check]]:
@@ -148,6 +156,8 @@ def plan(folder: Path, here: Path = HERE, proc: Path = Path("/proc")) -> int:
     for n, c in enumerate(steps, 1):
         service = q_build.service_of(SERVICES[c.service])
         print(f"# {n}. {c.id}: {c.compares}")
+        if c.reads == "job":
+            print("#    (reads the newest scheduled run: when record says WAIT, run this step again after the next run)")
         print(f"{CHECKOUT}/tools/db/q.sh {service} {c.path}")
         print(q_build.run_command(service, scripts / f"{c.script}.py") + "\n")
     gaps = not_covered(folder, steps)
@@ -182,6 +192,47 @@ def count_of(text: str) -> int:
     return sum(int(r[at]) for r in rows)
 
 
+@dataclass
+class JobRun:
+    """The newest run of an app's check job, read by a `reads: job` query."""
+    at: datetime  # start of the run's current attempt, UTC
+    checks: list[tuple[str, int, bool]]  # (check id, count, gates the result)
+
+
+def job_run_of(text: str) -> JobRun:
+    """The run in one tools/db output of a `reads: job` query; Refused when it cannot be used."""
+    lines = text.splitlines()
+    bad = next((x for x in lines if x.startswith(("Q_ERROR", "Q_REFUSED"))), None)
+    if bad:
+        raise Refused(f"the query failed ({bad[:80]})")
+    start = [i for i, x in enumerate(lines) if x.startswith("Q_COLUMNS ")]
+    end = [i for i, x in enumerate(lines) if x.startswith("Q_ROWS ")]
+    if len(start) != 1 or len(end) != 1 or end[0] < start[0]:
+        raise Refused("the output is cut (no Q_COLUMNS ... Q_ROWS)")
+    columns = lines[start[0]][len("Q_COLUMNS "):].split(" | ")
+    rows = [dict(zip(columns, x.split(" | "))) for x in lines[start[0] + 1:end[0]]]
+    if lines[end[0]].strip() != f"Q_ROWS shown={len(rows)} more=no":
+        raise Refused(f"rows are missing ({lines[end[0]]}, {len(rows)} read)")
+    if columns != JOB_COLUMNS:
+        raise Refused(f"a job result has the columns {' | '.join(JOB_COLUMNS)}")
+    if not rows:
+        raise Refused("the job has not run yet: wait for its first scheduled run (after the app deployed)")
+    if any(r["status"] != rows[0]["status"] or r["run_at"] != rows[0]["run_at"] for r in rows):
+        raise Refused("the rows are not of one run")
+    if rows[0]["status"] == "failed":
+        raise Refused("the newest run of the job failed: read its error on the app's Jobs page, then plan again")
+    try:
+        at = datetime.strptime(rows[0]["run_at"], "%Y%m%dT%H%M%S").replace(tzinfo=tour_state.UTC)
+    except ValueError:
+        raise Refused(f"run_at is not a time ({rows[0]['run_at'][:40]})") from None
+    checks = []
+    for r in rows:
+        if not re.fullmatch(r"[a-z0-9_]{3,80}", r["id"]) or not r["count"].isdigit() or r["gate"] not in ("True", "False"):
+            raise Refused(f"a check row of the run cannot be read ({r['id'][:40]})")
+        checks.append((r["id"], int(r["count"]), r["gate"] == "True"))
+    return JobRun(at, checks)
+
+
 def newest_output(c: Check, dirs: list[Path]) -> tuple[datetime, Path] | None:
     """The newest output of this check's script; its time is the start of the run (UTC, in the file name)."""
     found = []
@@ -199,6 +250,7 @@ def record(folder: Path, dirs: list[Path], here: Path = HERE) -> int:
         raise Refused("no plan: run `check.py plan` first (an output taken before the plan does not count)")
     changed = max((tour_state.parse_time(c["changed_at"]) for c in tour_state.changes(folder)), default=issued)
     results: dict[str, tuple[Check, int, datetime, str]] = {}
+    jobs: dict[str, tuple[Check, JobRun, str]] = {}
     problems = []
     for c in steps:
         got = newest_output(c, dirs)
@@ -209,12 +261,14 @@ def record(folder: Path, dirs: list[Path], here: Path = HERE) -> int:
         elif got[0] < changed:
             problems.append(f"{c.id}: tours changed after this output, plan again")
         else:
+            text = got[1].read_text(encoding="utf-8", errors="replace")
             try:
-                n = count_of(got[1].read_text(encoding="utf-8", errors="replace"))
+                if c.reads == "job":
+                    jobs[c.id] = (c, job_run_of(text), got[1].name)
+                else:
+                    results[c.id] = (c, count_of(text), *got[:1], got[1].name)
             except Refused as e:
                 problems.append(f"{c.id}: {e}")
-            else:
-                results[c.id] = (c, n, *got[:1], got[1].name)
     probe = results.pop(queue.id, None)
     if probe and probe[1]:
         print(f"WAIT: {probe[1]} job(s) still change tour data. Wait until they have ended, then plan again. To end "
@@ -225,25 +279,46 @@ def record(folder: Path, dirs: list[Path], here: Path = HERE) -> int:
                      if c.needs_empty_queue and at < probe[2]]
     if problems:
         raise Refused("nothing recorded:\n  " + "\n  ".join(problems))
-    failed = any(n for _, n, _, _ in results.values())
-    oldest = min(at for _, _, at, _ in results.values())
+    # a scheduled run counts only when it started after the plan, the last change and (when it needs it) the probe
+    floor = max(issued, changed)
+    early = [(c, run) for c, run, _ in jobs.values()
+             if run.at < floor or (probe and c.needs_empty_queue and run.at < probe[2])]
+    if early:
+        for c, run in early:
+            print(f"WAIT: {c.id}: its newest run started at {tour_state.iso(run.at)}, before the plan, the last change "
+                  "or the queue probe. Run its step again after the next scheduled run, then record.")
+        return WAIT
+    rows = [(c.id, c.service, n, True, at, name) for c, n, at, name in results.values()]
+    for c, run, name in jobs.values():
+        rows += [(check_id, c.service, n, gate, run.at, name) for check_id, n, gate in run.checks]
+    failed = any(n and gate for _, _, n, gate, _, _ in rows)
+    oldest = min(at for *_, at, _ in rows)
     gaps = not_covered(folder, steps)
     with tour_state.locked(folder):
         removed = [{"issue": i, **r} for c in tour_state.owed(folder) for i, r in (c.get("removed") or {}).items()]
         tour_state.write(folder / "last-check.json", {
             "version": 1, "result": "FAIL" if failed else "PASS", "oldest_output_at": tour_state.iso(oldest),
             "recorded_at": tour_state.iso(tour_state.now()), "not_covered": gaps, "issues_removed": removed,
-            "checks": [{"id": c.id, "service": c.service, "count": n, "result": "FAIL" if n else "PASS",
-                        "output_at": tour_state.iso(at), "output": name} for c, n, at, name in results.values()]})
+            "checks": [{"id": i, "service": service, "count": n, "result": verdict(n, gate), "gate": gate,
+                        "output_at": tour_state.iso(at), "output": name} for i, service, n, gate, at, name in rows]})
         if not failed:
             tour_state.write(folder / "pending.json", {"version": 1, "changes": tour_state.owed(folder)})
     for c, n, _, _ in results.values():
         print(f"{'FAIL' if n else 'PASS'}  {c.id}: {n} ({c.compares})" + (f"\n      repair: {c.repair}" if n else ""))
+    for c, run, _ in jobs.values():
+        for check_id, n, gate in run.checks:
+            print(f"{verdict(n, gate)}  {c.service}/{check_id}: {n} (run of {tour_state.iso(run.at)})"
+                  + (f"\n      repair: {c.repair.replace('<id>', check_id)}" if n and gate else ""))
     if gaps:
         print(f"Not covered by any check, look at them by hand: {', '.join(gaps)}")
     print(f"{'FAIL' if failed else 'PASS'}: recorded, as of {tour_state.iso(oldest)}."
           + (" Repair, then plan and record again." if failed else ""))
     return FAILED if failed else OK
+
+
+def verdict(n: int, gate: bool) -> str:
+    """PASS at 0; above 0 FAIL, or INFO for a check that only reports (a soft-key orphan count, gate no)."""
+    return "PASS" if n == 0 else ("FAIL" if gate else "INFO")
 
 
 # --- status, wait, issue ------------------------------------------------------------------------------------------

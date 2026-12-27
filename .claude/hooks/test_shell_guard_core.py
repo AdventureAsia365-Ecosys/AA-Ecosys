@@ -91,6 +91,38 @@ class GenericRulesTest(unittest.TestCase):
         self.assertIsNone(rule("export NAME=value"))
         self.assertIsNone(rule("echo 'export $(x)'"))
 
+    def test_whole_environment_printed(self):
+        for cmd in ("env", "env | sort", "env | head -5", "env > env.txt", "env 2>&1 | tail -3", "/usr/bin/env",
+                    "env -u HOME", "env -0", "env A=1", "printenv", "printenv | sort", "printenv -0", "export",
+                    "export -p", "export -p | sort", "declare -x", "declare -p", "typeset -x", "set", "set | sort",
+                    "cd /tmp && env", "echo a; env", "if true; then env; fi", "for i in 1; do env; done", "(env)",
+                    "{ env; }", "A=1 env", "sudo env", "time env", "timeout 5 env", "command env", "x=$(env)",
+                    "bash -c 'env'", "bash -c 'env | sort'", "cat /proc/self/environ",
+                    "tr '\\0' '\\n' < /proc/123/environ", "cat /proc/$PID/environ | head", "docker exec app env",
+                    "docker run --rm img printenv", "kubectl exec pod -- env", "env | grep -v PATH", "env | grep PG",
+                    "env | sed 's/a/b/'",
+                    "env | grep DB | sed 's/PASS=.*/x/'", "env 2>/dev/null", "env 2>/dev/null | grep -i token",
+                    "export -p 2>/dev/null", "env > e.txt 2>/dev/null", "env 2> err.txt | sort",
+                    "docker exec app env 2>/dev/null", "grep -a TOKEN /proc/self/environ", "env | grep -i '^aws'",
+                    "env | tee e.txt | cut -d= -f1", "env | sort > e.txt", "env | cut -d= -f2", "env | cut -d= -f1-2"):
+            self.assertEqual(rule(cmd), "ENV-3", cmd)
+
+    def test_whole_environment_allowed(self):
+        for cmd in ("env | cut -d= -f1", "env | cut -d'=' -f1 | sort", "env | sort | cut -d= -f1", "env | wc -l",
+                    "env | grep -c AWS", "env | grep -q AWS", "env | grep AWS | cut -d= -f1",
+                    "E=(env -u AWS_PROFILE A=/dev/null)", "E+=(env A=1)", "env A=$(date) make b", "env -u X B=1 C=$(x y) python3 a.py",
+                    "env | grep -i PG | sed 's/=.*/=set/'", "printenv HOME", "printenv PATH | tr : ' '",
+                    "env A=1 make b", "env -u AWS_PROFILE make b", "env -i sh x.sh", "env -i", "env >/dev/null",
+                    "env > /dev/null 2>&1",
+                    "env 2>/dev/null | cut -d= -f1", "env 2>err | wc -l", "env | awk -F= '{print $1}'",
+                    "env | sed -e 's/=.*//'", "docker logs env", "kubectl get pods -n env", "docker exec app which env",
+                    "export NAME=value", "export NAME", "export -f fn", "declare -x A=1", "declare -A m", "declare -f",
+                    "set -e", "set -euo pipefail", "set +x", "set -- a b", "ls env", "cat env", "echo env",
+                    "source .venv/bin/activate", "python3 -m venv env", "git log --grep env", "cd env", "command -v env",
+                    "echo 'run env'", "ls /proc/self/environ", "docker build -t env .", "docker ps", "conda env list",
+                    "git commit -m 'print env'", "grep -rn printenv src"):
+            self.assertIsNone(rule(cmd), cmd)
+
     def test_background_to_dev_null(self):
         for cmd in ("make serve >/dev/null 2>&1 &", "make serve &>/dev/null &", "nohup make serve >/dev/null"):
             self.assertEqual(rule(cmd), "BG-1", cmd)

@@ -7,9 +7,9 @@ status: active
 owner: nghiep
 audience: [engineer, devops, cto, agent]
 applies_to: [aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
-last_reviewed: 2026-11-29
+last_reviewed: 2026-12-26
 review_every_days: 90
-related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280]
+related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register, ARCH-01-ai-gateway, OPS-01-ops-calendar, OPS-05-crm-exec-break-glass, AA-1194, AA-1095, AA-1018, AA-1042, AA-1280, AA-1440]
 ---
 
 # LLM failover drill
@@ -17,6 +17,8 @@ related: [OPS-03-drills, OPS-04-llm-access-denied, OPS-08-bedrock-quota-register
 > [!NOTE]
 > Agent-run once on 2026-11-29 (S298): every step answered on the expected hop and every connection was restored.
 > Evidence: [`audits/2026-11-29-S298-llm-failover-drill/`](../../audits/2026-11-29-S298-llm-failover-drill/README.md).
+> Last run 2026-12-26 (S323), same result:
+> [`audits/2026-12-26-S323-llm-failover-drill/`](../../audits/2026-12-26-S323-llm-failover-drill/README.md).
 
 The AI gateway gives each route family an ordered list of providers (route-control versions 10 and 11, root
 [ADR 0001a](../../adr/0001a-retire-acc1-llm-on-acc3-only.md) Note S278):
@@ -135,9 +137,18 @@ Rollback: step 3. Nothing else changes: no route version, no catalog row, no sec
 | 2026-11-29 | GPT | 0 | - | acc1 | acc1, acc1 | pass | 0.000030 |
 | 2026-11-29 | GPT | 1 | acc1 | acc3 | refused (access denied), refused | expected refusal | 0 |
 | 2026-11-29 | GPT | 2 | acc1, acc3 | OpenAI API (twin) | OpenAI API, OpenAI API | pass | 0.000028 |
+| 2026-12-26 | Claude | 0 | - | Anthropic API | Anthropic API, Anthropic API | pass | 0.000100 |
+| 2026-12-26 | Claude | 1 | Anthropic API | acc1 | acc1, acc1 | pass | 0.000100 |
+| 2026-12-26 | Claude | 2 | Anthropic API, acc1 | acc3 | acc3, acc3 | pass | 0.000100 |
+| 2026-12-26 | GPT | 0 | - | acc1 | acc1, acc1 | pass | 0.000021 |
+| 2026-12-26 | GPT | 1 | acc1 | acc3 | refused (access denied), refused | expected refusal | 0 |
+| 2026-12-26 | GPT | 2 | acc1, acc3 | OpenAI API (twin) | OpenAI API, OpenAI API | pass | 0.000022 |
 
 2026-11-29: restored yes (connection state before and after identical). Circuit on acc3 for the GPT model: already
 known refusal, re-opened by the drill (no new access problem). Total 0.000358 USD.
+
+2026-12-26: restored yes; the acc3 circuit for the GPT model was re-opened by the drill, no new access problem. Total
+0.000343 USD.
 
 Restored: yes / no. Circuit alert on acc3: fired / already open / none. Then set this page's `status` and the playbook's
 `last_tested` (`tested_where: drill`).
@@ -156,13 +167,20 @@ run's) own copy of the route, so there is nothing to restore.
 
 Steps (orchestrator or tech lead; the subagent hooks refuse ECS exec and the Lambda invoke):
 
+0. **The CRM side needs the CRM exec window (AA-1440).** ECS exec is off on `aa-crm-dev-api`, and `tools/ecs/ecsx.sh`
+   runs `aa-crm-*` scripts in the one-off read task, which has no task role and opens read-only DB sessions. The CRM
+   drill calls models with the task role and writes `crm.llm_call` rows, so it cannot run there. The driver refuses
+   `crm` and `all` before anything runs unless the tech lead has opened the window
+   ([CRM exec break-glass](../runbooks/crm-exec-break-glass.md)) and the operator passes `--crm-break-glass`, which runs
+   the CRM side in the local mode of `ecsx.sh`. Without the window, run `cis` and `tp` alone and write "CRM not run (no
+   exec window)" in the results.
 1. `python3 tools/llm/aa1280_failover_drill.py plan`, then the dry run
-   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill`.
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass`.
    Expected: CIS as in step 1 above; TripPlanner hops acc3 then acc1 with no blockers (or acc1 alone, with acc3 listed
    under `not_drilled`, when acc3's circuit is open after its refusals: the run then drills acc1 alone); CRM hops acc1
    then its own connection with no blockers.
 2. Paid run, budgets stated by the operator:
-   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
+   `python3 tools/llm/aa1280_failover_drill.py all --actor <session>-aa1280-drill --crm-break-glass --apply --stop-usd-tp 0.02 --stop-usd-crm 0.02`.
    Expected: every step `pass`, total below 0.05 USD. TripPlanner step 0 is `refused` while acc3 refuses at account
    level: every attempt on acc3 was a refusal and acc1 answered in the same request (the case the acc1 hop exists
    for), then step 1 passes on acc1 and the app is `ok`. `moved` (acc3 failed another way and acc1 answered) is not ok.

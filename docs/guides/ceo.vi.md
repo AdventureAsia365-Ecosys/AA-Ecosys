@@ -73,7 +73,7 @@ Trang quản trị có hai khu ở menu bên trái.
 - **Developer** - API Docs, Data model và **Docs**, nơi chứa tài liệu của công ty, kể cả hướng dẫn này.
 
 **CIS Content** (công việc tour): Upload, Rewrite, Review Queue, Master Content; Photos, Places, AA content (CRM),
-Supply (Booking); Social Content, SEO Intelligence; Content Trace, A4 Quality, Content Quality, Writing memory.
+Supply (Booking); Social Content, SEO Intelligence; A4 Quality, Content Quality, Writing memory.
 
 Bạn xem mọi trang đều an toàn. Các nút làm thay đổi dữ liệu (duyệt, tạo lại, lấy số mới từ AWS) sẽ chạy thật; khi
 chưa chắc, hãy hỏi tech lead trước.

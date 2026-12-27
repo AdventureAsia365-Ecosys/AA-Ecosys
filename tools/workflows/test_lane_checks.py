@@ -631,8 +631,23 @@ class HeavyTest(Base):
         web = self.repo("AA-Website", files={"scripts/pre-push.sh": PREPUSH_OK})
         rc, _ = self.run_main(str(cis), str(web), "--only", "prepush", "--integration")
         self.assertEqual(rc, 0)
-        self.assertIn("args: --integration", (self.base / "out" / cis.name / "prepush.log").read_text())
+        out = self.base / "out" / cis.name
+        self.assertIn("args: --integration", (out / "prepush-integration.log").read_text())
+        self.assertIn("args: \n", (out / "prepush.log").read_text(), "the fast mode runs as well")
         self.assertIn("args: \n", (self.base / "out" / web.name / "prepush.log").read_text())
+
+    def test_cis_integration_does_not_hide_a_red_fast_check(self):
+        # S323 (AA-1311): --integration passed, the fast mode never ran, and flake8 was red only at the push
+        wt = self.repo("AA-CIS-App", files={"scripts/pre-push.sh": PREPUSH_OK})
+        for red in ("", "--integration"):
+            script = ("#!/usr/bin/env bash\n"
+                      f'if [ "$*" = "{red}" ]; then echo "    FAIL  0.2s  flake8"; exit 1; fi\n'
+                      'echo "pre-push: all checks passed"\n')
+            write(wt, "scripts/pre-push.sh", script)
+            rc, res = self.run_json(str(wt), "--only", "prepush", "--integration")
+            self.assertEqual(rc, 1, red)
+            self.assertEqual(res[(wt.name, "prepush")]["status"], "FAIL", red)
+            self.assertIn("flake8", res[(wt.name, "prepush")]["reason"], red)
 
 
 # --- ci-parity (lane_parity.py, S315 lessons) ---------------------------------------------------------------------

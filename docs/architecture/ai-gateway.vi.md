@@ -9,7 +9,7 @@ audience: [engineer, devops, cto, cio, agent]
 applies_to: [ecosystem, aa-cis-api, aa-cis-worker, tripplanner-lambda, aa-crm-api]
 last_reviewed: 2026-12-09
 review_every_days: 30
-related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045]
+related: [ARCH-01, ARCH-01-diagrams, APP-06-ai-register, APP-06-routes, ARCH-08, docs/adr/0009-ai-platform-and-provider-gateway.md, AA-642, AA-804, AA-1002, AA-1016, AA-1017, AA-1018, AA-1042, AA-1045, AA-1113, AA-1352]
 lang: vi
 translation_of: docs/architecture/ai-gateway.md
 ---
@@ -236,11 +236,61 @@ connection `anthropic-direct` đang bật, ngân sách 150 USD mỗi tháng có 
 | Circuit breaker | `breaker.py`, `shared.llm_provider_health` (309) | Mỗi deployment một circuit, dùng chung giữa các task; một circuit cấp connection suy ra từ đó sẽ nhảy khi có tín hiệu toàn account (một `credential` hoặc `quota_exhausted`, hoặc `access_denied` trên hai model) |
 | Bộ giới hạn | theo process | `max_concurrency` và `rpm_limit` của connection |
 | Năng lực (TPM, làn, áp lực ngược) | `shared.llm_capacity_limit` (348), các cột tạm dừng của `shared.rerun_wave` (349), `capacity.py` (AA-1025 H2, capacity S12) | Một lời gọi là `prod`, `bulk` (wave, backfill catalogue) hoặc `dev` (ad-hoc, eval, probe). Số token của nó (prompt / 4 + `max_tokens`) được giữ chỗ trên giới hạn TPM của connection và của model, theo process; lời gọi không vừa thì chờ (prod 65 s, bulk 180 s), bulk giữ tối đa `bulk_pct` và chờ khi prod đang chờ. Circuit `prod_guard` mở: worker hoãn nhận job LLM và tạm dừng các wave đang mở (mỗi wave một chuông) tới khi circuit đóng; tạm dừng bulk của app profile làm điều tương tự cho bulk. Không có dòng = không giới hạn, không giữ |
-| Lọc PII | bộ lọc F3 của CRM (crm-009): giá trị đã biết, regex, rồi Bedrock Guardrails | Đóng an toàn; lời gọi guardrail là một dòng ledger với vai trò `guard` |
+| Lọc PII (CRM) | bộ lọc F3 của CRM (crm-009): giá trị đã biết, regex, rồi Bedrock Guardrails | Đóng an toàn; lời gọi guardrail là một dòng ledger với vai trò `guard` |
+| Lọc PII văn bản tự do (CIS) | `free_text_scrub.py`, `pii_patterns.py`, `pii_extended.py` (AA-1113, mở rộng bởi AA-1352; phiên bản lọc `aa1352-1`) | Mọi stage văn bản tự do (dòng `shared.llm_role_config.free_text` của nó, hoặc bất kỳ stage `t<n>_` nào) được lọc trước lần gọi nhà cung cấp đầu tiên; đóng an toàn (§5.1) |
+| Hàng rào PII (CIS) | `pii_fence.py` (AA-1352), các setting `cis.llm.pii_*` | Một lời gọi judge / validate / guard trên nội dung tenant được kiểm PII còn sót sau khi lọc; gặp bẫy thì từ chối lời gọi (mặc định) hoặc che đi (§5.1) |
 
 Khi nhà cung cấp từ chối vì trần chi tiêu (trần hạng của Anthropic, OpenAI `insufficient_quota`, Jev 402, DataForSEO
 401/402) thì đó là lớp lỗi `quota_exhausted`: connection dừng và lời gọi không bao giờ được thử lại như khi bị
 throttle.
+
+### 5.1 Lọc PII và hàng rào PII của cổng CIS
+
+ADR gốc 0009 quyết định 10 (AA-1113) và AA-1352. Nguồn sự thật: docstring của AA-CIS-App
+`shared/llm_client/free_text_scrub.py`, `pii_extended.py` và `pii_fence.py`.
+
+- **Lời gọi nào được lọc.** Một stage có prompt chứa văn bản tự do của tenant hoặc khách: dòng sổ
+  `shared.llm_role_config.free_text` của nó (CIS 451, chỉ đổi bằng migration) hoặc, như một sàn an toàn, mọi stage
+  tenant `t<n>_` bất kể dòng sổ ghi gì (các stage sửa, FAQ và judge như `t2_judge` hay `t9_repair` đọc lại cùng nội
+  dung nên cũng được lọc). Một stage không đọc được dòng sổ cũng được lọc. Các stage catalogue (`s1_*`, `a3_*`,
+  `tp_compose`) nhận lại request không đổi.
+- **Che những gì.** Thông tin đăng nhập (JWT, Bearer / Basic, tham số dạng khoá, chi tiết Postgres), địa chỉ e-mail và
+  số điện thoại, các loại F3 của CRM (link có chữ ký, thẻ, số CCCD Việt Nam, hộ chiếu, OTP sau một dấu hiệu mã), rồi
+  các bộ dò chỉ có ở CIS do AA-1352 thêm: **tên người** sau một danh xưng (`Mr`, `Mrs`, `Ms`, `Dr`, ...) hoặc một nhãn
+  trường khách / liên hệ (`Traveller name:`, `Lead guest:`, `Booked by:`, ...; một `Name:` trần được để nguyên), một
+  khoá tên trong JSON hoặc một bản ghi kiểu hãng bay `SURNAME/GIVEN MR`; **địa chỉ cá nhân** sau một nhãn hoặc khoá
+  địa chỉ cá nhân, hoặc một địa chỉ đường có số nhà chỉ khi ở ngữ cảnh cá nhân (tiền tố căn hộ, "ship the vouchers
+  to", "lives at", nhãn khách trên cùng dòng; địa chỉ khách sạn hay điểm dừng tour được giữ); **dạng số định danh**
+  (dạng SSN của Mỹ, số NI của Anh, NRIC / FIN của Singapore, một mã có chữ sau dấu hiệu định danh); **dạng hộ chiếu**
+  (số có dấu cách sau dấu hiệu, vùng đọc máy). Ngày tháng được để nguyên. Mỗi giá trị thành một nhãn trong ngoặc
+  (`[email]`, `[phone]`, `[name]`, `[address]`, `[passport]`, `[national_id]`, ...); không khôi phục gì trong câu trả
+  lời. Tên không có dấu hiệu đi kèm thì pattern không tìm ra.
+- **Đóng an toàn.** Khi bộ lọc không chạy được, hoặc kết quả vẫn còn e-mail hay số điện thoại có `+`, lời gọi bị từ
+  chối: một dòng ledger 0 USD (status `refused`, error_class `other`, `quality_signal.pii_scrub.status = failed`).
+  Không bao giờ gửi đi bản chưa lọc.
+- **Biên nhận.** `quality_signal.pii_scrub` trên các dòng của cổng giữ phiên bản lọc, số đếm theo nhãn và
+  `scrubbed_hash` (sha256 của thứ đã gửi), không bao giờ giữ giá trị (DM-6.4).
+- **Hàng rào cho lời gọi judge và lọc.** Một lời gọi có vai trò ledger nằm trong `cis.llm.pii_fence_roles` (mặc định
+  `judge`, `validate`, `guard`) VÀ mang nội dung tenant (một stage văn bản tự do, hoặc một lời gọi gắn với một tenant
+  khách hàng; tenant nền tảng không gắn) được lọc trước, kể cả khi dòng sổ của stage không đánh dấu văn bản tự do, rồi
+  được kiểm các bẫy còn sót: mọi bộ dò của bộ lọc bất kể `cis.llm.pii_scrub_types` đã tắt gì, phép tự kiểm e-mail /
+  số điện thoại có `+`, và một bẫy lỏng (một dấu hiệu định danh hoặc hộ chiếu theo ngay sau, chỉ có từ đệm ở giữa, là
+  một token có ít nhất năm chữ số; một số tiền, một số đo hay một ngày không bao giờ là bẫy lỏng). Theo chế độ của
+  stage:
+  - `refuse` (mặc định): lời gọi bị từ chối trước mọi lần gọi nhà cung cấp, một dòng ledger 0 USD (status `refused`)
+    có `quality_signal.pii_scrub.fence` ghi nhãn bẫy và số đếm, không bao giờ ghi giá trị;
+  - `redact`: các đoạn bẫy thành nhãn (`[passport]`, `[redacted]` cho bẫy lỏng) và lời gọi tiếp tục;
+  - `off`: stage không có hàng rào (bộ lọc vẫn chạy trên stage văn bản tự do).
+
+| Setting (Platform › Settings › CIS › AI) | Tác dụng | Không đọc được hoặc chưa seed |
+|---|---|---|
+| `cis.llm.pii_scrub_types` | Các bộ dò heuristic đang bật: `name`, `address`. E-mail, số điện thoại, thông tin đăng nhập, thẻ, số định danh, hộ chiếu, OTP và link có chữ ký luôn bị che | Mọi loại đều bật |
+| `cis.llm.pii_fence_roles` | Các vai trò ledger mà hàng rào áp dụng | `judge`, `validate`, `guard` |
+| `cis.llm.pii_fence_mode` | Chế độ hàng rào của mọi stage không có mục riêng: `refuse`, `redact` hoặc `off` | `refuse` |
+| `cis.llm.pii_fence_stage_modes` | Một object JSON stage → chế độ; code không nêu tên stage nào | Không có mục riêng theo stage |
+
+Bộ bẫy (AA-CIS-App `tests/fixtures/aa1352_pii_traps.json`, chỉ văn bản bịa) giữ các trường hợp mỗi bộ dò phải bắt và
+các đoạn mô tả tour sạch mà mọi bộ dò phải để nguyên.
 
 ## 6. Ledger v2 và quan sát
 
@@ -253,17 +303,23 @@ throttle.
   chúng (`shared.dfs_call_log`, `geo.geocode_call`) với trạng thái, độ trễ, app và stage theo hợp đồng (CIS 319 / 346);
   phán quyết theo từng câu hỏi của Jev vẫn ở `shared.decision_log`. Tab Calls, trace và Providers đọc mọi ledger cạnh
   nhau; không chép gì vào một bảng chung.
-- **Admin CIS, AI providers** (`/admin/ai-gateway`): các tab Providers (connection, credit Jev, khả dụng), Routing,
-  Route control (order mode, preset, chuỗi, thứ tự nhà cung cấp, phiên bản; §4.1), Models & trials (họ model, báo cáo
-  shadow, mục Experiments chỉ đọc), Budgets (mọi lớp trần, ngân sách tenant), Calls (tìm trong ledger), Trace và Hướng
-  dẫn (trang này lấy từ catalog tài liệu, theo ngôn ngữ của app, cộng các bảng live nêu ở đầu trang); **ngăn kéo
+- **Admin CIS, AI providers** (`/admin/ai-gateway`): năm tab. Providers (connection, credit Jev, khả dụng);
+  Routes, gồm các mục Routing, Route control (order mode, preset, chuỗi, thứ tự nhà cung cấp, phiên bản; §4.1), Trace và
+  Hướng dẫn (trang này lấy từ catalog tài liệu, theo ngôn ngữ của app, cộng các bảng live nêu ở đầu trang); Models &
+  trials (họ model, báo cáo shadow, mục Experiments chỉ đọc); Budgets (mọi lớp trần, ngân sách tenant, hồ sơ ứng dụng,
+  mức trần của TripPlanner); Calls (tìm trong ledger, các lô). Phía trên các tab, và trên trang Spend, một **dải ngân
+  sách** liệt kê mọi ngân sách với kỳ (ngày hoặc tháng UTC), đã chi, trần, phần trăm, trạng thái và cảnh báo gần nhất
+  (`GET /admin/ai-gateway/budget-health`); chuông ngân sách mở đúng dòng của nó (AA-1310). Ngân sách ngày của CRM
+  đối tác có trên dải, với chi tiêu do CRM trả lời; các ngân sách CRM giữ theo đại lý và theo kết nối thì không, và dải
+  nói rõ điều đó. **Ngăn kéo
   Trace** hiện mọi lần thử của một job hay tour theo thứ tự thời gian. **Cost Operations** (`/admin/cost-ops`) giữ góc
   nhìn tiền, với tab "AI & data spend" dựng từ ledger.
 - **Probe hằng ngày:** job kind `llm_connection_probe`, một lời gọi Test nhỏ cho mỗi deployment văn bản đang bật (tối
   đa 30), mỗi ngày từ 05:00 UTC. Nó **đang bật** trên Dev (`LLM_DAILY_PROBE=on` trên api và worker CIS, Infra #574).
   Mỗi probe ghi `access_state` và `last_probe_at`.
 - **Cảnh báo:** khi circuit của một connection mở, một chuông admin và một e-mail ops (`llm_circuit_open`, văn bản của
-  nhà cung cấp đã che ARN và account ID); cảnh báo ngân sách dùng cùng chuông và e-mail.
+  nhà cung cấp đã che ARN và account ID); cảnh báo ngân sách dùng cùng chuông và e-mail, và
+  chuông mở đúng dòng của nó trên dải ngân sách.
 - **Route trace** (AA-1042): mọi dòng của một request gateway mang cùng `quality_signal.route_trace` (dòng được trả lời
   có thêm `route_position`; không phải cột ledger). Cổng AI › **Trace** hiện, theo stage, tỉ lệ request được trả lời ở
   mỗi nấc (chính = model đầu tiên trên nhà cung cấp đầu tiên của nó; dự phòng = một vị trí route sau, một nhà cung cấp
@@ -364,7 +420,7 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Đường dự phòng ấm độc lập cho mỗi lớp stage (bất biến của quyết định 5) | Writer dòng A và writer tenant: đạt qua nấc cuối OpenAI API (327, 344) và, từ 2026-11-05, Anthropic API cho mọi model Claude. TripPlanner `tp_compose`: chỉ Bedrock trong gateway riêng của nó, được che bởi chế độ xuống cấp đã khai báo (`basic_narration`, 326) | TripPlanner thêm adapter vendor sau |
 | Route control: order mode trong DB, thứ tự nhà cung cấp, preset, xem trước, phiên bản có revert, phiên bản route trên ledger (CIS 370) | **Đang chạy** (AA-1042, S268); phiên bản 6 có hiệu lực ngày 2026-11-05 (§4.1) | Phép kiểm live S268: preset, revert và một lần xem trước 0 lỗi, phiên bản có audit; `llm_call_log.route_config_version` được đặt trên dòng CIS mới. Deployment `gpt-4.1` đã nghỉ bị 370 tắt (probe hằng ngày thôi gọi nó) |
 | Tab Hướng dẫn: trang này cộng route, ma trận, sổ connection, trần chi phí và độ phủ live | **Đã xây** (AA-1042, S270); hiện trang này khi bundle của Docs sync có nó | Tab nêu deployment phục vụ mỗi stage trước tiên, bằng cùng bộ phân giải với phần xem trước của Route control |
-| Diễn tập chuyển dự phòng hằng tháng | **Đã chạy** ngày 2026-11-29 (S298, AA-1194, đạt); hằng tháng trên lịch vận hành (OC-104) | [trang diễn tập](../ops/drills/llm-failover-drill.md); bằng chứng `docs/audits/2026-11-29-S298-llm-failover-drill/` |
+| Diễn tập chuyển dự phòng hằng tháng | **Đã chạy** ngày 2026-11-29 (S298, AA-1194, đạt) và 2026-12-26 (S323, đạt); hằng tháng trên lịch vận hành (OC-104) | [trang diễn tập](../ops/drills/llm-failover-drill.md); bằng chứng `docs/audits/2026-11-29-S298-llm-failover-drill/` |
 | Tracing OpenTelemetry cho lượt gọi AI của CIS (thử nghiệm AA-842) | **Đã xây** (S309), mặc định tắt (setting CIS 535, Infra `llm_tracing.tf`) | Thử trên Dev: bật, một lượt viết lại tour và một lượt phân tích ops assist, đọc trace, chi phí sau 7 ngày; lên prod chỉ khi đạt luật quyết định trong ghi chú CIS |
 | Region thứ hai cho connection eval | Chưa quyết định | ADR 0009 "Not decided here" |
 | Service gateway HTTP | Hoãn | Xem lại khi ba app gọi nó trên production (quyết định 13) |
@@ -378,6 +434,7 @@ phép kiểm live S264); các dòng Anthropic API, route control và tab Hướn
 | Hoàn tác một thay đổi route | Admin AI providers › Route control › Versions › Revert (một phiên bản mới; lịch sử giữ mọi bước) |
 | Tên secret, base URL, giá hoặc phạm vi dữ liệu | Chỉ bằng migration |
 | Một ngân sách hoặc giới hạn | Admin AI providers › Budgets hoặc ngăn kéo connection (có audit) |
+| Loại PII nào bộ lọc CIS che, vai trò nào hàng rào áp dụng, chế độ theo stage | Platform › Settings › CIS › AI, bốn setting `cis.llm.pii_*` (§5.1, có audit); stage nào mang văn bản tự do thì bằng migration (cột sổ CIS 451) |
 | Lõi dùng chung | CIS `shared/aa_llm/`, rồi các PR Llm Core Sync ở TripPlanner và AA-Partner |
 | Một loại provider mới | Một adapter trong code cộng một migration (ADR 0009 quyết định 9) |
 

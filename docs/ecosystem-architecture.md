@@ -464,6 +464,15 @@ One identity service for the ecosystem: Amazon Cognito in acc2, Essentials plan,
 - `partners.lumiguides.it.com` is an alias A / AAAA record to the commercial site's CloudFront distribution
   (AA-Website, `website_edge.tf`, S298), with its own us-east-1 certificate; `noindex` until the legal pages exist.
 
+### 4.7 Degraded mode when CIS or the database is down (AA-1349)
+
+Most cross-app reads go through the `catalog.*` views on the shared RDS, not through the CIS API. So a CIS API
+outage costs the add-ons little: photos (served from the CIS API host), the CRM's Content studio, Academy and the
+settings that read CIS. CRM work, the TripPlanner planner and Booking keep running, and the CRM feeds back off and
+catch up. A shared DB outage stops every app's data at once; each API stays alive on its liveness check and reports
+503 on its ready check. Per-app behaviour lines, each marked "holds today" or "gap", and the follow-ups:
+[degraded mode](architecture/degraded-mode.md). The Dev test: [CIS-down game day](ops/runbooks/game-day-cis-down.md).
+
 ## 5. OIDC / CI-CD
 
 Every CI job assumes its **own** role through GitHub OIDC (AA-806 role split, `cicd_split.tf`). The

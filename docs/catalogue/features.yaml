@@ -121,7 +121,9 @@ features:
               "route:admin_pipeline/sheet_backfill", "route:admin_sheet_reconcile"]
     conditions:
       settings: [cis.content.trash_retention_days, cis.content.upload.header_scan_rows,
-                 cis.content.upload.llm_column_map_min_pct, cis.content.sheet_backfill.min_match_score,
+                 cis.content.upload.llm_column_map_min_pct, cis.content.upload.max_file_mb,
+                 cis.content.upload.default_tours, cis.content.upload.max_tours,
+                 cis.content.sheet_backfill.min_match_score,
                  cis.content.sheet_backfill.max_items, cis.content.sheet_reconcile.min_score]
     owner: content_lead
   - id: CIS-F004
@@ -133,11 +135,11 @@ features:
     summary: The AI writer rewrites each source tour into the Adventure Asia catalogue text; staff run single tours or whole waves with an expected tour set and a cap.
     roles: [admin, content, content_lead]
     status: live
-    surface: ["page:/admin/s1-rewrite", "route:admin_pipeline/runs", "route:admin_waves"]
+    surface: ["page:/admin/s1-rewrite", "route:admin_pipeline/runs", "route:admin_pipeline/rewrite_runs", "route:admin_waves"]
     conditions:
-      settings: [cis.a1.attempts_before_review, cis.spend.rerun_wave_max_tours, cis.quality.pass_line, cis.llm.prompt_data_fence, cis.content.s1.custom_role_max_tours, cis.content.s1.custom_role_daily_usd, cis.content.s1.custom_role_auto_publish, cis.content.s1.custom_role_auto_publish_daily_max, cis.quality_modes.a1_source_wording, cis.quality_modes.a1_meal_promise]
+      settings: [cis.a1.attempts_before_review, cis.spend.rerun_wave_max_tours, cis.ops.rewrite_run_parallel_tours, cis.quality.pass_line, cis.llm.prompt_data_fence, cis.content.s1.custom_role_max_tours, cis.content.s1.custom_role_daily_usd, cis.content.s1.custom_role_auto_publish, cis.content.s1.custom_role_auto_publish_daily_max, cis.quality_modes.a1_source_wording, cis.quality_modes.a1_meal_promise, cis.content.s1.auto_publish_sample_pct, cis.quality.day_oracle_enforce_precision_floor, cis.quality.day_oracle_enforce_min_labels]
       connections: [anthropic-direct, openai-direct, acc3, acc2]
-      note: Paid AI calls through the AI gateway; a wave is limited by the rerun wave cap; a custom staff role's runs have a daily limit per person (tours and USD) and wait for an approver (the auto-publish switch ships in shadow).
+      note: Paid AI calls through the AI gateway; a wave and a run of the Rewrite page are limited by the same cap on tours; a run goes on on the server when its page is closed, a set number of tours at a time; a custom staff role's runs have a daily limit per person (tours and USD) and wait for an approver (the auto-publish switch ships in shadow).
     owner: content_lead
   - id: CIS-F005
     app: cis
@@ -157,11 +159,11 @@ features:
     module: catalogue-pipeline
     name: Master content
     name_vi: Nội dung chuẩn (Master)
-    summary_vi: "Các tour catalogue đã xuất bản, kèm mọi phiên bản, nguồn, ngữ cảnh SEO, bản xuất và công cụ sửa quốc gia; bản nháp lời văn và bản nháp dữ kiện từ lần nhập lại Excel, được xuất bản qua cổng kiểm tra; mỗi tour có một trang chỉ đọc gom mọi thứ cùng dữ liệu còn thiếu."
-    summary: The published catalogue tours with every version, the source, the SEO context, exports and the country fix; a person's draft of a tour's wording and the facts draft of an Excel re-import, both published through the check gate; one read-only page per tour gathers it all with the tour's missing data.
+    summary_vi: "Các tour catalogue đã xuất bản, kèm mọi phiên bản, nguồn, ngữ cảnh SEO, bản xuất và công cụ sửa quốc gia; bản nháp lời văn và bản nháp dữ kiện từ lần nhập lại Excel, được xuất bản qua cổng kiểm tra; mỗi tour có một trang chỉ đọc gom mọi thứ cùng dữ liệu còn thiếu, và một danh sách nêu các tour đang live còn thiếu dữ liệu theo nước và theo mục."
+    summary: The published catalogue tours with every version, the source, the SEO context, exports and the country fix; a person's draft of a tour's wording and the facts draft of an Excel re-import, both published through the check gate; one read-only page per tour gathers it all with the tour's missing data, and one list shows the live tours that miss data, by country and item.
     roles: [admin, content, content_lead, tenant_qa, ai_ops, viewer]
     status: live
-    surface: ["page:/admin/master-content", "route:admin_pipeline/tours", "route:admin_pipeline/tour_detail", "route:admin_pipeline/versions", "route:admin_pipeline/drafts", "route:admin_pipeline/fact_drafts", "page:/admin/tours/[key]", "route:admin_tour_workspace"]
+    surface: ["page:/admin/master-content", "route:admin_pipeline/tours", "route:admin_pipeline/tour_detail", "route:admin_pipeline/versions", "route:admin_pipeline/drafts", "route:admin_pipeline/fact_drafts", "page:/admin/tours/[key]", "route:admin_tour_workspace", "page:/admin/tours", "route:admin_tours_missing"]
     owner: content_lead
   - id: CIS-F007
     app: cis
@@ -183,7 +185,7 @@ features:
     summary: Every place a tour visits is located on the map and gets a place card; staff see coverage, fix places and run bounded backfills.
     roles: [admin, content_lead, tenant_qa]
     status: live
-    surface: ["page:/admin/places/**", "route:admin_places"]
+    surface: ["page:/admin/places/**", "route:admin_places", "route:admin_place_cover"]
     conditions:
       connections: [geoapify]
       settings: [cis.spend.place_backfill_max_tours, cis.content.place_card_sample.enabled, cis.content.place_card_sample.size_per_week, cis.content.place_card_sample.rebuild_error_pct, cis.content.place_card_sample.min_n, cis.content.place_card_sample.window_days, cis.content.place_card_sample.new_card_days, cis.content.place_card_sample.thin_max_facts]
@@ -205,7 +207,7 @@ features:
                  cis.photos.match_review_min, cis.photos.match_margin_min, cis.photos.match_code_name_min,
                  cis.photos.match_weights, cis.photos.match_places_full_share,
                  cis.photos.match_place_auto_min, cis.photos.match_place_review_min,
-                 cis.photos.match_place_min_chars, cis.photos.place_match_on_sync]
+                 cis.photos.match_place_min_chars, cis.photos.place_match_on_sync, cis.photos.public_host]
     owner: content_lead
   - id: CIS-F010
     app: cis
@@ -316,7 +318,7 @@ features:
     status: live
     surface: ["page:/admin/tenants", "page:/admin/tenants/[id]", "route:admin", "route:admin_tenant360"]
     conditions:
-      settings: [cis.tenant.pilot_max_weeks, cis.tenant.crm_agency_seen_hours]
+      settings: [cis.tenant.pilot_max_weeks, cis.tenant.crm_agency_seen_hours, cis.tenant.api_quota_warn_pct, cis.tenant.api_quota_red_pct]
     owner: customer_success
   - id: CIS-F019
     app: cis
@@ -365,6 +367,8 @@ features:
     roles: [admin, customer_success, support]
     status: live
     surface: ["page:/admin/tenants/view-as", "route:admin_view_as"]
+    conditions:
+      settings: [cis.tenant.view_as_max_minutes, cis.tenant.view_as_default_minutes]
     owner: customer_success
   - id: CIS-F023
     app: cis
@@ -406,7 +410,7 @@ features:
     conditions:
       connections: [anthropic-direct, openai-direct, acc2, acc3, dataforseo, geoapify, typesafe]
       secrets: [aa-llm/dev/anthropic-direct, aa-cis/dev/openai-key]
-      settings: [cis.retention.llm_cassette_days, cis.llm.tracing_enabled, cis.llm.tracing_stages, cis.llm.tracing_sample_pct]
+      settings: [cis.retention.llm_cassette_days, cis.llm.tracing_enabled, cis.llm.tracing_stages, cis.llm.tracing_sample_pct, cis.llm.pii_scrub_types, cis.llm.pii_fence_roles, cis.llm.pii_fence_mode, cis.llm.pii_fence_stage_modes, cis.ops.provider_error_rate_warn_pct, cis.ops.provider_error_rate_red_pct, cis.spend.batch_cap_max_usd, cis.spend.connection_alert_pct_default]
     guide: docs/architecture/ai-gateway.md
     owner: ai_ops
   - id: CIS-F026
@@ -432,6 +436,8 @@ features:
     roles: [admin, ai_ops, finance]
     status: live
     surface: ["page:/admin/usage", "route:admin_usage_explorer"]
+    conditions:
+      settings: [cis.ops.usage_error_rate_red_pct]
     owner: finance
   - id: CIS-F028
     app: cis
@@ -459,7 +465,7 @@ features:
     status: live
     surface: ["page:/admin/jobs", "route:admin_job_runner"]
     conditions:
-      settings: [cis.ops.jobs_background_max_running, cis.ops.jobs_monitor_max_running, cis.retention.job_failed_days, cis.retention.job_succeeded_days]
+      settings: [cis.ops.jobs_background_max_running, cis.ops.jobs_monitor_max_running, cis.ops.wave_atomize_parallel_tours, cis.ops.wave_db_seconds_per_hour, cis.retention.job_failed_days, cis.retention.job_succeeded_days]
     proven:
       date: 2026-11-25
       evidence: docs/audits/2026-11-25-S293-session/evidence/aa1178-monitor-lane-under-load.txt
@@ -475,7 +481,7 @@ features:
     status: live
     surface: ["page:/admin/data-coverage", "route:admin_data_coverage", "route:admin_tour_sync"]
     conditions:
-      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars]
+      settings: [cis.ops.tour_sync_check_timeout_s, cis.ops.tour_sync_quiet_minutes, cis.ops.tour_sync_nightly_hour_utc, cis.ops.tour_sync_keep_days, cis.ops.tour_sync_max_gap_hours, cis.ops.tour_sync_unproven_alert_hours, cis.ops.tour_sync_close_reason_min_chars, cis.ops.crm_catalog_pass_max_minutes, cis.seo.demand_age_max_days]
     owner: tech_lead
   - id: CIS-F031
     app: cis
@@ -525,7 +531,7 @@ features:
     status: live
     surface: ["page:/admin/platform/alerts", "route:admin_alert_recipients", "route:admin_alerts_catalogue"]
     conditions:
-      settings: [cis.ops.app_spend_near_pct, cis.ops.bell_every_daily_hours, cis.ops.bell_every_hours, cis.ops.bell_every_nightly_hours, cis.ops.bell_every_route_hours, cis.ops.jobs_overdue_factor, cis.ops.jobs_starved_after_s, cis.ops.qf_drift_alert_pct, cis.ops.qf_drift_new_model_pct, cis.ops.qf_min_requests, cis.ops.recompute_lag_limit_s, cis.ops.reply_cut_alert_pct, cis.ops.research_stale_share_pct, cis.ops.role_connections_pct, cis.ops.role_connections_samples, cis.ops.xid_age_limit]
+      settings: [cis.ops.alert_recipients_max, cis.ops.alert_recipient_adds_per_day, cis.ops.app_spend_near_pct, cis.ops.bell_every_daily_hours, cis.ops.bell_every_hours, cis.ops.bell_every_nightly_hours, cis.ops.bell_every_route_hours, cis.ops.jobs_overdue_factor, cis.ops.jobs_starved_after_s, cis.ops.qf_drift_alert_pct, cis.ops.qf_drift_new_model_pct, cis.ops.qf_min_requests, cis.ops.recompute_lag_limit_s, cis.ops.reply_cut_alert_pct, cis.ops.research_stale_share_pct, cis.ops.role_connections_pct, cis.ops.role_connections_samples, cis.ops.xid_age_limit]
     depends_on: [INF-F005]
     owner: tech_lead
   - id: CIS-F035
@@ -548,9 +554,9 @@ features:
     summary: Every threshold, limit, cap and policy value of CIS, TripPlanner and the CRM, editable with a reason, history and optional two-person approval; Booking keeps its own policy page. The Infra limits page shows, read-only, the limits that stay in Terraform, each with where it is changed.
     roles: [admin]
     status: live
-    surface: ["page:/admin/platform/settings", "page:/admin/platform/infra", "route:admin_settings_registry"]
+    surface: ["page:/admin/platform/settings", "page:/admin/platform/infra", "route:admin_settings_registry", "route:admin_page_limits"]
     conditions:
-      settings: [cis.settings.two_person_approval, crm.settings.two_person_approval]
+      settings: [cis.settings.two_person_approval, crm.settings.two_person_approval, cis.platform.reason_min_chars, cis.platform.reason_high_impact_min_chars]
     depends_on: [INF-F006]
     owner: tech_lead
   - id: CIS-F037
@@ -591,7 +597,7 @@ features:
     status: live
     surface: ["page:/admin/platform/delivery", "route:admin_platform_delivery"]
     conditions:
-      settings: [cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
+      settings: [cis.delivery.workflow_failure_red_pct, cis.delivery.cfr_green_pct, cis.delivery.lead_time_green_hours, cis.delivery.min_sample, cis.delivery.queue_wait_green_hours, cis.delivery.queue_ejection_green_pct, cis.delivery.queue_flaky_green_pct, cis.delivery.custom_range_max_days, cis.delivery.custom_range_cache_entries, cis.delivery.non_code_red_target_pct]
     depends_on: [INF-F006]
     guide: docs/guides/delivery-metrics.md
     proven:
@@ -795,7 +801,7 @@ features:
     status: live
     surface: ["page:/admin/content-workspace", "page:/admin/content-workspace/[tourId]", "page:/admin/content-workspace/new", "page:/admin/content-workspace/skus", "page:/admin/content-workspace/supplier-links", "route:admin_content_workspace", "route:content_tour_preview"]
     conditions:
-      settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max]
+      settings: [cis.content.manual_tour.max_days, cis.content.manual_tour.min_inclusions, cis.content.manual_tour.min_exclusions, cis.content.manual_tour.quick_inclusions, cis.content.manual_tour.quick_exclusions, cis.content.manual_tour.tour_types, cis.content.publish_two_person, cis.content.supplier_link.bulk_max, cis.content.sku.format, cis.content.sku.year, cis.content.sku.place_codes]
     depends_on: [BK-F009]
     owner: content_lead
   - id: BK-F001
@@ -1015,7 +1021,7 @@ features:
     summary: Booking staff profiles and their standard role (Admin, B2B desk, Product & operations), the tabs each role sees as an administrator sets them, the older custom roles kept only to archive, the owner's read-only, time-boxed and audited "view as a lower role", the admin audit log and the reference rows (settings, countries).
     roles: [booking-admin]
     status: live
-    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:role_tabs", "route:reference", "route:staff_view_as"]
+    surface: ["page:/staff/**", "page:/roles", "page:/audit-log", "route:staff", "route:staff_roles", "route:role_tabs", "route:rehearsal_set", "route:reference", "route:staff_view_as"]
     owner: tech_lead
   - id: BK-F019
     app: booking
@@ -1200,9 +1206,9 @@ features:
     summary: Deposit and balance invoices, the client's I have paid, payments checked and recorded, refunds and payment methods, plus the agency's price rounding per currency and whether its prices show on its Trip planner.
     roles: [owner, agent]
     status: live
-    surface: ["page:/payments", "page:/settings/payments", "route:invoices", "route:payments"]
+    surface: ["page:/payments", "page:/settings/payments", "page:/settings/payments/currency", "page:/settings/payments/invoices", "page:/settings/payments/methods", "page:/settings/payments/prices", "route:invoices", "route:payments"]
     conditions:
-      settings: [crm.payments.invoice_reminder_every_days, crm.payments.invoice_reminder_max, crm.payments.refund_owner_threshold_default, crm.agency_defaults.price_round_steps]
+      settings: [crm.payments.aging_bucket_days, crm.payments.invoice_reminder_every_days, crm.payments.invoice_reminder_max, crm.payments.refund_owner_threshold_default, crm.agency_defaults.price_round_steps]
       note: Card payments on the agency's own Stripe need the Stripe Connect entitlement; bank transfer works without it.
     owner: finance
   - id: CRM-F012
@@ -1224,7 +1230,7 @@ features:
     name: Book with AA
     name_vi: Đặt với AA
     summary_vi: "Tour AA ngay trong chuyến đi của đại lý: biểu giá AA, trang tour AA, Đặt ngay, giữ chỗ, yêu cầu AA thêm đêm khách sạn, cờ báo khi AA ngừng phục vụ một tour, và các booking với AA do Booking xác nhận."
-    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and Bookings with AA confirmed by Booking.
+    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and My account with AA (bookings confirmed by Booking, AA invoices, billing status).
     roles: [owner, agent, traveller]
     status: live
     surface: ["page:/aa-bookings", "page:/aa-tariff", "page:/trip/[tourId]", "page:/portal/aa-prices", "route:aa", "route:studio_aa_prices"]
@@ -1251,7 +1257,7 @@ features:
     name: Trip profit and costs
     name_vi: Lợi nhuận và chi phí chuyến đi
     summary_vi: "Lợi nhuận chuyến đi, hoá đơn nhà cung cấp, chi phí booking với AA và chi phí đoàn khởi hành."
-    summary: Trip profit, supplier bills, Bookings with AA costs and group departure costs.
+    summary: Trip profit, supplier bills, AA booking costs and group departure costs.
     roles: [owner]
     status: live
     surface: ["route:finance"]
@@ -1509,7 +1515,7 @@ features:
     summary: Topics per channel and for articles, three angles to choose from, and the writer that delivers the piece.
     roles: [studio-owner, studio-editor]
     status: live
-    surface: ["page:/portal/create/**"]
+    surface: ["page:/portal/content/create", "page:/portal/create/**"]
     conditions:
       entitlements: [content.social, content.article]
     depends_on: [CIS-F042, CIS-F043]
@@ -1589,20 +1595,21 @@ features:
     roles: [public, traveller]
     status: live
     surface: ["page:/plan", "page:/plan/shared", "route:bff/trip", "route:lambda/assembly"]
+    settings: [tripplanner.shared_trip.wording]
     owner: tech_lead
   - id: TP-F003
     app: tripplanner
     module: ai
     name: AI narration and plan chat
     name_vi: Thuyết minh AI và trò chuyện lên lịch trình
-    summary_vi: "AI viết lời dẫn cho chuyến đi và trò chuyện lên kế hoạch, có nhãn AI, giới hạn lượt và mức trần chi phí; mỗi đại lý có số phiên lên lịch trình bằng AI mỗi tháng theo gói, phiên đã bắt đầu vẫn tiếp tục, và khi hết lượt khách thấy thông báo trung tính còn đại lý nhận một thông báo trong Content studio trong tháng đó."
-    summary: AI-written narration of a trip and the planning chat, with AI labels, rate limits and spend caps; each agency gets a monthly number of AI planning sessions from its plan, a session already started keeps going, and when the allowance is used up the traveller sees a neutral notice and the agency gets one notice in its Content studio that month.
+    summary_vi: "AI viết lời dẫn cho chuyến đi và trò chuyện lên kế hoạch, có nhãn AI, giới hạn lượt và mức trần chi phí; mỗi đại lý có số phiên lên lịch trình bằng AI mỗi tháng theo gói, phiên đã bắt đầu vẫn tiếp tục, và khi hết lượt khách thấy thông báo trung tính còn đại lý nhận một thông báo trong Content studio trong tháng đó. Admin bật hoặc tắt trò chuyện cho từng đại lý; đại lý pilot mặc định tắt."
+    summary: AI-written narration of a trip and the planning chat, with AI labels, rate limits and spend caps; each agency gets a monthly number of AI planning sessions from its plan, a session already started keeps going, and when the allowance is used up the traveller sees a neutral notice and the agency gets one notice in its Content studio that month. An administrator turns the chat on or off per agency; it is off by default for a pilot agency.
     roles: [public, traveller]
     status: live
     surface: ["route:bff/trip", "route:lambda/assembly"]
     conditions:
       entitlements: [tp.ai_sessions]
-      settings: [tripplanner.ai.narration_max_tokens, tripplanner.ai.narration_cache_ttl_hours, tripplanner.ai.plan_chat_max_steps, tripplanner.ai.plan_chat_max_tokens, tripplanner.rate.narrate_per_hour, tripplanner.rate.chat_per_hour, tripplanner.rate.chat_ip_per_hour, tripplanner.spend.plan_chat_monthly_cap_usd, tripplanner.spend.plan_chat_tenant_monthly_cap_usd, tripplanner.spend.environment, tripplanner.spend.stage_cap_compose_usd, tripplanner.spend.stage_cap_search_usd, tripplanner.spend.near_cap_pct, tripplanner.spend.connection_share_enforce]
+      settings: [tripplanner.ai.narration_max_tokens, tripplanner.ai.narration_cache_ttl_hours, tripplanner.ai.plan_chat_enabled, tripplanner.ai.plan_chat_max_steps, tripplanner.ai.plan_chat_max_tokens, tripplanner.rate.narrate_per_hour, tripplanner.rate.chat_per_hour, tripplanner.rate.chat_ip_per_hour, tripplanner.spend.plan_chat_monthly_cap_usd, tripplanner.spend.plan_chat_tenant_monthly_cap_usd, tripplanner.spend.environment, tripplanner.spend.stage_cap_compose_usd, tripplanner.spend.stage_cap_search_usd, tripplanner.spend.near_cap_pct, tripplanner.spend.connection_share_enforce]
     proven:
       date: 2026-11-19
       evidence: docs/audits/2026-11-19-S285-session/aa1126/quota-tripplanner-bell-1440-light.png

@@ -79,15 +79,22 @@ Monitoring lane (AA-1178): the background kinds registered with `monitor=True` (
 Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kind's `lane` (`main`, `background`,
 `monitor`). The table below marks the monitoring kinds as background.
 
+Content waves (AA-1474): `a3_atomize` reads `cis.ops.wave_atomize_parallel_tours` tours at once (1 to 4, default 1, over all
+workers), and `s1_rewrite` with `a3_atomize` never take a worker's last main slot. While CIS is over
+`cis.ops.wave_db_seconds_per_hour` (seconds of its own statement time in a UTC clock hour, 0 = no cap, the default), the
+worker starts no new item of an open wave until the next hour: the wave shows `paused_by = db_time` with the reason in
+`GET /admin/waves`, and each waiting job says it in `progress.wave_db_hold`. Tours a person publishes are never held.
+Resuming the wave by hand does not help; raise the cap.
+
 ### Registered kinds (generated)
 
 <!-- gen:job-kinds-cis -->
 
-81 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+84 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
-| `a3_atomize` | `services/jobs/a3_atomize_job.py` | 1 | 2 | 1800 | no | no | no |
+| `a3_atomize` | `services/jobs/a3_atomize_job.py` | ? | 2 | 1800 | no | no | no |
 | `ai_usage_rollup` | `services/jobs/ai_usage_rollup_job.py` | 1 | 2 | 1200 | **yes** | no | **yes** |
 | `aws_bill_refresh` | `services/jobs/aws_bill_refresh_job.py` | 1 | 1 | 120 | **yes** | no | no |
 | `compliance_db_checks` | `services/jobs/compliance_db_checks_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
@@ -110,6 +117,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `photo_match` | `services/jobs/photo_match_job.py` | 1 | 2 | 300 | **yes** | no | no |
 | `photo_medium_backfill` | `services/jobs/photo_medium_backfill_job.py` | 1 | 2 | 1800 | **yes** | no | no |
 | `photo_sync` | `services/jobs/photo_sync_job.py` | ? | 2 | 1800 | no | **yes** | no |
+| `place_card_sample` | `services/jobs/place_card_sample_job.py` | 1 | 2 | 120 | **yes** | no | **yes** |
 | `place_cards_build` | `services/jobs/place_cards_job.py` | 1 | 2 | 600 | no | no | no |
 | `place_dedupe` | `services/jobs/place_dedupe_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `place_embed_fill` | `services/jobs/place_embed_fill_job.py` | 1 | 3 | 900 | **yes** | no | no |
@@ -156,7 +164,9 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `tour_graph_build` | `services/jobs/tour_graph_job.py` | 1 | 3 | 600 | **yes** | no | no |
 | `tour_notice_email` | `services/jobs/tour_retirement_jobs.py` | 1 | 4 | 120 | no | no | no |
 | `tour_paa_backfill` | `services/jobs/tour_paa_job.py` | 1 | 2 | 1800 | no | no | no |
+| `tour_place_read_refresh` | `services/jobs/tour_place_read_job.py` | 1 | 3 | 300 | no | no | no |
 | `tour_retirement_fanout` | `services/jobs/tour_retirement_jobs.py` | 2 | 5 | 120 | no | no | no |
+| `tour_sku_proposal` | `services/jobs/tour_sku_proposal_job.py` | 1 | 2 | 60 | no | no | no |
 | `tour_sync_check` | `services/jobs/tour_sync_check_job.py` | 1 | 2 | 600 | **yes** | no | **yes** |
 | `tripplanner_custom_domain` | `services/jobs/tripplanner_custom_domain_job.py` | 1 | 3 | 120 | **yes** | no | no |
 | `tripplanner_purge` | `services/jobs/tripplanner_purge_job.py` | 1 | 4 | 60 | no | no | no |
@@ -169,7 +179,7 @@ Platform › Settings (area ops); `GET /admin/job-runner/summary` gives each kin
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `500cb032` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `c2168a62` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -186,7 +196,8 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `recompute` | Jev decide + embeddings (Cohere) |
 | `revalidate` | LLM (validate + judge) |
 | `a3_atomize` | LLM |
-| `t2_rewrite` | LLM (tenant) |
+| `t2_rewrite` | LLM (tenant). Queued by an agency, or by the system with payload `trigger: fact_change` when a published tour's facts changed (the `t2_follow` step of `source_fanout`): the new version has `edit_source 're_rewrite'`, the agency's monthly rewrite quota is not charged, and the month's billed cost of these follow rewrites is capped by `cis.content.t2_rerun_monthly_cap_usd` (alert at `cis.content.t2_rerun_alert_pct`, AA-1442) |
+| `source_fanout` | - (database only: marks every agency copy of a published tour written before the change; then its `t2_follow` step (`services/quality/t2_follow.py`) decides per copy `inactive`, `locked` (the agency's own edit, one bell notice), `in_flight`, `unchanged` (same FactSheet text: no paid rewrite), `over_cap` or `queued` (a `t2_rewrite` job, `trigger: fact_change`); the decisions are in the job result under `t2_follow`, read by the tour sync check `agency_copy_not_followed`, AA-1442) |
 | `t7_slate` | LLM (tenant) |
 | `t8_angles` | LLM + Jev (tenant) |
 | `t9_write` | LLM (tenant) |
@@ -195,6 +206,7 @@ Paid calls and switches, from the code; check before relying on them. A kind mis
 | `place_cards_build` | - |
 | `tour_place_read_refresh` | - (database only; rewrites `gold_aa_internal.tour_place_read`, the stored places TripPlanner country browse reads, from `catalog.v_tour_place`; queued by the system after every publish and every `tour_graph_build`, coalesced into one run, AA-1461) |
 | `tour_sync_check` | - (read-only checks that everything made from the live tours is in step; nightly, after the pipeline went quiet, on demand, and at least once a day while jobs work; a rerun wave closes only after it passed, AA-1428) |
+| `tour_sku_proposal` | - (database only; the dry run of the new-format tour SKUs, queued by staff on Content workspace › Tour SKUs › New format; stores a proposal or a reason per live tour, changes no SKU, AA-1482) |
 | `place_extract` | LLM + geocoder |
 | `place_geocode` | geocoder (cost guard `geocoder`), LLM |
 | `place_shape` | geocoder (Geoapify details) + Overpass |
@@ -226,7 +238,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-24 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+25 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -253,9 +265,10 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tenant_erase` | 300 | no | no | no |
 | `bk_tenant_pull` | 120 | no | no | no |
 | `bk_tour_lifecycle_pull` | 120 | no | no | no |
+| `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `1907546a` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `ce43af5b` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -265,6 +278,7 @@ Notes (hand-written; a kind missing here has no note):
 |---|---|
 | `bk_b2b_hold_expire` | expires due B2B holds (AA-973) |
 | `bk_tour_lifecycle_pull` | reads the CIS tour lifecycle outbox (AA-986) |
+| `bk_tour_sync_check` | AA-1473: one run per 15-minute slot, Booking's tour sync checks and the soft-key orphan counts (read only, counts only); the root `tools/tour-sync/check.py` reads the newest run; every check with its owner role: [check register](check-register.json) |
 | `bk_case_lifecycle` | daily case lifecycle (AA-682) |
 | `bk_ops_reminders` | ops reminders (AA-682) |
 | `bk_open_lines_alert` | AA-1363, bk-094: once a day (and by staff, `POST /booking/open-lines-alert/runs`, a DRY RUN by default), one staff notice `trip_case.open_lines` per B2B trip and ops day for a trip starting within the policy value `open_lines_alert_days` (14) that still has an open line (an agency line on the desk, a part-less tour line, a waiting or missing supplier booking) or a booking not reconfirmed; payload ids only; runs listed at `GET /booking/case-lifecycle/runs` |
@@ -322,7 +336,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `42e55784` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `8af852b7` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -344,18 +358,20 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 
 <!-- gen:job-kinds-tripplanner -->
 
-6 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
+8 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
 
 | Kind | Daily | Max attempts |
 |---|---|---|
 | `tp_lead_deliver` | **yes** | 3 |
 | `tp_retention_ai_rate_counter` | **yes** | 1 |
 | `tp_retention_outbox_redact` | **yes** | 1 |
+| `tp_synthetic_traveller_seed` | no | 1 |
 | `tp_tenant_backup` | **yes** | 2 |
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
+| `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `7cf13ac5` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `defff23b` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -367,4 +383,6 @@ Notes (hand-written):
 | `tp_retention_ai_rate_counter` | deletes AI limiter windows older than 2 days (AA-1015) |
 | `tp_lead_deliver` | daily + on demand: delivers and redacts `lead.submitted` rows, retries (AA-1038); moves the pending CRM leads of a tenant the CRM no longer pulls (no live CRM agency) once to its webhook / e-mail route (AA-1160, result `reroute`) |
 | `tp_tenant_erase` | AA-1093, tp-030: the TripPlanner step of the offboarding erasure saga; reads `catalog.v_tenant_erasure_v1`, DRY RUN plan hash, apply deletes the tenant's rows and merges its spend rows only with the approved hash, writes `tripplanner.tenant_erasure_log` (report view `tripplanner.v_tenant_erasure_report_v1`) |
+| `tp_traveller_erase` | AA-1443 (GL-28): one traveller's erasure by customer, sign-in account or trip; operator `enqueue` only, DRY RUN plan hash, apply only with that hash and the jobs function's erasure apply switch, outside prod only on tenants CIS marks synthetic (deletes events, drafts, sessions, customers; redacts the outbox rows; anonymises the account), verify ([customer data erase](runbooks/customer-data-erase.md)) |
+| `tp_synthetic_traveller_seed` | AA-1443 (GL-28): Dev-only drill subject; operator `enqueue` writes one invented traveller (customer, session, draft trip, two events; ids from the tenant and a `seed_key`, so a repeat creates nothing) of a tenant CIS marks synthetic; runs only where `ENVIRONMENT` is dev, test or local, refused for the AA-hosted tenant and the pilot ([customer data erase](runbooks/customer-data-erase.md)) |
 | `tp_tenant_backup` | AA-1093 L4: one tenant's TripPlanner rows to its own backup prefix; drilled by the jobs Lambda `restore_drill` op ([restore drill](runbooks/tenant-restore-drill.md), TripPlanner section) |

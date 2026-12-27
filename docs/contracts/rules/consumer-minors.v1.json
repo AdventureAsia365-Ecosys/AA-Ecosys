@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "description": "The contract minor each consumer handles (AA-1473). A consumer that reads a contract declares here the newest minor its code and tests handle; raise it in the same wave as the consumer change that reads the new minor. tools/contracts/minor_lag.py (root workflow Contracts, daily) goes red when the producer has served a newer minor for longer than contract_minor_lag_days of docs/ops/check-register.json. declared_in: where the consumer keeps its own copy (the workspace run compares its version with this declaration).",
+  "consumers": [
+    {
+      "contract": "booking.b2b.v1",
+      "consumer": "AA-Partner",
+      "handles": "1.27",
+      "owner_role": "tech lead",
+      "declared_in": "apps/AA-Partner/docs/contracts/booking.b2b.v1.openapi.yaml"
+    }
+  ]
+}

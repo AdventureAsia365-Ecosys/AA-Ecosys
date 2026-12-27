@@ -137,7 +137,7 @@ Each person has one CIS role. The main ones:
 |---|---|
 | **Administrator** (`admin`) | Every page, including the Platform group (staff, roles, audit, jobs, alerts, settings, docs) and every tenant. The business owner has this role |
 | **Content Lead** | Content work, plus publishing approvals, photos, atoms, SEO, Facts edits, tenant content QA and the Writing Lab |
-| **Content Team** | Content work: **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** and the catalogue pages it can read |
+| **Content Team** | Content work: **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content** and the catalogue pages it can read |
 | **Tenant Content QA** | Tenant content QA pages, Facts edits and the Writing Lab; reads the content pages |
 | **Customer Success** | The agencies assigned to them (Tenants directory and Tenant 360 with their money tabs, members, view as tenant), **Assignments**, **CRM agencies** (read) and **Reference prices** (edit) |
 | **Support** | The agencies assigned to them and the unassigned pool: send invitations again, view as tenant; never prices or money |
@@ -173,8 +173,8 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Upload (S0)**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
-| **Tenant content QA** | **Content quality**, **Content Trace**, **Review log**, **Slate**, **Compliance** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
 | **Trade** | Pages of Booking admin: **Booking admin**, **Agency billing**, **Agency tiers**, **B2B desk** (they open in the same tab) |
@@ -222,11 +222,12 @@ Screenshot: the **Docs** page on Dev, captured 28 Oct 2026, before the menu chan
 
 ### Bring new tours in
 
-1. Open **Upload (S0)**.
-2. Follow the steps on the page: **Select Files** (the tour Excel file), **Upload to S3**, **Parse & Review**,
-   **Commit**, then **Dup Review** for tours that look like ones already in the catalog.
-3. The new tours appear under **Tours Ready for Rewrite**. **Trash** removes a wrong source tour; **Show Trashed**
-   lets you restore it.
+1. Open **Import tours**.
+2. Follow the steps on the page: **Choose files** (the tour Excel files), **Upload**, **Check**, **Save**, then
+   **Duplicates** for tours that look like ones already in the catalog. The page shows the largest file size and the
+   most tours per file; an administrator changes them in **Platform › Settings**.
+3. The new tours appear on **Rewrite (S1)** under **Tours ready for rewrite**. **Trash** removes a wrong source tour;
+   **Show the trash** lets you restore it.
 
 ### Make one tour by hand
 
@@ -278,7 +279,14 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
 1. Open **Rewrite (S1)**, filter by country or file, and select the tours.
 2. Check **Brand Identity** and **SEO Mode** (Standard, Aggressive or Minimal). The model is set on
    **AI gateway › Routing**, not here.
-3. Start the run and follow each tour through Generating content, Validating & scoring, Brand audit and Final check.
+3. Press **Run Rewrite** and confirm. The box says how many tours run at a time and the most one run takes; both are
+   set on **Platform › Settings**. Either every tour you chose starts or none does: when a tour cannot start (for
+   example, it is already being rewritten), the box names it and **Take them out of the selection** removes it.
+4. Follow the run in the **Rewrite run** box: each tour goes through Generating content, Validating & scoring, Brand
+   audit and Final check, then shows its result. **You can close the page**: the run goes on, and any colleague who
+   opens **Rewrite (S1)** sees it. The result of the last run stays there.
+5. **Stop the waiting tours** cancels the tours that have not started. A tour being rewritten always finishes. The
+   person who started the run, or someone who may publish without approval, can stop it.
 
 > [!WARNING]
 > A rewrite calls paid AI models. Start with about three tours, then at most about fifty. A larger run needs the
@@ -303,12 +311,25 @@ draft**. **Discard the draft** drops the draft and keeps the published facts.
    tour without AI re-validation** is off, press **Run checks** first.
 4. For a tour you do not edit, choose **Approve** to publish it to Master Content as it is, **Reject** to keep it out,
    or **Regenerate** to rewrite it again (a paid call). **Dismiss** drops a stale failed version from the queue without
-   editing or publishing it.
+   editing or publishing it. **Regenerate** is refused, with the reason on the screen, while the tour is part of a
+   Rewrite (S1) run that has not ended: wait for that run, no second call is paid.
 
 Tours held by the elephant riding policy carry the badge **Elephant riding policy** and **Off sale until approved**,
 with the fields where the ride was found. The filter **Elephant riding policy (n)** lists only them. **Approve** puts
 the tour on sale as it is (the ride is kept, never rewritten away); **Reject** keeps it off sale. Held tours wait for a
 reviewer: an agency never sees such text in its approval list, and it is never shown on an agency site.
+
+### Find the live tours that miss data
+
+1. Open **Tours missing data**, next to **Master Content**. Whoever has Master Content has this page.
+2. Read the countries: live tours, tours with a gap, and what is missing most often.
+3. Choose a country or an item under **Missing**. The tours with the most gaps come first; the link keeps the filter.
+4. Open a tour to see its own page, or press **Export CSV** to take every tour of the filter with you.
+
+"Not known" means a check could not be read just now; it is not counted as a gap. The missing counts of
+**Data coverage** open this page on that item, and **Reference prices** opens on the tours that need work.
+A gap can be accepted on purpose: such tours are not listed, and the list says how many there are. **Data coverage**
+includes them in its count, so its number can be higher than the list.
 
 ### Read and export Master Content
 
@@ -348,7 +369,7 @@ does it, and never for themself: ask another owner.
 1. Check first that the request really comes from this person: a call or a face-to-face check, not only an e-mail or a
    chat message.
 2. Open **Platform › Staff & access**, open the person's row, then **Manage access**.
-3. Press **Reset sign-in**. Type a reason of at least 20 characters; it is saved in the audit log with your name.
+3. Press **Reset sign-in**. Type a reason (the field names its length, 20 characters by default); it is saved in the audit log with your name.
 4. Press **Reset sign-in** in the dialog. Their authenticator app is turned off and they are signed out on every
    device. Their password does not change.
 5. The person receives an e-mail saying what happened. If the page says that no e-mail was sent, tell them yourself.
@@ -362,9 +383,11 @@ server, nothing changed: tell the tech lead. If it says the reset did not finish
 ### Tenants and partner agencies
 
 1. **Tenants › Directory**: **New Tenant**, then **Create Tenant**, creates a partner brand for the Content studio.
-   Open a tenant for its Tenant 360 page and tabs (Tours, Activity or Pipeline, API Usage, Brand & voice, Social
-   Content, Usage & Billing, Subscription, Cost, Quality, Markets, Members, Audit, Settings; each role sees only its
-   tabs). **Members** invites Content studio members, sends an invitation again, changes a role or removes a member.
+   The tabs on top of the list filter by status; the row menu suspends, restores or offboards a tenant.
+   Open a tenant for its Tenant 360 page with five tabs: **Content** (Tours, Activity or Pipeline, Social Content,
+   Quality), **Usage & money** (Usage & Billing, Subscription, Cost, API Usage, Settings), **Brand & markets** (Brand &
+   voice, Markets), **People** (Members) and **Audit**; each role sees only its sections. Old tab links still open the
+   right section. **Members** invites Content studio members, sends an invitation again, changes a role or removes a member.
    **Tenants › Assignments** shows who looks after which agency; only administrators assign.
 2. **Tenants › CRM agencies**: the partner agencies of the CRM. **Create agency**, **Invite first owner**, **Lock** and
    **Unlock** need the CRM role **Agency admin** (set on the Staff & access page, then sign in again) and a ticket

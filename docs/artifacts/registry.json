@@ -154,6 +154,13 @@
    "title": "Quyết định tuần 18/12/2026 (S314)",
    "purpose": "Trang quyết định tuần: D1–D5 + bước tay + agenda chủ doanh nghiệp; db `decisions`; account info@ (created 17/12)",
    "source": "docs/audits/2026-12-17-S314-session/decision-page/"
+  },
+  {
+   "id": "FZJVCmANLP7FEAWo9YEabL",
+   "url": "https://claude.ai/artifact/FZJVCmANLP7FEAWo9YEabL",
+   "title": "Audit hệ thống S318",
+   "purpose": "Audit tổng thể hệ thống 21/12/2026: luồng viết, dữ liệu, nghiệp vụ; mức hoàn thiện, chất lượng, hiệu quả; so sánh đối thủ và thị trường (AA = điều phối tour cao cấp)",
+   "source": "docs/audits/2026-12-21-S318-system-audit/"
   }
  ],
  "superseded": [

@@ -78,7 +78,10 @@ function registryHint(kind, status, error) {
 function traveller(env = process.env) {
   const email = (env.UAT_REH_TRAVELLER_EMAIL || 'rehearsal.traveller@example.invalid').trim();
   if (!/^[^@\s]+@[A-Za-z0-9.-]+\.invalid$/i.test(email)) throw new Error('UAT_REH_TRAVELLER_EMAIL must be an invented address on .invalid (later steps mail it)');
-  return { name: 'Rehearsal Traveller', email, message: 'Synthetic pilot rehearsal request. Please ignore.' };
+  // A name of its own (letters, digits, spaces, hyphens) tells this lead's board card from the ones of earlier runs.
+  const name = (env.UAT_REH_LEAD_NAME || 'Rehearsal Traveller').trim();
+  if (!/^[A-Za-z][A-Za-z0-9 -]{2,59}$/.test(name)) throw new Error('UAT_REH_LEAD_NAME must be an invented name of 3 to 60 plain letters, digits, spaces or hyphens');
+  return { name, email, message: 'Synthetic pilot rehearsal request. Please ignore.' };
 }
 
 /** Tour X among the agency's tours (TripPlanner tenant tour cards): by slug, source id, tour id, then a title part. */
@@ -100,7 +103,9 @@ async function openPlanner(page, h, meta) {
   let proofs = 0;
   const onRequest = (r) => { if (CHALLENGE_PROOF.some((x) => x.test(r.url()))) proofs += 1; };
   page.on('request', onRequest);
-  await h.goto(PLAN);
+  // Since TripPlanner 961ddb7 the bare address opens the agency's start page (its tours as cards); the takes work on the
+  // map, which that page's "Start from the map" opens.
+  await h.goto(`${PLAN}?view=map`);
   await h.expect(page).toHaveTitle(new RegExp(`^Trip planner · ${esc(AGENCY)}\\b`), { timeout: 60_000 });
   if (new URL(page.url()).pathname !== PLAN) throw new Error(`the planner moved to ${new URL(page.url()).pathname}`);
   await h.expect(page.locator('header').first()).toContainText(AGENCY, { timeout: 30_000 });

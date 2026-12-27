@@ -1,0 +1,71 @@
+2026-12-26T05:33:11Z
+ecsx: started (session output not seen, normal when SSM drops it); checking the heartbeat
+route order mode: model_first; connections: acc1 (on, ok), acc2 (on, ok), acc2-usw2 (off, unknown), acc3 (on, ok), anthropic-direct (on, ok), bedrock-guardrails (off, unknown), bedrock-llm-org (off, unknown), dataforseo (on, ok), geoapify (on, ok), openai-direct (on, ok), typesafe (on, ok)
+family anthropic: probe model haiku-4-5
+  hops: haiku-4-5@anthropic-direct > haiku-4-5@acc1 > haiku-4-5@acc3
+  step 0: switch off (nothing); expect haiku-4-5@anthropic-direct; 2 call(s), at most 0.0002 USD
+  step 1: switch off anthropic-direct; expect haiku-4-5@acc1; 2 call(s), at most 0.0002 USD
+  step 2: switch off anthropic-direct, acc1; expect haiku-4-5@acc3; 2 call(s), at most 0.0002 USD
+family openai: probe model gpt-6-luna
+  hops: gpt-6-luna@acc1 > gpt-6-luna@acc3 (no access on record) > gpt-6-luna-openai@openai-direct (vendor twin)
+  step 0: switch off (nothing); expect gpt-6-luna@acc1; 2 call(s), at most 0.0082 USD
+  step 1: switch off acc1; expect gpt-6-luna@acc3; 2 call(s), at most 0.0082 USD
+  step 2: switch off acc1, acc3; expect gpt-6-luna-openai@openai-direct; 2 call(s), at most 0.0082 USD
+estimate: at most 0.0252 USD for 12 call(s); ad-hoc run cap 5.00 USD (cis.spend.run_cap_adhoc_usd); drill bound 0.10 USD
+preconditions: shared.job queued or running = 0; open rerun waves = 0
+family anthropic:
+{"stage": "adhoc_aa1194", "hint": "no row \u2014 using SAFE_DEFAULTS, check migration 137 seeded", "event": "llm_role_config_stage_missing", "level": "warning", "logger": "shared.llm_client.role_config", "timestamp": "2026-12-26T05:33:51.796119Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"arn": "dev/anthropic-direct", "event": "secret.fetched", "level": "info", "logger": "shared.secrets", "timestamp": "2026-12-26T05:33:53.004172Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "anthropic", "api": "messages", "model": "haiku-4-5", "provider_model": "claude-haiku-4-5-20251001", "wire_id": "claude-haiku-4-5-20251001", "connection": "anthropic-direct", "data_scope": "vendor_direct", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "effort": null, "thinking": null, "event": "llm_success", "acp_request_id": "req_011CiPnubwkUYyPMZGdEdbto", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:53.472864Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "anthropic-direct", "access_state": "ok", "event": "llm_connection_access_state", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:33:53.569156Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "anthropic", "api": "messages", "model": "haiku-4-5", "provider_model": "claude-haiku-4-5-20251001", "wire_id": "claude-haiku-4-5-20251001", "connection": "anthropic-direct", "data_scope": "vendor_direct", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "effort": null, "thinking": null, "event": "llm_success", "acp_request_id": "req_011CiPnueRpcuQrBqffPojQs", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:53.994866Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 0 (haiku-4-5@anthropic-direct): #1 anthropic-direct; #2 anthropic-direct
+    connection anthropic-direct switched off
+{"provider": "bedrock-satellite", "api": "converse", "model": "haiku-4-5", "account": "acc1", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:55.280017Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "acc1", "access_state": "ok", "event": "llm_connection_access_state", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:33:55.347469Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "bedrock-satellite", "api": "converse", "model": "haiku-4-5", "account": "acc1", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:56.096172Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 1 (haiku-4-5@acc1): #1 acc1; #2 acc1
+    connection acc1 switched off
+{"provider": "bedrock-satellite", "api": "converse", "model": "haiku-4-5", "account": "acc3", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:58.128724Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "acc3", "access_state": "ok", "event": "llm_connection_access_state", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:33:58.185363Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "bedrock-satellite", "api": "converse", "model": "haiku-4-5", "account": "acc3", "in_tokens": 30, "uncached_in_tokens": 30, "cache_read": 0, "cache_write": 0, "out_tokens": 4, "cost_usd": 5e-05, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:59.051831Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 2 (haiku-4-5@acc3): #1 acc3; #2 acc3
+    connection acc1 switched on
+{"arn": "dev/anthropic-direct", "event": "secret.fetched", "level": "info", "logger": "shared.secrets", "timestamp": "2026-12-26T05:33:59.212269Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+    connection anthropic-direct switched on
+family openai:
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:33:59.226942Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "bedrock-satellite", "api": "converse", "model": "gpt-6-luna", "account": "acc1", "in_tokens": 33, "uncached_in_tokens": 33, "cache_read": 0, "cache_write": 0, "out_tokens": 5, "cost_usd": 6e-06, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:33:59.979555Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:34:00.228191Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "bedrock-satellite", "api": "converse", "model": "gpt-6-luna", "account": "acc1", "in_tokens": 33, "uncached_in_tokens": 33, "cache_read": 0, "cache_write": 0, "out_tokens": 23, "cost_usd": 1.5e-05, "stop_reason": "end_turn", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:34:00.842232Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 0 (gpt-6-luna@acc1): #1 acc1; #2 acc1
+    connection acc1 switched off
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:34:00.865355Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "acc3", "model": "gpt-6-luna", "event": "llm_circuit_probe", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:34:01.474415Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "acc3", "model": "gpt-6-luna", "error_class": "access_denied", "until": "2026-12-26T11:34:01.685328+00:00", "streak": 91, "consecutive_failures": 98, "known_refusal": false, "event": "llm_circuit_opened", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:34:01.704037Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:34:01.727097Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"model": "gpt-6-luna", "connection": "acc3", "reason": "circuit open", "event": "llm_deployment_skip", "level": "info", "logger": "shared.llm_client.vendor_route", "timestamp": "2026-12-26T05:34:01.727824Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 1 (gpt-6-luna@acc3): #1 refused access_denied; #2 refused access_denied
+    connection acc3 switched off
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna-openai", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:34:01.900417Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "openai", "model": "gpt-6-luna-openai", "in_tokens": 33, "out_tokens": 27, "cost_usd": 1.7e-05, "stop_reason": "stop", "connection": "openai-direct", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:34:04.998623Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"connection": "openai-direct", "access_state": "ok", "event": "llm_connection_access_state", "level": "info", "logger": "shared.llm_client.breaker", "timestamp": "2026-12-26T05:34:05.066787Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"stage": "adhoc_aa1194", "model": "gpt-6-luna-openai", "asked": 16, "sent": 8192, "event": "llm_token_floor_applied", "level": "info", "logger": "shared.llm_client.token_floor", "timestamp": "2026-12-26T05:34:05.307850Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+{"provider": "openai", "model": "gpt-6-luna-openai", "in_tokens": 33, "out_tokens": 4, "cost_usd": 5e-06, "stop_reason": "stop", "connection": "openai-direct", "event": "llm_success", "level": "info", "logger": "shared.llm_client.client", "timestamp": "2026-12-26T05:34:08.409656Z", "service": "cis-api", "environment": "dev", "git_sha": "22be3641fa5764de9f37deb54f1736f8307e905b"}
+  step 2 (gpt-6-luna-openai@openai-direct): #1 openai-direct; #2 openai-direct
+    connection acc1 switched on
+    connection acc3 switched on
+restored: yes (every connection is back to its state before the drill)
+summary (family, step, expected hop, verdict per call, cost):
+  anthropic step 0 haiku-4-5@anthropic-direct: pass, pass; 0.000100 USD
+  anthropic step 1 haiku-4-5@acc1: pass, pass; 0.000100 USD
+  anthropic step 2 haiku-4-5@acc3: pass, pass; 0.000100 USD
+  openai step 0 gpt-6-luna@acc1: pass, pass; 0.000021 USD
+  openai step 1 gpt-6-luna@acc3: expected_refusal, expected_refusal; 0.000000 USD
+  openai step 2 gpt-6-luna-openai@openai-direct: pass, pass; 0.000022 USD
+spent: 0.000343 USD (answered calls; refusals 0 USD)
+evidence query (shared.llm_call_log, the drill stage, last 24 h):
+  SELECT quality_signal ->> 'family' AS family, quality_signal ->> 'step' AS step, coalesce(connection_key, account) AS hop, model, status, count(*) AS calls, sum(cost_usd) AS usd FROM shared.llm_call_log WHERE stage = 'adhoc_aa1194' AND created_at > now() - interval '1 day' GROUP BY 1, 2, 3, 4, 5 ORDER BY 1, 2, 3
+ecsx: rc=0 bytes=12710 (output also in /home/nghiep/projects/AA-Ecosys/.tmp-session/ecsx/20261226T053313-466981-aa1194_failover_drill.out)
+exit 0
+2026-12-26T05:34:28Z

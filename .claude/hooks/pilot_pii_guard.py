@@ -93,7 +93,8 @@ STAFF_TABLES = frozenset({("booking", "staff_users")})
 _AWS = r"aws(?:\s+--[a-z-]+(?:\s+[^-\s]\S*)?)*"
 AWS_S3_RE = re.compile(rf"{_AWS}\s+(?:s3\s+(?:cp|mv|sync)|s3api\s+put-object)\b")
 ECS_EXEC_RE = re.compile(rf"{_AWS}\s+ecs\s+execute-command\b")
-ECSX_RE = re.compile(r"(?:^|[\s/;&|(])ecsx\.sh\s+((?:\S+\s*)+)")
+# AA-1440: ecsx_task.py is the task mode behind the wrapper (a one-off ECS task); its script is checked the same way.
+ECSX_RE = re.compile(r"(?:^|[\s/;&|(])(?:ecsx\.sh|ecsx_task\.py)\s+((?:\S+\s*)+)")
 RUN_SCRIPT_RE = re.compile(r"(?:script\]?\s*=|run-script:|\"script\"\s*:\s*\")\s*['\"]?(db/scripts/[A-Za-z0-9_]+\.py)")
 RUN_SCRIPT_ASKED_RE = re.compile(r"run-script|\bscript\]?\s*=|\"script\"\s*:")
 DB_MIGRATE_RE = re.compile(r"gh\s+workflow\s+run\b|dbmig\.sh|gh\s+api\b[^\n]*?/dispatches\b")

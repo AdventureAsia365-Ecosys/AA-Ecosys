@@ -28,7 +28,8 @@ t 2 python3 tools/session/snapshot.py --live; t 2 python3 tools/session/snapshot
 t 2 cd tools/session \&\& python3 -m snapshot --live; t 2 /home/x/tools/session/snapshot.py --out a.md --live
 # must allow (0)
 t 0 python3 -m unittest discover -s tools/ops -p 'test_*.py'; t 0 python3 tools/ops/test_ecs_rollback.py
-t 0 python3 tools/ecs/test_ecsx.py; t 0 python3 -m unittest tools/ops/test_gameday_seed_job.py; t 0 vercel ls; t 0 vercel inspect u
+t 2 python3 tools/ecs/ecsx_task.py --service aa-crm-dev-api --id r1 s.py; t 2 cd tools/ecs \&\& ./ecsx_task.py --id r s.py  # AA-1440
+t 0 python3 -m unittest tools/ecs/test_ecsx_task.py; t 0 python3 tools/ecs/test_ecsx.py; t 0 python3 -m unittest tools/ops/test_gameday_seed_job.py; t 0 vercel ls; t 0 vercel inspect u
 t 0 python -m unittest discover -s tools/github -p 'test_*.py'; t 0 python3 tools/github/test_ship_merge.py; t 0 python3 tools/github/test_ship_wave.py
 t 0 python3 -m unittest test_ship_copy_apply
 t 0 python3 tools/session/snapshot.py --out x.md; t 0 python3 tools/session/snapshot.py --section ecs,health

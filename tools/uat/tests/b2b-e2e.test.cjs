@@ -1013,3 +1013,40 @@ test('cleanup: a request the walk withdrew between the read and the withdraw is 
     assert.ok(readState().cleaned_at);
   });
 });
+
+// AA-1443 (S325, GL-28): the run takes over the trip a TripPlanner lead made.
+test('--crm-trip needs --run, a trip id and an invented address', () => {
+  const T1 = '11111111-1111-4111-8111-111111111111';
+  const T2 = '22222222-2222-4222-8222-222222222222';
+  const TRIP = '33333333-3333-4333-8333-333333333333';
+  const tours = ['--tour', T1, '--tour', T2];
+  const o = L.parseArgs(['--run', ...tours, '--keep-case', '--crm-trip', TRIP, '--lead-email', 'A@example.invalid'], {});
+  assert.equal(o.crmTrip, TRIP);
+  assert.equal(o.leadEmail, 'a@example.invalid');
+  assert.throws(() => L.parseArgs(['--check', ...tours, '--crm-trip', TRIP, '--lead-email', 'a@example.invalid'], {}), /--run only/);
+  assert.throws(() => L.parseArgs(['--run', ...tours, '--crm-trip', TRIP], {}), /go together/);
+  assert.throws(() => L.parseArgs(['--run', ...tours, '--crm-trip', 'x', '--lead-email', 'a@example.invalid'], {}), /not a trip id/);
+  assert.throws(() => L.parseArgs(['--run', ...tours, '--crm-trip', TRIP, '--lead-email', 'a@gmail.com'], {}), /invented address/);
+});
+
+test('plannerTripCheck takes only an untouched planner lead whose one traveller has the address', () => {
+  const trip = { lead_source: 'tripplanner', stage: 'inquiry', owner_member_id: null, party_adults: 2 };
+  const party = [{ traveler_id: 't1', display_name: 'GL28 Drill' }];
+  const by = { memberId: 'm1', foundIds: ['t1'] };
+  const good = L.plannerTripCheck({ trip, party }, by);
+  assert.deepEqual([good.ok, good.adults, good.lead.traveler_id], [true, 2, 't1']);
+  assert.equal(L.plannerTripCheck({ trip: { ...trip, owner_member_id: 'm1' }, party }, by).ok, true);
+  for (const [detail, why] of [
+    [null, /could not be read/],
+    [{ trip: { ...trip, lead_source: 'manual' }, party }, /not from the trip planner/],
+    [{ trip: { ...trip, stage: 'proposal' }, party }, /not at inquiry/],
+    [{ trip: { ...trip, owner_member_id: 'm2' }, party }, /another member/],
+    [{ trip, party: [...party, { traveler_id: 't2' }] }, /2 travellers/],
+    [{ trip, party: [{ traveler_id: 't9' }] }, /given address/],
+    [{ trip: { ...trip, party_adults: null }, party }, /number of adults/],
+  ]) {
+    const v = L.plannerTripCheck(detail, by);
+    assert.equal(v.ok, false);
+    assert.match(v.reason, why);
+  }
+});

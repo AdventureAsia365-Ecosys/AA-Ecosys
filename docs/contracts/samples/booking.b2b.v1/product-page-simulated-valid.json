@@ -1,0 +1,27 @@
+{
+  "contract": "booking.b2b.v1",
+  "schema": "ProductPage",
+  "expect": "valid",
+  "why": "1.25 (AA-1471): a tour with a simulated rehearsal price says so; its price option still names no DMC",
+  "payload": {
+    "items": [
+      {
+        "tour": {"source_system": "cis", "source_id": "5a000000-0000-4000-8000-000000001471"},
+        "trip_plan_id": "8e000000-0000-4000-8000-000000001471",
+        "sellable": true,
+        "has_fixed_departures": false,
+        "components": [
+          {"component_id": "tp:8e000000-0000-4000-8000-000000001471", "kind": "trip_plan", "day_no": null, "destination_id": null}
+        ],
+        "updated_at": "2026-12-22T00:00:00Z",
+        "withdrawn": false,
+        "withdrawn_reason": null,
+        "age_bands": {"child_age_max": 11, "infant_age_max": 1},
+        "awaiting_prices": false,
+        "price_options": [{"price_option_ref": "opt_3f9a1c5e7b2d4f6081a3", "default": true}],
+        "simulated_label": "simulated - rehearsal"
+      }
+    ],
+    "next_cursor": null
+  }
+}

@@ -423,6 +423,18 @@ never suspends for a zero total. The AI budget per plan (b19), the trial share a
 unchanged. The Content studio Billing card and the commercial site label the list as reference prices, free at launch.
 Switching the setting back to `charge` restores the S282 billing at the next run, with no code change.
 
+**Note (S323, 2026-12-26, business owner answer #11 of 2026-12-02; AA-1371): the CRM is priced per user from one
+user.** It replaces the "minimum of 3 seats billed" of the S282 list above. CRM Core stays 19 and CRM Pro 29 USD per
+user a month; `seats_min` is 1 and `seats_included` empty on both plans (version 3, Plans & add-ons, data, no code
+change): every seat is billed at the one seat price, so an agency with one or two
+people is quoted for one or two.
+
+- **A billable user** is every person who holds a seat: an active member of any role (owner, agent, assistant) and an
+  invitation that is still open. An expired, revoked or disabled one frees the seat. This is the count the CRM Team page
+  already enforces, so the quote, the invoice draft and the limit an agency sees are the same number.
+- **Billed on the seats of the subscription**, not on daily use: no proration and no billing from measured CRM usage.
+- Launch pricing (S303) is unchanged: plan fees stay free at launch, this sets the reference price.
+
 **Amendment (S285, 19/11/2026, business rule and tech lead decisions B5, B6, B9, B10, B11, T19; AA-1144): b6 is
 narrowed. All product data is Adventure Asia's and its suppliers'; agencies only use the apps.** It replaces b6 above;
 the row stays as the S265 record.

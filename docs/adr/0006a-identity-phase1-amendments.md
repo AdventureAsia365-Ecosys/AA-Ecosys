@@ -36,13 +36,18 @@
   A10e-11 (19/12/2026, S316) lets the pricing maker make a draft price version of a synthetic plan and repeat its own
   version of one for next year, for the two-year price version live check; A10e-12 (21/12/2026, S318) lets the
   pricing maker set a SYNTHETIC tour's DMC and hotel choices and a synthetic agency's overrides for one, for the
-  several-DMCs and hotels-like-DMCs live checks. A11 and A12 (22/10/2026,
+  several-DMCs and hotels-like-DMCs live checks; A10e-13 (22/12/2026, S319) lets it set simulated prices on the trip
+  plans of the pilot rehearsal set an administrator chooses, until the pilot data date; A10e-14 (24/12/2026, S321)
+  lets the pricing checker approve a synthetic bill the E2E owner entered, the finance maker pay such a bill and the
+  finance checker close a synthetic agency's trip case, for the case close live check. A11 and A12 (22/10/2026,
   S247, recorded S248) add the Preview staff sign-in and switch the legacy flag off by default (cutover S2). A13
   (06/11/2026, S271) retires the CIS -> Booking bridge once the staff frontends run on ECS (ADR 0019 d23). A14
   (20/11/2026, S286) adds custom staff roles as data and the CIS contract view Booking reads a person's Booking role
   from (amends decision 3 and A1); A10f and A10g (same day) add two Dev-only E2E addresses for it (a CIS
   `content_lead` and the custom-role maker). A10i (18/12/2026, S315) adds a Dev-only Content Team address (built-in
-  `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof).
+  `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof). A10h-2
+  (23/12/2026, S320) lets the Dev-only E2E owner (A10h) also hold `crm-platform-admin`, so the agent can rehearse the
+  pilot agency onboarding runbook on a synthetic agency (AA-1467).
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -738,7 +743,7 @@ mailbox or Google account". That is too strong.
   rest of `api/core/e2e_staff.py`, the assignment guard, the trigger entry, the receipt-rule recipient and the AA-Partner
   `E2E_CIS_CS_EMAIL` rule (`Caller.e2e_no_write`); Terraform Apply; a closing line here. Faster stop on Dev: disable the
   user. The full end-of-project removal list is therefore A10, A10a, A10b (with A10b-1, A10b-2, A10b-3, A10b-4 and A10b-5), A10c, A10d
-  and A10e (with A10e-1 to A10e-12) (AA-1054).
+  and A10e (with A10e-1 to A10e-14) (AA-1054).
 
 #### A10e. Dev-only write-capable AA-Booking E2E addresses (12/11/2026, S278, AA-1087)
 
@@ -1211,8 +1216,13 @@ mailbox or Google account". That is too strong.
   DMC package; every component a room type of a synthetic hotel all of whose DMCs are synthetic, or a synthetic
   supplier's service; every DMC package of the tour a synthetic supplier's); its chosen DMC is none or synthetic. No
   note on any body (403 `e2e_read_only`). A real tour, agency, DMC or hotel, an unknown record or a database error is
-  403 `e2e_synthetic_only`. The DELETE routes stay refused. No route-scoped grant (`contracting` holds
-  `pricing.write`).
+  403 `e2e_synthetic_only`. No route-scoped grant (`contracting` holds `pricing.write`).
+  - **Removals (S318, AA-1455 part B, Booking #519):** DELETE `/booking/pricing/tour-hotels/{source_id}/nights/{night_no}`,
+    DELETE `/booking/pricing/partner-dmc-display/{override_id}` and DELETE `/booking/pricing/partner-hotel-display/{override_id}`
+    (`TOUR_CHOICE_REMOVALS`), no body. Each checks the **stored row** as the matching PUT checks its body: the night's
+    tour SYNTHETIC and its stored AA hotel synthetic with only synthetic DMCs; the override names one SYNTHETIC tour, a
+    synthetic agency and (DMC override) no DMC or the maker's synthetic DMC. An unknown row, a night with no AA hotel, an
+    every-tour override, a malformed id or a database error is 403 `e2e_synthetic_only`. Every other DELETE stays refused.
 - **Exposure added.** On Dev, whoever reads the code can change which DMC and which hotel source agencies see for a
   tour that only the maker's synthetic supply prices, and the overrides of synthetic agencies. Not reachable: a tour a
   real supplier prices or a real agency used, a tour nothing prices yet, a real agency, a real DMC or hotel.
@@ -1220,9 +1230,84 @@ mailbox or Google account". That is too strong.
   `trip_plan.hotel_assigned`, `partner_dmc_display.set`, `partner_hotel_display.set` audit rows name the maker);
   `booking_e2e_write_allowed identity=pricing_maker route=…`, refusals `booking_e2e_writer_refused … reason=body |
   not_synthetic | not_allowlisted`.
-- **When it is removed.** At go-live with the A10 family (AA-1054): drop the five writes from the allow-list, the body
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the five writes and three removals from the allow-list, the body
   checks, `e2e_staff_tours.py` with its dispatch and `tests/unit/test_aa1457_e2e_tour_choices.py` /
   `tests/integration/test_aa1457_e2e_tour_choices.py`, deploy.
+
+##### A10e-13. Amendment: simulated prices on the pilot rehearsal set, until the pilot data date (22/12/2026, S319)
+
+- **Status:** Accepted (tech lead, 21/12/2026, S318: a narrow exception for the tours the business owner chooses for
+  the pilot, AA-1471); built under the dev-phase merge rule. It changes an agent fence, so an independent review runs
+  before merge.
+- **Why.** The pilot rehearsal needs at least 10 sellable tours out of the 30 to 50 the business owner chooses; only a few
+  SYNTHETIC tours exist, and real prices are the business owner's to enter.
+- **The set.** `booking.settings` row `rehearsal_set`: trip plan ids, replaced as a whole by PUT
+  `/booking/rehearsal-set` with a reason and an audit row (`rehearsal_set.updated`). `staff.admin` only: the pricing
+  maker and checker never choose the plans. Plans are added on Dev only. At most `rehearsal_set_max` plans (Pricing >
+  Policy, seeded 50, 1 to 100). On Dev the A10h owner session is an administrator, so an agent can write the set; it
+  does so only for plans the tech lead approved, and the reason names that approval.
+- **Scope, enforced by AA-Booking** for the A10e-2 maker (`backend/app/auth/e2e_staff_sql.py`, the plan's **reach**).
+  Components, DMC packages and their publish, price versions (create, save, submit, repeat, approve), the workbook
+  import and the workbench need a plan that is in reach:
+  - every price source it has, and its operating DMC, is none or the maker's marked synthetic supply, and no price version
+    of anyone else is on it, published, superseded or pending (the AA-1469 fence: a real price is never replaced and a
+    rehearsal booking never reaches a real supplier); and
+  - it is in the set, or it is a SYNTHETIC tour already (linked to that supply, no real agency on it).
+  The items a component write or a workbook names (rooms, services, supplier codes) must be synthetic supply too.
+  Anything else is 403 `e2e_synthetic_only`. The A10e-12 tour choices accept a set tour under the same supply rule.
+- **Narrower than before outside the set.** Until now a tour no agency had used was open to the maker even when nothing
+  priced it (A10e-2). It now needs the set. Rejecting or withdrawing the maker's own version stays possible.
+- **The checker gains no write:** it still only decides the maker's versions and contracts, on plans in reach.
+- **The label.** Every price the maker writes reads `simulated - rehearsal` (`simulated_label`): price versions, the
+  tour's prices, the Price setup workbench and the DMC panel in the Booking admin; products, tariff rows and quote lines on
+  the agency API (`booking.b2b.v1` 1.25), which still names no DMC. It is derived from who made the price, so it cannot
+  be left out and does not depend on the set. A row or line that names its price version takes that version's label, and a
+  quoted room or service its supplier's; a product says that the tour has a simulated price.
+- **Exposure added.** On Dev, whoever reads the code and holds the maker's session can put a simulated price on a tour of
+  the set that a real agency has used; that agency then sees the price with the label.
+- **When it ends.** Before the pilot data date (go-live checklist GL-29): `backend/scripts/aa1471_remove_simulated_prices.py`,
+  DRY RUN then `--apply`. It deletes the simulated price rows and components, withdraws the maker's versions, expires
+  its suppliers' contracts, deactivates their services (Booking keeps those three as history and gives its role no
+  DELETE on them) and empties the set. The code goes with the A10 family (AA-1054): the route, the setting, the reach
+  rule and the label.
+
+##### A10e-14. Amendment: a synthetic supplier bill paid by the finance maker, a synthetic case closed by the finance checker (24/12/2026, S321)
+
+- **Status:** Accepted (tech lead, 24/12/2026, S321 13:00, option b of the AA-1364 live-proof question); built under the
+  dev-phase merge rule. It widens an agent fence, so an independent review runs before merge.
+- **Why.** The AA-1364 case close (Jira PR-33 step 10) must be proven live on its paid-bill branch: a completed case
+  with an unpaid supplier bill cannot close, and closes once the bill is paid. No E2E identity could approve a bill the
+  E2E owner (A10h) entered (A10e-6 covered only the pricing maker's bills, and the owner never self-approves), none
+  could pay one without being its maker or approver (the three-person payout rule of A10e-6), and the finance pair
+  held no close route.
+- **Scope, enforced by AA-Booking on top of A10e and A10e-6** (Dev only, exact groups, all before the staff row sync or
+  the route; allow-list in `backend/app/auth/e2e_staff.py` and `e2e_staff_routes.py`, body check in
+  `e2e_staff_bodies.py`, record checks in `e2e_staff_finance.py`). Only these routes:
+  - **Bill approval (pricing checker, wider record rule):** POST `/booking/supplier-bills/{bill}/approve` now also
+    reaches a bill the E2E owner entered and last edited; still of the pricing maker's synthetic supplier (the A10e-3
+    rule) on a trip case of an agency CIS marks synthetic. A bill another identity entered, or one whose facts two
+    people wrote, stays 403 `e2e_synthetic_only`. The service still refuses the bill's maker (403 `maker_checker`).
+  - **Bill payout (finance maker only):** POST `/booking/supplier-bills/{bill}/payouts`, body exactly `amount`,
+    `method` `bank_transfer`, `paid_on` and a `reference` that starts `SYNTHETIC` (no note, no duplicate-reference
+    override; else 403 `e2e_read_only`), only on a bill of the same rule as the approval (else 403
+    `e2e_synthetic_only`). That one request holds `payout.write`, which stays admin only for every other session. The
+    payer rule stays the service's and the DB's (`supplier_payouts_guard`): never the bill's creator, facts editor or
+    approver, and an E2E session never self-approves, so the identity that entered or approved the bill never pays it.
+    Early payout, payout void, bill edit and cancel stay 403 `e2e_read_only`.
+  - **Case close (finance checker only):** POST `/booking/trip-cases/{case_ref}/close` (no body), only for a trip case
+    of an agency CIS marks synthetic (the A10e-6 bill-entry case rule; by UUID or `TC-` code), else 403
+    `e2e_synthetic_only`. No grant: `finance` holds `trip_case.approve_close`. Every settlement rule (bills paid, agency
+    invoiced and paid, FX, the final margin) stays the close's own.
+  - The pricing pair still never pays or closes; the finance pair still never enters or approves a bill.
+- **Exposure added.** Whoever reads the finance maker's code can, on Dev, record a payout of an approved bill of the
+  synthetic supplier on a synthetic agency's case; whoever reads the finance checker's code can close such a case once
+  it is settled (a closure row is final). No real supplier, agency, bill or case is reachable.
+- **Audit and detection:** unchanged routes and audit rows (the payout row and `trip_case.closed`, each naming the
+  identity's staff key); `booking_e2e_write_allowed identity=finance_maker|finance_checker route=…`, refusals
+  `booking_e2e_writer_refused … reason=body | not_synthetic | not_allowlisted`.
+- **When it is removed.** At go-live with the A10 family (AA-1054): drop the two writes, the grant, the body check and
+  the record checks with every `e2e_staff*.py` file, deploy. Faster stop on Dev: disable the finance maker or checker,
+  or clear `is_canary` on the synthetic tenants. The synthetic payouts and closures stay as Dev data.
 
 #### A10f. Dev-only CIS content_lead E2E address: the second person of content publishing (20/11/2026, S286, AA-1155)
 
@@ -1272,9 +1357,9 @@ mailbox or Google account". That is too strong.
   Staff › Add (one invite the tech lead asked for), a Booking sale exception on a synthetic plan. Every earlier E2E
   identity is read-only or not an owner. It is **never the business owner**.
 - **Groups (trigger):** exactly `cis-admin` + `booking-admin`, one entry of `workforce.E2E_DEV_ONLY_TEST_STAFF` behind
-  `E2E_DEV_ONLY_STAFF_ENABLED` (dev only, Terraform precondition), no extra set; any other set denies the token. This
-  is the tech lead's own set (S283 access review, row W2) without `crm-platform-admin`: in the CRM it is a `cis-admin`
-  operations reader only. Created with AdminCreateUser + SUPPRESS, no password
+  `E2E_DEV_ONLY_STAFF_ENABLED` (dev only, Terraform precondition); any other set denies the token. This is the tech
+  lead's own set (S283 access review, row W2) without `crm-platform-admin`: in the CRM it is a `cis-admin` operations
+  reader only. A10h-2 (S320, below) adds the one extra set with `crm-platform-admin`. Created with AdminCreateUser + SUPPRESS, no password
   (AA-CIS-Infra `tools/identity/crm_dev_identity.py e2e-owner`). Codes in `inbound-admin/` (rule `e2e-cognito-admin`),
   readable by the MFA admin role only; never a recipient of `e2e-cognito`.
 - **Directory (CIS 473):** `admin_users_email_chk` allows the address as `admin`, no custom role, no password, never the
@@ -1310,6 +1395,27 @@ mailbox or Google account". That is too strong.
   call, refuses while the row is still active and prints that the Cognito user was not touched. With the A10 family
   (AA-1054): trigger entry, recipient, tool command, run-script, the CIS / Booking / CRM constants, guards and MFA
   exemptions, the spec, the row (DRY RUN) and the Cognito user, a CIS migration restoring the 462 CHECK.
+
+#### A10h-2. The Dev-only E2E owner may also hold `crm-platform-admin` (23/12/2026, S320, AA-1467)
+
+- **Decision (tech lead, S320, choice "give the group to the E2E owner on Dev"):** the AA-1467 rehearsal of
+  `docs/ops/runbooks/pilot-agency-onboarding.md` on a synthetic tenant stopped at step 2 and step 3.2: creating the CRM
+  agency and inviting its first owner answer 403 `missing_group` without `crm-platform-admin`, which only the tech lead
+  held. The A10h E2E owner may now hold exactly `booking-admin` + `cis-admin` + `crm-platform-admin`, on Dev only, so
+  the orchestrating agent can run the whole runbook end to end. Never on prod, never another identity.
+- **Trigger:** one entry of `workforce.E2E_DEV_ONLY_EXTRA_GROUP_SETS` (AA-CIS-Infra
+  `E2E_OWNER_CRM_ADMIN_TEST_STAFF_GROUPS`, same flag and precondition as A10h). The A10h set alone stays valid (the
+  account signs in before the group is added and after it is removed); any other set still denies the token, and no
+  other E2E address may hold `crm-platform-admin`. AA-CIS-Infra `tools/identity/crm_dev_identity.py e2e-owner` adds the
+  missing group to the existing user (idempotent, Dev only). The AA-1185 admin-group alarm fires once when it does.
+- **Apps:** CIS, AA-Booking and AA-Partner pin the A10h group set exactly today; each must also accept the A10h-2 set
+  (and the CRM decide how far a platform-admin E2E owner reaches) before the group is added, or the E2E owner is
+  refused everywhere.
+- **The widening, and why it holds:** an identity whose second factor is the MFA-admin-only mailbox read, exempt from
+  the administrator MFA switches, is now also CRM platform admin (agency create, owner invite, every `/crm/ops/v1`
+  write) on Dev. It holds only with the A10h gates (Dev-only flag and precondition, every app's ENVIRONMENT check, the
+  pilot fence A15) and the A10h operating rules (synthetic records only: here a synthetic rehearsal agency, never the
+  pilot). Removal: as A10h; removing only the group returns it to A10h.
 
 #### A10i. Dev-only Content Team E2E address: sends a synthetic tour for approval, never publishes (18/12/2026, S315, AA-1429)
 
@@ -1572,3 +1678,10 @@ all off at once).
   `docs/implementation-notes/AA-1446.md`.
 - A10e-12 (S318): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_bodies.py`, `e2e_staff_tours.py`,
   `e2e_staff_supply.py`, `docs/implementation-notes/AA-1457.md`.
+- All A10e entries (S319): the route list of AA-Booking `backend/app/auth/e2e_staff.py` is in `e2e_staff_routes.py`;
+  remove every `backend/app/auth/e2e_staff*.py` file.
+- A10e-13 (S319): AA-Booking `backend/app/auth/e2e_staff_sql.py`, `e2e_staff_pricing.py`, `backend/app/rehearsal_set.py`,
+  `backend/app/simulated.py`, `backend/scripts/aa1471_remove_simulated_prices.py`,
+  `docs/implementation-notes/AA-1471.md`.
+- A10e-14 (S321): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_routes.py`, `e2e_staff_bodies.py`,
+  `e2e_staff_finance.py`, `docs/implementation-notes/AA-1364-e2e-close.md`.

@@ -20,7 +20,9 @@ tools/db/q.sh booking -c "SELECT id FROM booking.example" --count-only
 ```
 
 `<service>` is `aa-cis-dev-api` (`cis`, role cis_app), `aa-booking-dev-api` (`booking`) or `aa-crm-dev-api` (`crm`,
-crm_app): the query sees what that app's own `DATABASE_URL` may read. Table and column names come from
+crm_app): the query sees what that app's own `DATABASE_URL` may read. `crm` runs in the one-off read task (task mode
+of the wrapper, AA-1440: ECS exec into the CRM is off; no AWS credentials, read-only sessions), the same command line
+as before. Table and column names come from
 `docs/architecture/db-schema-reference.md`, never from memory.
 
 One call does:

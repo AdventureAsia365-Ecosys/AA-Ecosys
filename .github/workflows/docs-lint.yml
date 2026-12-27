@@ -37,6 +37,7 @@ name: Docs lint
 #   - the ECS exec wrapper tools/ecs (AA-1024 G3) and the GIT_DIR isolation of the pre-push hook (S272)
 #   - the bounded DB query helper tools/db (AA-1425 G: read-only parser check, subagent refusal, PII-checked script)
 #   - the tour sync check tools/tour-sync (AA-1428: the recorder on good, failed, cut and old outputs, the check files)
+#   - the check register tools/checks (AA-1473: every check with an owner role, schedule and runner; the lag setting)
 #   - the generated docs blocks match the facts snapshot, and the docs <-> code map is valid (AA-1132)
 #   - the spec tools (AA-1137): tools/spec/trace_check.py tests, the lane workflow tests (tools/workflows), the
 #     Spec trace workflow's own guard, and every file under .kiro/specs checked for literal resource IDs as an error
@@ -90,6 +91,8 @@ on:
       - "tools/ecs/**"
       - "tools/db/**"
       - "tools/tour-sync/**"
+      # AA-1473: the check register tool (docs/ops/check-register.json is under docs/**)
+      - "tools/checks/**"
       # AA-1299: the UX measurement report (tools/ux/ux_report.py) and its baseline
       - "tools/ux/**"
       - "tools/kit/**"
@@ -299,6 +302,13 @@ jobs:
       - name: Tour sync check tests
         if: ${{ !cancelled() }}
         run: python -m unittest discover -s tools/tour-sync -p 'test_*.py'
+
+      # AA-1473: the one check register (docs/ops/check-register.json): every root tour sync check and every soft key of
+      # docs/contracts/rules/soft-keys.v1.json is listed with an owner role, a schedule and a runner; the setting
+      # contract_minor_lag_days is a whole number of days. Offline, stdlib only.
+      - name: Check register tests
+        if: ${{ !cancelled() }}
+        run: python -m unittest discover -s tools/checks -p 'test_*.py'
 
       # AA-1299: the UX measurement release table (tools/ux/ux_report.py) on invented result files: the ux-measure.v1
       # shape check, medians and stability, the hand count / target / previous release comparison, the page's release
