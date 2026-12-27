@@ -78,8 +78,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
    aws ecs update-service --cluster aa-cis-dev-cluster --service aa-cis-dev-admin --force-new-deployment --profile aa365-sso --region us-west-1 --query "service.deployments[0].rolloutState" --output text # WRITE
    ```
 
-4. Verify: rollout `COMPLETED`, `/health/ready` 200, an admin page that uses the key works; for `jwt-secret` every
-   staff and tenant session is logged out (expected).
+4. Verify: rollout `COMPLETED`, `/health/ready` 200, an admin page that uses the key works; for `jwt-secret` the
+   Content studio sessions of tenants and the "view as" tokens end (expected), staff Cognito sessions stay valid.
 5. Rollback: restore the previous version as current (console: **Versions**, or
    `aws secretsmanager update-secret-version-stage --secret-id <name> --version-stage AWSCURRENT --move-to-version-id <previous-version-id> --remove-from-version-id <new-version-id> --profile aa365-sso --region us-west-1`),
    then restart again. Vendor keys: re-enable the old key at the vendor if it was revoked.
@@ -91,8 +91,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
   no copy anywhere else). An extra rotation is the [key ceremony](key-ceremony.md) step 1a (`modify-db-instance
   --rotate-master-user-password --apply-immediately`); then DB Migrate `mode=run-script` `db/scripts/session_info.py`
   must log the RDS-managed master login. No app logs in as the master (DM-8.9), so nothing restarts. The old hand-kept
-  DSN `aa-cis/dev/rds` is a fallback only until it is deleted. The one-time switch (two targeted applies, evidence run,
-  deletes) and its recovery steps: [key ceremony, switch the master to RDS management](key-ceremony.md#before-the-day-switch-the-master-to-rds-management).
+  DSN `aa-cis/dev/rds` was deleted on 28/11/2026. Recovery steps:
+  [key ceremony, recovery after the switch](key-ceremony.md#recovery-after-the-switch).
 - `cis_app`, `db_migrator`, `crm_app`, `aa_app_user`, `booking` and `tripplanner` (the `password_roles` of
   AA-CIS-Infra `db/owners.yaml`): a new password goes into the role's DSN secret through a pipe
   (`tools/security/dsn_new_password.py`, command in the [key ceremony](key-ceremony.md), group 1b); then
@@ -120,7 +120,8 @@ Expected: the acc2 account from the [account map](../../onboarding.md#account-ma
 
 ### 5. TripPlanner edge key (`tripplanner/dev/api-key`)
 
-- Terraform `random_password` is the source. Replacing it is a local MFA apply from merged Infra `main`
+- Terraform `random_password` is the source. Planned: a pull request with a new `keepers` value and the CI apply
+  ([key ceremony](key-ceremony.md), group 7). At once, without a pull request: a local MFA apply from merged Infra `main`
   (`-replace=module.environment.random_password.tripplanner_api_key`; the CI apply takes no arguments). The Lambdas read the secret by
   name and may cache it per instance: dispatch `deploy-lambdas.yml` from `main` to get fresh instances. The ECS service
   `aa-tripplanner-dev-web` reads the secret at task start (`TRIPPLANNER_API_KEY`, register row): force a new deployment
