@@ -328,6 +328,8 @@ Tour bị giữ chờ người duyệt: đại lý không bao giờ thấy nội
 
 "Not known" nghĩa là lúc này chưa đọc được một phép kiểm; mục đó không tính là thiếu. Số thiếu ở **Data coverage** mở
 trang này theo đúng mục, và **Reference prices** mở sẵn các tour cần xử lý.
+Có chỗ thiếu được chấp nhận có chủ đích: các tour đó không nằm trong danh sách, và danh sách ghi rõ có bao nhiêu tour như
+vậy. **Data coverage** đếm cả các tour này, nên số ở đó có thể cao hơn danh sách.
 
 ### Đọc và xuất Master Content
 

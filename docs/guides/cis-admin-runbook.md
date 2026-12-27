@@ -327,6 +327,8 @@ reviewer: an agency never sees such text in its approval list, and it is never s
 
 "Not known" means a check could not be read just now; it is not counted as a gap. The missing counts of
 **Data coverage** open this page on that item, and **Reference prices** opens on the tours that need work.
+A gap can be accepted on purpose: such tours are not listed, and the list says how many there are. **Data coverage**
+includes them in its count, so its number can be higher than the list.
 
 ### Read and export Master Content
 
