@@ -311,7 +311,8 @@ bật duyệt hai người, một trưởng nhóm nội dung hoặc quản trị
    tắt, bấm **Run checks** trước.
 4. Với tour không sửa, chọn **Approve** để publish nguyên bản vào Master Content, **Reject** để không đưa vào, hoặc
    **Regenerate** để viết lại lần nữa (một lời gọi có trả phí). **Dismiss** bỏ một phiên bản lỗi đã cũ khỏi hàng đợi
-   mà không sửa hay publish nó.
+   mà không sửa hay publish nó. **Regenerate** bị từ chối, kèm lý do trên màn hình, khi tour đang nằm trong một lượt
+   Rewrite (S1) chưa xong: hãy chờ lượt đó, không có lời gọi thứ hai nào bị tính tiền.
 
 Tour bị giữ theo chính sách cưỡi voi mang huy hiệu **Elephant riding policy** và **Off sale until approved**, kèm các
 trường có nhắc tới cưỡi voi. Bộ lọc **Elephant riding policy (n)** chỉ liệt kê các tour này. **Approve** đưa tour lên
