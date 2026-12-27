@@ -173,7 +173,7 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 |---|---|
 | **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
-| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
+| **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
 | **AI & spend** | **AI gateway**, **Spend**, **Usage explorer** |
 | **Writing Lab** | **Stages**, **Writing memory**, **Eval runs**, **Jev Decisions** |
@@ -317,6 +317,18 @@ Tours held by the elephant riding policy carry the badge **Elephant riding polic
 with the fields where the ride was found. The filter **Elephant riding policy (n)** lists only them. **Approve** puts
 the tour on sale as it is (the ride is kept, never rewritten away); **Reject** keeps it off sale. Held tours wait for a
 reviewer: an agency never sees such text in its approval list, and it is never shown on an agency site.
+
+### Find the live tours that miss data
+
+1. Open **Tours missing data**, next to **Master Content**. Whoever has Master Content has this page.
+2. Read the countries: live tours, tours with a gap, and what is missing most often.
+3. Choose a country or an item under **Missing**. The tours with the most gaps come first; the link keeps the filter.
+4. Open a tour to see its own page, or press **Export CSV** to take every tour of the filter with you.
+
+"Not known" means a check could not be read just now; it is not counted as a gap. The missing counts of
+**Data coverage** open this page on that item, and **Reference prices** opens on the tours that need work.
+A gap can be accepted on purpose: such tours are not listed, and the list says how many there are. **Data coverage**
+includes them in its count, so its number can be higher than the list.
 
 ### Read and export Master Content
 
