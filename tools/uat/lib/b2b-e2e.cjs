@@ -49,6 +49,7 @@ const USAGE = [
   '       [--days-ahead <n>] [--staff <identity>] [--finance <identity>] [--out <dir>] [--skip-egress-check]',
   '       [--set-synthetic-dmc-email]   (or env AA1411_DMC_EMAIL=1: the two DMCs get an e2e-mail address first)',
   '       [--keep-case]   (with --run only: stop after step 9, keep the confirmed case for a walk; --cleanup later)',
+  '       [--crm-trip <uuid> --lead-email <x@y.invalid>]   (with --run only: take over the trip a TripPlanner lead made)',
   '       [--tour <id> --tour <id>]   (the contract tour, then the hand-priced tour; instead of the two flags above)',
   '  every tour must be a SYNTHETIC plan or a plan of the pilot rehearsal set that nothing blocks (AA-1467)',
   '  tours: env UAT_B2B_CONTRACT_TOUR / UAT_B2B_HAND_TOUR or tools/uat/work/b2b-e2e/handoff.json',
@@ -57,7 +58,7 @@ const USAGE = [
 
 function parseArgs(argv, env = process.env, handoff = {}) {
   const out = { mode: null, contractTour: null, handTour: null, daysAhead: DEFAULTS.daysAhead, staff: DEFAULTS.staff,
-    finance: DEFAULTS.finance, out: null, skipEgress: false, dmcEmail: false, keepCase: false };
+    finance: DEFAULTS.finance, out: null, skipEgress: false, dmcEmail: false, keepCase: false, crmTrip: null, leadEmail: null };
   const tours = []; // --tour (AA-1467): the contract tour, then the hand-priced tour
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -77,6 +78,8 @@ function parseArgs(argv, env = process.env, handoff = {}) {
     else if (a === '--skip-egress-check') out.skipEgress = true;
     else if (a === '--set-synthetic-dmc-email') out.dmcEmail = true;
     else if (a === '--keep-case') out.keepCase = true;
+    else if (a === '--crm-trip') out.crmTrip = val().trim().toLowerCase();
+    else if (a === '--lead-email') out.leadEmail = val().trim().toLowerCase();
     else if (a === '--tour') tours.push(val().trim());
     else throw new Error(`unknown argument ${a}\n${USAGE}`);
   }
@@ -87,6 +90,13 @@ function parseArgs(argv, env = process.env, handoff = {}) {
   // AA-1416 (S313): --keep-case keeps a run's confirmed case for a later walk; only a --run makes one, and a --cleanup
   // or a --check that kept something would contradict itself.
   if (out.keepCase && out.mode !== 'run') throw new Error(`--keep-case goes with --run only (not --${out.mode}): a later --cleanup cleans the kept case`);
+  // AA-1443 (S325, GL-28): the run starts from the trip a planner lead made in the CRM, instead of making a client.
+  if (out.crmTrip || out.leadEmail) {
+    if (out.mode !== 'run') throw new Error('--crm-trip goes with --run only');
+    if (!out.crmTrip || !out.leadEmail) throw new Error('--crm-trip and --lead-email go together');
+    if (!new RegExp(`^${UUID_SRC}$`).test(out.crmTrip)) throw new Error('--crm-trip is not a trip id');
+    if (!inventedAddress(out.leadEmail)) throw new Error('--lead-email must be an invented address on .invalid');
+  }
   if (tours.length) {
     if (tours.length !== 2) throw new Error(`--tour goes twice: the contract tour, then the hand-priced tour\n${USAGE}`);
     if (out.contractTour || out.handTour) throw new Error('--tour replaces --contract-tour and --hand-tour: use one form');
@@ -159,6 +169,26 @@ function phoneSeed(prevSeq, run) {
 function inventedAddress(addr) {
   const m = /^[^@\s]+@([^@\s]+)$/.exec(String(addr || '').trim().toLowerCase());
   return !!m && /(^|\.)invalid$/.test(m[1]);
+}
+
+/**
+ * May the run take over this trip (GET /bff/trips/<id>)? It must be a TripPlanner lead still at Inquiry, on no other
+ * owner, with one traveller: the lead whose address the exact-address search answered (`foundIds`). Returns
+ * { ok, reason, lead, adults }.
+ */
+function plannerTripCheck(detail, { memberId, foundIds }) {
+  const no = (reason) => ({ ok: false, reason, lead: null, adults: null });
+  const trip = (detail && detail.trip) || null;
+  const party = (detail && detail.party) || [];
+  if (!trip) return no('the trip could not be read');
+  if (trip.lead_source !== 'tripplanner') return no(`the trip came from ${trip.lead_source || 'an unknown source'}, not from the trip planner`);
+  if (trip.stage !== 'inquiry') return no(`the trip is at ${trip.stage}, not at inquiry`);
+  if (trip.owner_member_id && trip.owner_member_id !== memberId) return no('the trip belongs to another member');
+  if (party.length !== 1) return no(`the trip has ${party.length} travellers, not one`);
+  const lead = party[0];
+  if (!lead.traveler_id || !(foundIds || []).includes(lead.traveler_id)) return no('the lead does not have the given address');
+  if (!(Number(trip.party_adults) >= 1)) return no('the trip has no number of adults');
+  return { ok: true, reason: null, lead, adults: Number(trip.party_adults) };
 }
 
 /** ISO date `n` days after `iso` (UTC arithmetic on a calendar date). */
@@ -920,6 +950,10 @@ function writeRules({ partner, client, booking }) {
       max: 4, proof: 'synthetic_supplier' }, // technical-constant: two DMCs, each set by the step and once by a caller
     // a second try only after a 409 duplicate_traveler (the invented phone already on file): nothing was created
     bff('trip', 'POST', 'trips', DEFAULTS.phoneTries),
+    // --crm-trip (AA-1443): the planner lead's trip taken by the owner and given the run's dates; the search writes nothing
+    bff('search', 'POST', 'travelers/search', 2),
+    bff('trip_owner', 'POST', `trips/${U}/owner`, 1),
+    bff('trip_dates', 'PATCH', `trips/${U}`, 1),
     bff('stage', 'POST', `trips/${U}/stage`, 6),
     bff('builder', 'POST', `trips/${U}/builder`, 1),
     bff('settings', 'PATCH', `proposals/${U}/builder`, 3),
@@ -1187,7 +1221,7 @@ module.exports = {
   bookingSupplierId, pickBillable, whyNoBillable, billBody, payoutProbe,
   checkPayoutGate, noticeVerdict, tourScope, dmcNameNeedles, findDmcNames, supplierAddresses, mailRecipientProblems,
   dmcContactProblems, runDmcBookings, checkReconfirm, checkVoucherRelease, checkCompletionGates, cancelConfirmBody,
-  checkAgencyCancel, VOUCHER_WAITING, writeRules, CLEANUP_RULES, PREFLIGHT_RULES, rulesFor, dmcE2eEmail, proofNeeded, dmcEmailProblem,
+  plannerTripCheck, checkAgencyCancel, VOUCHER_WAITING, writeRules, CLEANUP_RULES, PREFLIGHT_RULES, rulesFor, dmcE2eEmail, proofNeeded, dmcEmailProblem,
   decideWrite, safeUrl,
   PERSISTENT_KEYS, perRunOf, cleanupQueue, startRunState, afterCleanup, keptCase, keptCaseLines, check, verdict, renderSummary, redact,
 };

@@ -429,6 +429,12 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    starting with `SYNTHETIC`, and only for a body of exactly `{ "contact_email": "<address on the E2E mail domain>" }`;
    any other key, domain, method or path, a supplier it cannot read, or a request from a context without that read,
    is refused (fail closed).
+   **One person from the planner to the case** (AA-1443): send a trip with `UAT_REH_TRAVELLER_EMAIL=<address on .invalid>
+   UAT_REH_LEAD_NAME=<invented name> node tools/uat/dryrun.cjs --only REH-06 --include-writable`, read the trip id of the
+   new card on the agency's pipeline, then run `--run --keep-case --crm-trip <trip id> --lead-email <the same address>`.
+   Step 1 then takes over that trip instead of making a client. It refuses a trip that did not come from the planner, is
+   past Inquiry, belongs to another member, has more than one traveller, or whose traveller has another address.
+
 2. `node tools/uat/b2b-e2e.cjs --run --contract-tour <id> --hand-tour <id>` (or the env `UAT_B2B_CONTRACT_TOUR` /
    `UAT_B2B_HAND_TOUR`, or `tools/uat/work/b2b-e2e/handoff.json`): about 15-25 minutes, most of it waiting for
    `crm_booking_sync` and Booking's jobs. `--days-ahead <n>` (default 120, 14 to 330) moves the trip start; below 30 the
