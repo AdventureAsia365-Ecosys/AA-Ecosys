@@ -485,8 +485,11 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 
 ### 4.3 Guards (every app enforces them on its own too)
 
+- Outside prod only synthetic data is erased. Only `ENVIRONMENT` exactly `prod` lifts this; an unset or other value keeps
+  it. The CIS apply (tenant or traveller) fails with the code `not_synthetic`, and the DRY RUN says it first in
+  `result.apply.synthetic_only`. A tenant must be synthetic (`is_canary`, not the pilot); every row of a traveller must
+  belong to one. Expected on Dev for a real person or agency: stop, do not work around it.
 - The saga refuses the pilot tenant (`is_pilot`, D8); an app that sees `is_pilot` true refuses.
-- On Dev, apply runs only for a synthetic tenant (`is_synthetic`: `is_canary` true and not the pilot, D8).
 - Each app's apply switch is off by default; turning one on is a reviewed AA-CIS-Infra change.
 - An app applies only when its recomputed plan hash equals the `approved_plan_hash` of the current round and the
   approval has not expired; otherwise it refuses (`plan_changed`, `approval_expired`) and erases nothing.
@@ -498,7 +501,7 @@ the CRM through `POST /tenant/v1/erasure-requests/{id}/reports`. Reports hold id
 1. **Account check.** `aws sts get-caller-identity --profile aa365-sso` → acc2. Abort on any other account.
 2. **The request.** The CIS admin erasure tab of the tenant (Tenant 360, planned) shows the request: phase, round,
    each step's `not_before` and status. Expected: phase `dry_run` and the stage's steps `active` once their
-   `not_before` passed. Abort: `is_pilot` true, or on Dev `is_synthetic` false → stop, it is refused by design.
+   `not_before` passed. Abort: `is_pilot` true, or outside prod `is_synthetic` false → stop, it is refused by design.
 3. **DRY RUN per app.** The saga asks each active app for its plan; each app reports mode `dry_run`. Expected: every
    report `status` `ok` with a `plan_hash`, its tables and counts, `blockers` empty. Abort: `blocked` → resolve the
    blocker (live jobs, a held booking, a cross-tenant row: a question for the tech lead), then the saga starts a new
