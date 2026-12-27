@@ -26,7 +26,7 @@
 # Subset of YAML only (see the tool's docstring): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-24
+updated: 2026-12-27
 
 items:
   - id: GL-01
@@ -37,7 +37,7 @@ items:
     refs:
       - docs/adr/0012-environment-model.md#11-what-starts-the-build-and-the-go-live-gate
       - docs/adr/0018-lean-aws-account-model.md
-      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-reviewed-and-approved-s325-27122026-go-live-gate-gl-14
     owner: tech lead
     due: 2027-01-15
     due_note: build week 2
@@ -53,7 +53,7 @@ items:
       - docs/adr/0012-environment-model.md#4-compensating-controls-for-sharing-an-account
       - docs/audits/2026-12-09-S309-session/gl-02-agent-access-prod-decision-draft.md
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the build
     note: "Decision recorded 2026-12-09 (S309, tech lead, as proposed): ADR 0012 Note S309. No write access for the agent on the prod account; a read-only role for diagnosis (logs, alarms, ECS state; no secret reads, no ECS exec); prod changes only through the CI the tech lead dispatches (Terraform Apply, DB Migrate); Dev rights unchanged (S286 D3); agent-proposed prod actions labelled 'agent proposed, tech lead approved' in the session log. Still open: the read-only prod role is built with the prod account (phase 3), and the tech lead's read-only management-account review is recorded; proof is added then."
 
@@ -112,9 +112,9 @@ items:
       - docs/ops/runbooks/key-ceremony.md
       - tools/ops/break_glass_pdf.py
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the first real pilot data
-    note: "Needs the pilot data date for the rotation (S309 decision G3: the key ceremony runs on that date). The offline PDF copy of the core runbooks is built by tools/ops/break_glass_pdf.py (S309); uploading it to the company Drive is the orchestrator's step, then its commit goes in this note."
+    note: "Half done (S325, 2026-12-27): the offline copy of the 13 core runbooks (PDF and HTML, commit 7df92818) is on the company Drive, folder 05 Break-glass runbooks, checked with 0 differences; rebuild it after a change to a listed page and before the pilot data date. Still open: the rotation, which runs on the pilot data date (S309 decision G3: the key ceremony runs on that date). Re-dated 2026-12-27 by the tech lead: no pilot data date is set yet."
 
   - id: GL-07
     kind: gate
@@ -153,7 +153,7 @@ items:
       - docs/audits/2026-11-27-S296-session/jira-drafts.md
       - docs/guides/business-owner-onboarding-and-pricing.md
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the pilot markets are named to agencies
     note: "Re-dated in S297, no proof yet: on 2026-11-27 Dev had 2 of 844 tours priced (the CRM AA prices header) and no pilot market is named, so there is no per-market figure. Supplier prices are entered in Price setup (business owner guide); the tech lead measures per market. S309: needs the business owner (prices entered and pilot markets named), in the one owner session of decision G4."
 
@@ -209,7 +209,7 @@ items:
     refs:
       - docs/linear-export/data-platform-schema-ops-scale/AA-1165.md
       - docs/security/baseline.md#edge-and-network
-      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-reviewed-and-approved-s325-27122026-go-live-gate-gl-14
     owner: tech lead
     due: 2027-01-15
     due_note: in the reconciled prod cost of GL-01
@@ -219,16 +219,17 @@ items:
     kind: gate
     title: "Prod capacity baseline recorded and reviewed: task counts and sizes, RDS class, Lambda concurrency, connection budget (OPS-08)"
     source: "S282 audit R09 and R39 (single Spot task per staff web service)"
-    proof: []
+    proof:
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-reviewed-and-approved-s325-27122026-go-live-gate-gl-14
     refs:
-      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-proposed-s309-for-the-tech-leads-review-go-live-gate-gl-14
+      - docs/architecture/data-standards/03-scaling.md#c73-prod-capacity-baseline-reviewed-and-approved-s325-27122026-go-live-gate-gl-14
       - docs/architecture/data-standards/03-scaling.md#c2-capacity-model-and-connection-budget
       - docs/audits/2026-10-28-S255-aa838-capacity/README.md
       - docs/audits/2026-10-31-S261-llm-capacity-plan/README.md
     owner: tech lead
     due: 2026-12-31
     due_note: build week 1
-    note: "S309: the baseline is proposed in data standards C7.3 (tasks and sizes per service, RDS class, Lambda concurrency, the connection limits it needs); met when the tech lead records the review there."
+    note: "Met 2026-12-27 (S325): the tech lead reviewed and approved the baseline with four corrections drawn from two weeks of Dev measurements (worker memory 2 GiB, Booking and CRM deploys capped at 150 %, the CRM connection limit to raise from 6 to 9, a Redis row). Numbers only: nothing is built in prod; the monthly cost stays with GL-01."
 
   - id: GL-15
     kind: gate
@@ -240,7 +241,7 @@ items:
       - tools/github/change_control.json
       - docs/security/baseline.md#identity-and-access
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: on the pilot data date
     note: "Re-dated in S297. The plan is decided and built (D4: the switch in change_control.json, off today, trigger written in the file); what is open is turning it on and naming the approver. The S294 wording also asked for branch rules on admins: in the S295 security review the tech lead declined a GitHub-side required review, so the client-side merge gate is the control. S309: needs the pilot data date (a switch flip on that day)."
 
@@ -254,7 +255,7 @@ items:
       - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
       - docs/legal/pilot-contract-set.md#5-readiness-checks-before-the-pilot-letter-is-signed
     owner: business owner
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the first real agency data
     note: "Needs the business owner (S309 table): DPA signed with the agency after counsel; the S300 audit adds the business owner's signature on the ISMS/AIMS pack and the lawyer's review date."
 
@@ -300,7 +301,7 @@ items:
       - docs/architecture/data-standards/03-scaling.md#c2-capacity-model-and-connection-budget
       - docs/sessions/2026-11-26-S295-meeting-advisory-db01-well-architected.md
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: on the pilot data date
     note: "Needs the pilot data date (S309 table): on that day the CRM web service's capacity strategy takes a FARGATE base of 1 (a Terraform change in AA-CIS-Infra, about 5.5 USD a month); prepared, not applied before."
 
@@ -320,7 +321,7 @@ items:
       - docs/legal/pilot-contract-set.md#5-readiness-checks-before-the-pilot-letter-is-signed
       - docs/audits/2026-11-27-S295-advisory/security-audit-public-summary.md#roadmap
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the pilot letter is signed
     note: "The review proposes a 15-minute recovery point for an instance loss, 24 hours for a region loss, and a 4-hour recovery time; the pilot letter wording is the business owner's. The CIO guide's backup window was corrected to 14 days in S297. S309: written in DPA clauses 15.5 (15 minutes and 4 hours for a server or zone loss; 7 days and 24 hours for a region loss, set by the weekly second-region copy of decision D7, live since AA-CIS-Infra #1187) and 15.6 (no paid or catalogue-wide batch run in the agency's working hours), pilot letter clause [●].6, and the wave runbook skill. Open, needs the business owner (the one owner session of decision G4): the agency's working hours in clause [●].6 and the pilot-letter wording. The batch rule is contractual and manual until the CIS quiet-hours setting of data standards C1.3 is built (follow-up: the wave start and the paid job enqueue read it)."
 
@@ -346,7 +347,7 @@ items:
     refs:
       - docs/legal/dpa.md#15-pilot-terms-adr-0019-d16
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: on the pilot data date
     note: "Needs the pilot data date (S309 table)."
 
@@ -359,7 +360,7 @@ items:
     refs:
       - docs/security/baseline.md#identity-and-access
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the first real pilot data
     note: "Needs the business owner (S309 table): the authenticator set-up is in the one owner session of decision G4."
 
@@ -373,7 +374,7 @@ items:
       - docs/audits/2026-12-10-S310-crm-retention-review/README.md
       - docs/ops/go-live/pilot-cash-flow.md#the-legal-frame
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before Go-real
     note: "Built as 10 years for every type, longer than the usual 5 to 7 years; a confirmed shorter period only lowers the setting."
 
@@ -387,7 +388,7 @@ items:
       - docs/audits/2026-12-11-S311-session/automation-over-approval.md
       - docs/ops/go-live/pilot-cash-flow.md#money-in-and-out-for-one-booking
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the first paying agency
     note: "On Dev the three switches stay on for the E2E identities; no automatic rule may approve money."
 
@@ -396,7 +397,9 @@ items:
     gate_date: pilot_data
     title: "Traveller erasure apply path: the Booking and TripPlanner erasure scripts of the data-subject request runbook section 3 written and reviewed, and one apply drilled on Dev on the synthetic consent-test subject (manual snapshot, the CIS apply switch on for the window and off after it, verification of runbook section 3)"
     source: "S312 GL-20 drill (DRY RUN only: the apply of runbook section 3 was not run because the Booking and TripPlanner erasure scripts do not exist); S312 independent review of the GL-20 proof"
-    proof: []
+    proof:
+      - docs/audits/2026-12-27-S325-session/gl28-e2e-drill/README.md
+      - docs/audits/2026-12-24-S321-session/gl28-erase-drill/README.md
     refs:
       - docs/legal/dsar-erasure-runbook.md#3-erasure
       - docs/legal/dsar-erasure-runbook.md#5-test-data-and-the-dev-drill
@@ -406,7 +409,7 @@ items:
     owner: tech lead
     due: 2026-12-31
     due_note: before the first real pilot data
-    note: "Split out of GL-20, which is met for the DRY RUN path only. S321 (2026-12-24, partial): the Booking erase command (AA-Booking #534) and the TripPlanner one (AA-TripPlanner-Web #384) each ran DRY RUN, apply with the approved plan hash and verify on Dev, rows_left 0, inside switch windows opened and closed again (AA-CIS-Infra #1264/#1266, #1268/#1269), on two separate synthetic subjects (a b2b case of the E2E agency; a traveller of the E2E tenant made by the Dev-only seed). Still open: one synthetic traveller end to end (planned in the E2E tenant, handed to Booking as a b2b case): the DSAR section 2 lookup, a manual snapshot, both commands and the CIS apply in their windows, then the section 3 step 7 verification. The consent-test subject stays a DRY RUN subject (its b2c case is refused not_synthetic outside prod). Until this line is met, a real traveller erasure runs these commands for the first time end to end inside the legal answer deadline."
+    note: "Met on Dev (S325, 2026-12-27): one synthetic traveller of the E2E agency, sent from the planner and booked as a b2b case, was looked up, erased and verified in TripPlanner (25 rows), Booking (4 rows) and CIS (0 rows: CIS held nothing about this person, so no CIS row was really redacted), with a manual snapshot, in one switch window opened and closed by AA-CIS-Infra #1288 / #1289; the lookup afterwards found 0 rows left. The tech lead approved both plans and the CIS fingerprint. The drill showed that the section 2 lookup missed agency travellers; it now starts from the client id the agency finds in its CRM. The consent-test subject of the title stays a DRY RUN subject (its b2c case is refused not_synthetic outside prod)."
 
   - id: GL-29
     kind: gate
@@ -417,7 +420,7 @@ items:
     refs:
       - docs/adr/0006a-identity-phase1-amendments.md
     owner: tech lead
-    due: 2026-12-31
+    due: 2027-01-31
     due_note: before the first real pilot data, after the rehearsal
     note: "backend/scripts/aa1471_remove_simulated_prices.py in AA-Booking, run in the api container. Do it before GL-19 and together with the removal of the E2E exceptions (AA-1054): once the E2E sessions are switched off nothing can write a simulated price again."
 

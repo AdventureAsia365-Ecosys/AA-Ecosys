@@ -1,0 +1,74 @@
+{
+ "run_id": "c0d36606-10a5-4735-9f0c-e38885f0b5a0",
+ "mode": "apply",
+ "status": "ok",
+ "trip_case_ids": [
+  "02d3cd17-00cb-4445-8b6b-f726ad79d742"
+ ],
+ "inbox_event_ids": [],
+ "plan_hash": "9bc45f38ccf6f6dcf7197be00022b1cd1cdd3930cd6706849b634133c301a525",
+ "dry_run_audit_id": "46f3c3eb-8936-4c79-a1ab-a056a92eb172",
+ "rows": 4,
+ "tables": [
+  {
+   "table": "booking.trip_cases",
+   "action": "redact",
+   "rows": 0,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.trip_case_status_history",
+   "action": "redact",
+   "rows": 1,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.supplier_bookings",
+   "action": "redact",
+   "rows": 0,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.trip_case_checks",
+   "action": "redact",
+   "rows": 0,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.notifications",
+   "action": "redact",
+   "rows": 0,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.audit_logs",
+   "action": "redact",
+   "rows": 3,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.inbox_events",
+   "action": "redact",
+   "rows": 0,
+   "rows_after": 0
+  },
+  {
+   "table": "booking.trip_case_versions",
+   "action": "keep",
+   "rows": 1,
+   "rows_after": 1
+  },
+  {
+   "table": "booking.b2b_holds",
+   "action": "keep",
+   "rows": 1,
+   "rows_after": 1
+  },
+  {
+   "table": "booking.agency_invoice",
+   "action": "keep",
+   "rows": 1,
+   "rows_after": 1
+  }
+ ]
+}
