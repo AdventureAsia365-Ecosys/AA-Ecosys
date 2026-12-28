@@ -179,7 +179,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `c2168a62` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `a6fd8b12` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -268,7 +268,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `ce43af5b` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `96ed57ac` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -345,7 +345,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `8af852b7` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `cbca18fb` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -380,7 +380,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_restore_drill` | no | 1 |
 | `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `defff23b` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `b6a45952` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
