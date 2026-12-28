@@ -113,7 +113,7 @@ Release versions on `main` (release-please):
 | AA-Partner | `0.24.0` |
 | AA-TripPlanner-Web | `0.26.0` |
 
-From each repo's `.release-please-manifest.json` on main (AA-Booking `96ed57ac`, AA-CIS-App `a6fd8b12`, AA-Partner `cbca18fb`, AA-TripPlanner-Web `b6a45952`); release-please raises it when its release PR merges.
+From each repo's `.release-please-manifest.json` on main (AA-Booking `df4747be`, AA-CIS-App `a6fd8b12`, AA-Partner `cbca18fb`, AA-TripPlanner-Web `b6a45952`); release-please raises it when its release PR merges.
 
 <!-- /gen -->
 

@@ -238,7 +238,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-25 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+28 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -255,8 +255,11 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_ops_reminders` | 120 | no | no | no |
 | `bk_price_recompute` | 600 | no | no | no |
 | `bk_price_version_expiry_watch` | 120 | no | no | no |
+| `bk_retention_audit_redact` | 900 | **yes** | no | no |
+| `bk_retention_case_text` | 900 | **yes** | no | no |
 | `bk_retention_inbox_redact` | 900 | **yes** | no | no |
 | `bk_retention_job` | 900 | **yes** | no | no |
+| `bk_retention_notifications` | 900 | **yes** | no | no |
 | `bk_saas_invoice_draft` | 300 | no | no | no |
 | `bk_settlement_draft` | 300 | no | no | no |
 | `bk_supplier_order_send` | 120 | no | no | no |
@@ -268,7 +271,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `96ed57ac` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `df4747be` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

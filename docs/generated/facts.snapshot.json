@@ -158,7 +158,7 @@
    "rds_pitr_source": "modules/rds/main.tf"
   },
   "collected_from": {
-   "AA-Booking": "96ed57ac",
+   "AA-Booking": "df4747be",
    "AA-CIS-App": "a6fd8b12",
    "AA-CIS-Infra": "9e7f9ee8",
    "AA-Partner": "cbca18fb",
@@ -275,6 +275,22 @@
      "deploy_blocking": true,
      "deploy_gate_exempt": false,
      "expected_seconds": 900,
+     "kind": "bk_retention_audit_redact",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
+     "kind": "bk_retention_case_text",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
      "kind": "bk_retention_inbox_redact",
      "test_only": false
     },
@@ -284,6 +300,14 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 900,
      "kind": "bk_retention_job",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
+     "kind": "bk_retention_notifications",
      "test_only": false
     },
     {
