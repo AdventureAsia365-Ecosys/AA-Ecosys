@@ -48,7 +48,8 @@
   `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof). A10h-2
   (23/12/2026, S320) lets the Dev-only E2E owner (A10h) also hold `crm-platform-admin`, so the agent can rehearse the
   pilot agency onboarding runbook on a synthetic agency (AA-1467). A16 (28/12/2026, S326) lets the business
-  owner add staff with ordinary roles and lock or unlock ordinary staff (amends decision 3 and A1).
+  owner add staff with ordinary roles, lock or unlock ordinary staff and lock an administrator who is not a platform owner
+  (amends decision 3 and A1).
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -1627,8 +1628,10 @@ Amends decision 3 and section A1 (only a platform owner writes the staff directo
   Lead, Content Team, Tenant Content QA, Customer Success and Support in CIS; sales and contracting in Booking;
   operations and support in the CRM.
 - **Refused in code, whatever the setting says:** an administrator role of any app and every custom role; locking a
-  platform owner, the break-glass row, an administrator of any app or herself; unlocking, syncing or inviting an account
+  platform owner, the break-glass row or herself; unlocking, syncing or inviting an administrator of any app or an account
   that holds a role outside the list. Such an account can be locked but only a platform owner brings it back.
+- **Administrators (tech lead, 28/12/2026):** she can lock an administrator who is not a platform owner, so that a leaked
+  administrator account is stopped while the tech lead is away.
 - **Still platform owners only:** role changes, presets, the role editor, sign-out, reset sign-in, the business-owner
   marker and view-as.
 - **Checked in the write:** her row, the target row and the setting are read again inside the transaction. A setting
