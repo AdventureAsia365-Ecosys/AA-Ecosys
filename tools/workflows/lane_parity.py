@@ -179,7 +179,8 @@ def suite_pytest(run: Run, suite: dict) -> Sub:
     touched = run.touched(suite["when_changed"])
     picked = []
     for f in run.files(cwd, suite["glob"]):
-        text = (cwd / f).read_text(encoding="utf-8", errors="replace")
+        # a path joined part by part (REPO / "frontend" / "app") counts as frontend/app (S326, CIS #2022)
+        text = JOINED.sub("/", (cwd / f).read_text(encoding="utf-8", errors="replace"))
         if rx.search(text) and (narrow is None or covers(narrow.findall(text), touched)):
             picked.append(f)
     picked = sorted({*picked, *(a for a in suite.get("always", []) if (cwd / a).is_file())})
@@ -190,6 +191,9 @@ def suite_pytest(run: Run, suite: dict) -> Sub:
     if rc != 0:
         return Sub(sid, "FAIL", f"pytest exit {rc} on {len(picked)} file(s)")
     return Sub(sid, "PASS", f"{len(picked)} file(s)")
+
+
+JOINED = re.compile(r"""["']\s*/\s*["']""")
 
 
 def covers(refs: list[str], changed: list[str]) -> bool:
