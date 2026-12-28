@@ -300,16 +300,17 @@ primary is stale. The schedule below is rendered from the YAML; edit the YAML, t
 
 <!-- rotation-schedule:begin (python3 tools/security/secrets_register.py md --write) -->
 
-Rows by class: scheduled 81, auto 20, on incident 26, identifier 42, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
+Rows by class: scheduled 82, auto 20, on incident 26, identifier 42, retired 56. The table lists every row that is not an identifier or gone, soonest first; a copy row takes the interval and next due date of its primary.
 
 | Name | Store | Class | Every | Owner role | Last rotated | Next due | Expires | Also on | Method |
 |---|---|---|---|---|---|---|---|---|---|
 | `GitHub personal access tokens (pqnghiep1354)` | `vendor:github` | scheduled | 90 d | tech-lead | 2026-10-20 | 2027-01-18 | — | — | vendor-console |
 | `human CLI access key (source of the admin profile)` | `iam:acc2` | scheduled | 90 d | tech-lead | 2026-11-17 | 2027-02-15 | — | staff-change, suspected-leak | manual |
 | `aa-cis/dev/jwt-secret` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-01 | 2027-02-28 | — | key-ceremony, suspected-leak | manual |
-| `GitHub PAT of the MCP plugin` | `local:agent-machine` | scheduled | 90 d | tech-lead | 2026-12-04 | 2027-03-04 | — | suspected-leak | vendor-console |
 | `aa-cis/dev/rds-app-user` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-10 | 2027-03-09 | — | key-ceremony | script |
 | `tripplanner/dev/database-url` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-09-13 | 2027-03-12 | — | key-ceremony | script |
+| `GitHub PAT of the MCP plugin` | `local:agent-machine` | scheduled | 90 d | tech-lead | 2026-12-28 | 2027-03-28 | — | suspected-leak | vendor-console |
+| `GitHub read-only token of the agent shell (GH_TOKEN)` | `local:agent-machine` | scheduled | 90 d | tech-lead | 2026-12-28 | 2027-03-28 | — | suspected-leak | vendor-console |
 | `lumiguides.it.com` | `domain:namecheap` | auto | — | registrar | — | — | 2027-04-04 | — | registrar |
 | `booking/dev/database-url` | `secretsmanager:acc2` | scheduled | 180 d | tech-lead | 2026-10-14 | 2027-04-12 | — | key-ceremony | script |
 | `ADMIN_SECRET` | `github:AA-CIS-App/dev` | copy of `aa-cis/dev/admin-secret` | 180 d | tech-lead | 2026-10-19 | 2027-04-17 | — | key-ceremony, suspected-leak, staff-change | manual |
@@ -753,5 +754,6 @@ Read by the weekly rotation check (AA-1183 part 2), not by the drift check: Cogn
 | `adventure.asia` | `domain:eurodns` | ecosystem | company domain | auto | **keep** | Company domain; holder not recorded yet. |
 | `trip-domain-test.click` | `domain:route53` | tripplanner | test domain | auto | **keep** | Route 53 auto-renew is OFF: keep-or-drop decision pending (S295 N-3). The expiry warning applies. |
 | `GitHub PAT of the MCP plugin` | `local:agent-machine` | ecosystem | GitHub MCP plugin of the agent session | scheduled 90 d | **keep** | Stored in a shell profile file readable by other users (S295): fine-grained PAT with a hard expiry, file mode 600. |
+| `GitHub read-only token of the agent shell (GH_TOKEN)` | `local:agent-machine` | ecosystem | gh CLI reads of the agent session | scheduled 90 d | **keep** | Reads only; pushes, pull requests and merges use the GitHub App aa-agent. Kept outside the repos. |
 | `Notion MCP integration token` | `local:agent-machine` | ecosystem | Notion MCP of the agent session | scheduled 365 d | **keep** | Plaintext in a local config file (S295); file mode 600. |
 | `key files outside the repos (secret_manager folder)` | `local:agent-machine` | ecosystem | hand steps only, asked before each use | on incident | **open-item** | No long-lived plaintext copies: remove them at the key ceremony. |
