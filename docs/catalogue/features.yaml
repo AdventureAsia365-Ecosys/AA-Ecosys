@@ -1931,6 +1931,20 @@ features:
     conditions:
       settings: [crm.release.preview]
     owner: customer_success
+  - id: CRM-F052
+    app: crm
+    module: ai
+    name: Assistant (questions and answers)
+    name_vi: Trợ lý hỏi đáp
+    summary_vi: "Thành viên hỏi ứng dụng hoạt động thế nào hoặc việc của mình đang ở đâu; trợ lý AI trả lời từ tài liệu hướng dẫn và các thông tin thành viên được phép xem, kèm nguồn và đường dẫn, và không bao giờ thay đổi dữ liệu. Đang xây dựng: mới có phần máy chủ; tắt cho tới khi quản trị viên bật cho đại lý."
+    summary: A member asks how the app works or where their own work stands; the AI assistant answers from the guides and from what the member may see, with sources and links, and never changes anything. In build, the server side only so far; off until an administrator switches it on for the agency.
+    roles: [owner, agent, assistant]
+    status: beta
+    surface: ["route:assistant"]
+    conditions:
+      entitlements: [crm.core]
+      settings: [crm.assistant.enabled, crm.assistant.month_cap_usd, crm.assistant.turn_reserve_usd, crm.assistant.turns_per_member_day, crm.assistant.max_question_chars, crm.assistant.max_tools_per_turn, crm.assistant.tool_timeout_ms, crm.assistant.retrieval_top_k, crm.assistant.retrieval_min_score, crm.assistant.plan_max_tokens, crm.assistant.answer_max_tokens, crm.assistant.turn_retention_days]
+    owner: ai_ops
   - id: INF-F007
     app: infra
     module: environments

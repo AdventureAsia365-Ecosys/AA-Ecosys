@@ -36,7 +36,7 @@ Mới trong khoảng 30/11 tới 03/12/2026:
   kèm thông báo gia hạn. Việc lấy dữ liệu ra, rời AA Partner và xin gia hạn vẫn mở. Xem
   [Khi gói CRM kết thúc](#khi-gói-crm-kết-thúc).
 
-Cũng thay đổi từ lần rà soát trước của trang này (01/11/2026): các mục menu mới (**Departures**, **Bookings with AA**,
+Cũng thay đổi từ lần rà soát trước của trang này (01/11/2026): các mục menu mới (**Departures**, **My account with AA**,
 **AA prices**, **Partners**, **Services**), mục riêng của đại lý trên một chuyến đi chỉ còn vé máy bay, visa, bảo hiểm du
 lịch và phí dịch vụ của đại lý, tìm kiếm trên toàn đại lý, bước xác nhận hoặc **Undo** cho các thao tác về tiền, pháp
 lý, xuất bản và xoá, USD là tiền tệ mặc định, và nháp trả lời bằng AI từ một model AI thật.
@@ -79,8 +79,8 @@ Host cũ `partner-dev.lumiguides.it.com` chuyển tiếp sang `portal.lumiguides
 3. Mở ngăn chi tiết của đại lý và chọn **Invite first owner** với địa chỉ e-mail của owner. Địa chỉ không bao giờ được
    lưu dạng đọc được hay hiện lại.
 
-Một đại lý mới nhận số chỗ theo gói CRM của nó trong CIS. Các gói CRM tính ít nhất 3 chỗ (mức tối thiểu của gói,
-sửa ở CIS Tenants › Plans & add-ons); yêu cầu ít hơn sẽ được nâng lên 3.
+Một đại lý mới nhận số chỗ theo gói CRM của nó trong CIS. CRM tính phí theo người dùng, từ một người dùng (mức tối
+thiểu của gói, sửa ở CIS Tenants › Plans & add-ons); mỗi thành viên đang hoạt động và mỗi lời mời còn mở giữ một chỗ.
 
 ### Tham gia một đại lý (mọi thành viên)
 
@@ -350,7 +350,7 @@ mục bị xoá sau khi đổi. Xoá dữ liệu của một khách hàng và r�
 |---|---|
 | Một trang báo dịch vụ CRM không trả lời | Mở trang health của CRM; thử lại sau một phút |
 | "This agency is locked by AA" | Owner liên hệ Adventure Asia; một admin mở khoá ở **Agencies (CRM)** |
-| Mất điện thoại hoặc ứng dụng xác thực | Owner đặt lại: **Cài đặt › Nhóm** › thành viên › **Đặt lại ứng dụng xác thực** (mọi phiên của thành viên kết thúc; họ đăng nhập bằng mật khẩu và cài ứng dụng mới). Owner duy nhất, hoặc thành viên đã bị đại lý xoá khỏi nhóm, nhờ bộ phận hỗ trợ Adventure Asia (runbook khôi phục thành viên trong AA-Partner) |
+| Mất điện thoại hoặc ứng dụng xác thực | Owner đặt lại: **Settings › Team & roles** › thành viên › **Reset authenticator** (mọi phiên của thành viên kết thúc; họ đăng nhập bằng mật khẩu và cài ứng dụng mới). Owner duy nhất, hoặc thành viên đã bị đại lý xoá khỏi nhóm, nhờ bộ phận hỗ trợ Adventure Asia (runbook khôi phục thành viên trong AA-Partner) |
 | Lời mời không tới | Xem thư mục spam; owner gửi một lời mời mới |
 | Console nhân sự báo tài khoản của bạn không có quyền | Nhờ tech lead thêm bạn vào nhóm hỗ trợ hoặc điều hành mặt đất |
 | Job lỗi ở **Agencies (CRM)** hoặc ở CIS admin › **Apps** (CRM jobs) | Chạy lại từ ngăn chi tiết của đại lý; nếu lại lỗi, báo kỹ sư trực |

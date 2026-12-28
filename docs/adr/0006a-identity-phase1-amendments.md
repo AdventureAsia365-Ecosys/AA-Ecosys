@@ -49,7 +49,8 @@
   (23/12/2026, S320) lets the Dev-only E2E owner (A10h) also hold `crm-platform-admin`, so the agent can rehearse the
   pilot agency onboarding runbook on a synthetic agency (AA-1467). A16 (28/12/2026, S326) lets the business
   owner add staff with ordinary roles, lock or unlock ordinary staff and lock an administrator who is not a platform owner
-  (amends decision 3 and A1).
+  (amends decision 3 and A1). A10j (28/12/2026, S326) adds a Dev-only E2E business owner address that exercises that
+  right on synthetic staff and E2E accounts only, without the business-owner marker.
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -1454,6 +1455,55 @@ mailbox or Google account". That is too strong.
 - **Removal:** with the A10 family (trigger entry, recipient, CHECK branch by a new migration, CIS constants and
   guards, the directory row and the Cognito user).
 
+#### A10j. Dev-only E2E business owner: adds and locks synthetic staff, never holds the marker (28/12/2026, S326, AA-1110)
+
+- **Decision (tech lead, 28/12/2026: "a permanent test account"):** a new Dev-only address
+  `e2e-business-owner@e2e-mail.lumiguides.it.com` exercises the business owner's add / lock right (A16) live. Exactly one
+  account holds the business-owner marker and it stays with the real person, so no E2E session could reach the right.
+- **What is widened.** The five `staff.add_lock` writes (add, lock, unlock, retry sync, resend the invitation) accept,
+  besides a platform owner and the marker holder, this address on a verified Cognito session, on Dev. Nothing else.
+- **What it is not.** Its directory row holds neither the owner flag nor the marker (the CHECK and the sign-in both refuse
+  them). The unique index on the marker, `shared.v_staff_booking_grant` and AA-Booking do not change: Booking never sees
+  a second business owner, and its staff routes do not accept a token of the CIS sign-in client.
+- **Cross-app (AA-Partner must change first).** The CIS cap covers CIS only. The account's `cis-admin` token also reaches
+  AA-Partner `/crm/ops/v1` directly, and the CRM caps the E2E identities by exact address. Until it knows this one, the
+  account is a plain CIS admin there: `POST /crm/ops/v1/tenants/{id}/studio-invitations` would create or re-issue an
+  invitation (an owner seat included) and mail it to any address. This is the A10b-1 gap for a new address. So:
+  - AA-Partner recognises the address and gives it the A10d treatment: no CRM write at all (`e2e_no_write`, never
+    `e2e_read_only`, which opens the A10b-1 invitation path), refused outside dev / test / local, exempt from the
+    administrator MFA switch, never a studio invitee;
+  - until that release runs on Dev the trigger holds the address: `E2E_BUSINESS_OWNER_ENABLED`
+    (`var.identity_e2e_business_owner_enabled`, default false) must be exactly `"true"` besides
+    `E2E_DEV_ONLY_STAFF_ENABLED`, or neither the user nor a token is issued;
+  - order: AA-Partner live on Dev, then the switch on by its own Terraform change, then the directory row.
+- **Groups (trigger):** one more entry of `workforce.E2E_DEV_ONLY_TEST_STAFF` behind `E2E_DEV_ONLY_STAFF_ENABLED` (dev
+  only) and its own switch (above), exactly `cis-admin`; any other set denies the token. It shares `cis-admin` with A10b
+  on purpose: the trigger and CIS key on the address. Codes in `inbound-admin/` (rule `e2e-cognito-admin`, MFA admin only),
+  never a recipient of `e2e-cognito`.
+- **Directory (a CIS migration of AA-1110):** `admin_users_email_chk` allows the address as `admin`, no custom role,
+  never an owner or the business owner, no password. The row is added by the E2E owner (A10h) on Platform › Staff; no
+  seed, no run-script.
+- **Session (`api/core/e2e_staff.py`, `staff_identity.py`):** read-only like A10b (403 `e2e_not_allowed_here` wherever
+  `ENVIRONMENT` is not exactly `dev`) with its own write allow-list, `E2E_ADD_LOCK_WRITES`. The flag that opens it
+  (`e2e_add_lock`) needs the directory row and the token both to name the address, in the exact shape above; any other
+  shape is refused 403 `e2e_business_owner_scope`. No A10b exception, no `docs.owner_read`, no view-as.
+- **Same limits as the real right.** Its writes pass through the same code as the marker holder's
+  (`api/services/staff_delegate.py`): the `cis.staff.delegate_roles` list, never a platform owner or itself, an
+  administrator can be locked but not brought back. So the walk tests the real rules, not a copy.
+- **Further limits, checked in the write's transaction on the locked row (`api/services/staff_e2e_business_owner.py`),
+  before any write, Cognito call or audit row (403 `e2e_business_owner_scope`):**
+  - it changes only the other read-only Dev-only E2E accounts (never the E2E owner) and synthetic staff;
+  - synthetic means a display name that starts with `SYNTHETIC` **and** a `synthetic-…@adventure.asia` address. The name
+    alone is not enough: the caller of an add types it, so the account could otherwise create a sign-in for a real
+    colleague who is not in the directory yet;
+  - an add needs such a pair and no invitation; it can never send an invitation.
+- **Risk accepted.** Whoever reads its sign-in code (the MFA admin role) can lock the read-only E2E accounts, and only a
+  platform owner brings `e2e-cis-admin@` back. A locked test account stops the agent's checks, never a person's work.
+- **Walk:** `tools/uat/staff-add-lock-walk.cjs` `people`, then `admin-lock`; after it the E2E owner enables
+  `e2e-cis-admin@`. The refusal on a real person is proven by CIS tests, never tried live.
+- **Removal:** with the A10 family (trigger entry, recipient, CHECK branch by a new migration, CIS constants and
+  guards, the directory row and the Cognito user, the synthetic staff rows the walk left locked).
+
 ### A11. Preview staff sign-in on one fixed host, capped at viewer (22/10/2026, S247; AA-911 D-1, AA-816 P6a)
 
 > **Superseded by A13 (07/11/2026, S272).** The fixed Preview hosts, the Preview-only clients and the Vercel projects
@@ -1623,7 +1673,7 @@ Amends decision 3 and section A1 (only a platform owner writes the staff directo
 - **Right:** the CIS capability `staff.add_lock`. A platform owner passes it as before. The holder of the
   business-owner marker passes it on a verified Cognito session with the CIS admin role. It opens five writes: add,
   lock, unlock, retry sync and resend the invitation. A view-as, Preview or E2E session never holds the marker, and no
-  custom role can hold the capability.
+  custom role can hold the capability. One Dev-only test account passes it by its address, on synthetic staff only (A10j).
 - **Roles she may give:** the CIS platform setting `cis.staff.delegate_roles` (`app:role` entries). Default: Content
   Lead, Content Team, Tenant Content QA, Customer Success and Support in CIS; sales and contracting in Booking;
   operations and support in the CRM.
@@ -1718,3 +1768,6 @@ Amends decision 3 and section A1 (only a platform owner writes the staff directo
   `docs/implementation-notes/AA-1471.md`.
 - A10e-14 (S321): AA-Booking `backend/app/auth/e2e_staff.py`, `e2e_staff_routes.py`, `e2e_staff_bodies.py`,
   `e2e_staff_finance.py`, `docs/implementation-notes/AA-1364-e2e-close.md`.
+- A10j (S326): AA-CIS-App `api/core/e2e_staff.py`, `api/services/staff_e2e_business_owner.py`,
+  `docs/implementation-notes/AA-1110-l15-e2e-business-owner.md`; AA-CIS-Infra
+  `docs/implementation-notes/AA-1110-l15-e2e-business-owner.md`; `tools/uat/staff-add-lock-walk.cjs`.

@@ -413,6 +413,7 @@
    "route:addons",
    "route:agency",
    "route:ai",
+   "route:assistant",
    "route:audit",
    "route:builder",
    "route:calendar",
@@ -3295,6 +3296,54 @@
   "crm.ai.voice_profiles_per_member_max": {
    "app": "crm",
    "area": "ai"
+  },
+  "crm.assistant.answer_max_tokens": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.enabled": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.max_question_chars": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.max_tools_per_turn": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.month_cap_usd": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.plan_max_tokens": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.retrieval_min_score": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.retrieval_top_k": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.tool_timeout_ms": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.turn_reserve_usd": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.turn_retention_days": {
+   "app": "crm",
+   "area": "assistant"
+  },
+  "crm.assistant.turns_per_member_day": {
+   "app": "crm",
+   "area": "assistant"
   },
   "crm.calendar_push.batch_size": {
    "app": "crm",

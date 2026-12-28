@@ -52,6 +52,9 @@
 //              e2e-cis-content-lead@ (A10f, read-only in CIS today) and the Content Team e2e-cis-content@ (A10i: saves
 //              and sends a synthetic tour's draft for approval, never publishes) on the CIS admin. Used only by
 //              tools/uat/owner-walks.cjs (AA-1158, AA-1148, AA-1429), whose write allow-list holds them to synthetic records.
+//   cis-business-owner  the Dev-only E2E business owner e2e-business-owner@ (root ADR 0006a A10j) on the CIS admin: an
+//              administrator session, read-only apart from adding and locking SYNTHETIC staff and E2E accounts. Only
+//              tools/uat/staff-add-lock-walk.cjs (AA-1110) uses it.
 //   studio-rehearsal  the E2E OWNER of the synthetic pilot rehearsal agency pilot-rehearsal-01 (AA-1086 REH-*;
 //              lib/rehearsal.cjs): secret crm/dev/e2e-test-crm/pilot-rehearsal-01-owner (UAT_STUDIO_REHEARSAL_SECRET), same
 //              partner flow; the studio opens on "E2E Pilot Rehearsal Travel". Needs the owner's Content studio
@@ -116,15 +119,18 @@ const STAFF = {
   'cis-content-lead': { origin: CIS, email: 'e2e-cis-content-lead@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   // AA-1429 A10i: the Dev-only Content Team (built-in content role); saves and sends a synthetic tour's draft only.
   'cis-content': { origin: CIS, email: 'e2e-cis-content@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
+  // AA-1110 A10j: the Dev-only E2E business owner; adds and locks synthetic staff only.
+  'cis-business-owner': { origin: CIS, email: 'e2e-business-owner@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
   'crm-staff': { origin: PARTNER, email: 'e2e-crm-staff@e2e-mail.lumiguides.it.com', prefix: 'inbound-admin/' },
 };
 // The Booking staff sessions kept only while staff/me names their own address (the A10e writers and the A10h
 // administrator).
 const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker', 'booking-pricing-maker', 'booking-pricing-checker',
   'booking-owner', 'booking-custom-maker'];
-// The CIS staff sessions of the owner walks: the role GET /admin/session must answer for each (their address is checked
-// too, cisRoleAlive).
-const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead', 'cis-content': 'content' };
+// The CIS staff sessions of the owner walks and the add / lock walk: the role GET /admin/session must answer for each
+// (their address is checked too, cisRoleAlive).
+const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead', 'cis-content': 'content',
+  'cis-business-owner': 'admin' };
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
 const CRM_REHEARSAL = { 'crm-rehearsal': 'RO', 'crm-rehearsal-agent': 'RA' };
 
