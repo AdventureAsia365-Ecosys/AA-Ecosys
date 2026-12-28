@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-27",
- "synced_at": "2026-12-27T14:17Z",
- "session": "S325",
- "next_session": "S326",
+ "updated": "2026-12-28",
+ "synced_at": "2026-12-28T14:04Z",
+ "session": "S326",
+ "next_session": "S327",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -445,7 +445,7 @@
   {
    "id": "CRM-after-R3",
    "name": "CRM add-on mở lại sau R3",
-   "window": "01/2027 (sau 12 việc; màn lớn chờ phạm vi dữ liệu Quick với GAPV)",
+   "window": "01/2027 (sau 12 việc)",
    "status": "later",
    "criteria": [
     {
@@ -732,7 +732,7 @@
      "done": true
     },
     {
-     "text": "Price setup assistant trần 10 USD/tháng (AA-704; ai-A1); Ask AA phase 2 chỉ khi đủ ngưỡng ai-A3 — S314 D3: tạm dừng chờ GAPV/Quick",
+     "text": "Price setup assistant trần 10 USD/tháng (AA-704; ai-A1); Ask AA phase 2 chỉ khi đủ ngưỡng ai-A3 — S326: mở lại, làm trợ lý riêng, không dùng AWS Quick; lát 1 và 2 xong, đang tắt",
      "done": false
     }
    ],
@@ -781,7 +781,7 @@
   {
    "who": "Business owner",
    "issue": "",
-   "text": "Mở 17/12 (làm lại sau họp 17/12). Agenda chủ DN: kiểm bảng DMC điền sẵn (KAN-98, sau khi agent điền), tự duyệt 1 lần (AA-1158/1189), Quick: dữ liệu nào cho GAPV; trong lúc chờ: hệ thống dùng mặc định đề xuất"
+   "text": "Mở 17/12 (làm lại sau họp 17/12). Agenda chủ DN: kiểm bảng DMC điền sẵn (KAN-98, sau khi agent điền), tự duyệt 1 lần (AA-1158/1189); trong lúc chờ: hệ thống dùng mặc định đề xuất"
   },
   {
    "who": "Tech lead",
@@ -800,6 +800,31 @@
   }
  ],
  "log": [
+  {
+   "session": "S326",
+   "date": "28/12/2026",
+   "closed": [
+    "AA-1484",
+    "AA-1485",
+    "AA-1303",
+    "AA-1321",
+    "AA-1475",
+    "AA-1314",
+    "AA-1319",
+    "AA-1331"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1484",
+    "AA-1485",
+    "AA-1486",
+    "AA-1487"
+   ],
+   "reopened": [],
+   "notes": [
+    "S326: chủ doanh nghiệp thêm / khoá nhân viên trong CIS (AA-1110); trợ lý AI cho đại lý xong lát 1 và 2, đang tắt (AA-704); dọn dữ liệu quá hạn ở Booking và TripPlanner, xoá thật lần đầu 19 chuyến (AA-1475); Places, hoá đơn đại lý, hồ sơ B2B và Pipeline CRM thành hàng việc (AA-1314, AA-1321, AA-1319, AA-1331); 82 PR (50 của agent, 32 của bot), 8 issue Done. Không dùng AWS Quick. Còn: AA-1470 2/5 lượt theo lịch xanh"
+   ]
+  },
   {
    "session": "S325",
    "date": "27/12/2026",
@@ -3132,13 +3157,13 @@
   {
    "id": "AA-1110",
    "title": "[Ops] Continuity pack: second key-holder, runbook-only deploy/rollback drill, security tabletop and a second alert channel",
-   "status": "Todo",
+   "status": "In Review",
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
    "session": "S326",
    "size": "M",
-   "next": "Tuần 28/12: cấp quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp.",
+   "next": "S326: chuẩn bị quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp và trang chạy không cần agent",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3160,9 +3185,9 @@
    "priority": "High",
    "project": "tpbk",
    "milestone": "M5",
-   "session": "parked",
+   "session": "S327",
    "size": "M",
-   "next": "Pilot · S297: rào pilot (CIS 495–496) + script tắt 12 danh tính E2E sẵn, công tắc tắt; còn: bật vào ngày pilot (chủ DN)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan) · chỉ phần gỡ code bridge cũ",
    "needs": "Trigger: ngày pilot (chủ DN)"
   },
   {
@@ -3204,14 +3229,14 @@
   {
    "id": "AA-704",
    "title": "[ASSISTANT] In-app AI assistant for admin + tenant — answers questions about the system and the user's own data",
-   "status": "Backlog",
+   "status": "In Review",
    "priority": "Medium",
    "project": "core",
    "milestone": "parked",
-   "session": "parked",
+   "session": "S327",
    "size": "L",
-   "next": "Tạm dừng theo D3 = a",
-   "needs": "Chờ GAPV trả lời bằng văn bản về Quick (D3 18/12)"
+   "next": "lát 3, bắt đầu từ job xoá",
+   "needs": ""
   },
   {
    "id": "AA-921",
@@ -3372,13 +3397,13 @@
   {
    "id": "AA-1243",
    "title": "[UI kit] Add async Combobox, TourPicker and typed number fields",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
+   "next": "lane bộ giao diện chung, kèm sắp xếp cột bằng bàn phím",
    "needs": ""
   },
   {
@@ -3388,9 +3413,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Next (audit S300, epic AA-1202)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3400,9 +3425,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3412,9 +3437,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3424,9 +3449,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3436,9 +3461,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S327",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3448,9 +3473,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S328",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S328: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3460,9 +3485,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S328",
    "size": "",
-   "next": "UI kit · Later (audit S300, epic AA-1202)",
+   "next": "S328: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3472,33 +3497,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S326",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1303",
-   "title": "[CIS] Move Compliance and Supply copy review onto the ReviewPanel (2/3)",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1314",
-   "title": "[CIS] Turn Places and Place cards into work queues (1/3)",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
+   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3508,21 +3509,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "parked",
+   "session": "S326",
    "size": "",
-   "next": "CIS · Later (audit S300, epic AA-1204)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1319",
-   "title": "[Booking] Add a next-step action and bulk supplier requests to the B2B case workspace",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
+   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3532,33 +3521,9 @@
    "priority": "Low",
    "project": "tpbk",
    "milestone": "later",
-   "session": "parked",
+   "session": "S326",
    "size": "",
-   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1321",
-   "title": "[Booking] Add an agency billing work queue and an invoice document page",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "Sau cửa sổ cứng hoá Booking (audit S318)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1331",
-   "title": "[CRM] Make the pipeline board work without a mouse",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "crm",
-   "milestone": "later",
-   "session": "parked",
-   "size": "",
-   "next": "CRM · Later (audit S300, epic AA-1206)",
+   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3568,9 +3533,9 @@
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "parked",
+   "session": "S328",
    "size": "",
-   "next": "Đóng băng tới khi có đại lý thật (audit S318: không thêm module CRM)",
+   "next": "S328: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3580,9 +3545,9 @@
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "parked",
+   "session": "S327",
    "size": "",
-   "next": "Đóng băng tới khi có đại lý thật (audit S318)",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3592,9 +3557,9 @@
    "priority": "Low",
    "project": "crm",
    "milestone": "later",
-   "session": "parked",
+   "session": "S326",
    "size": "",
-   "next": "Đóng băng tới khi có đại lý thật (audit S318)",
+   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": ""
   },
   {
@@ -3640,9 +3605,9 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "01/2027",
+   "session": "S327",
    "size": "",
-   "next": "S308 chốt: dòng chéo app trên mỗi Today + app switcher; Phase B (token gắn aud) bắt buộc trước prod",
+   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
    "needs": "cần xếp slot"
   },
   {
@@ -3654,20 +3619,8 @@
    "milestone": "later",
    "session": "S326",
    "size": "XS",
-   "next": "đọc lượt E2E theo lịch 28/12; giữ lượt theo lịch khỏi bị đẩy khỏi hàng; mỗi bộ kiểm một tài khoản studio",
+   "next": "S326: giữ lượt E2E theo lịch khỏi bị huỷ khi xếp hàng; smoke deploy và phép đo UX không đăng nhập studio cùng lúc; đọc lượt 28/12",
    "needs": ""
-  },
-  {
-   "id": "AA-1475",
-   "title": "[Data retention] One retention decision for Booking and TripPlanner L3 data, and their TTL job kinds",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "data",
-   "milestone": "later",
-   "session": "01/2027",
-   "size": "",
-   "next": "Tháng 1 #8: cửa sổ lưu L3 + job TTL",
-   "needs": "cần xếp slot"
   },
   {
    "id": "AA-1482",
@@ -3679,6 +3632,30 @@
    "session": "S326",
    "size": "",
    "next": "S326: Chờ chủ doanh nghiệp trả lời quy tắc SKU.",
+   "needs": ""
+  },
+  {
+   "id": "AA-1486",
+   "title": "[Agency] Four gaps before the first agency — default price option, logo and intro, cancellation tiers, hosted tour page",
+   "status": "In Progress",
+   "priority": "Medium",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S327",
+   "size": "M",
+   "next": "mục 2 và 4",
+   "needs": ""
+  },
+  {
+   "id": "AA-1487",
+   "title": "[ASSISTANT] Staff assistant in CIS and Booking",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "core",
+   "milestone": "later",
+   "session": "S327",
+   "size": "L",
+   "next": "Sau AA-704 và AA-1485: viết ADR trước, rồi hỏi hướng dẫn, rồi công cụ chỉ đọc",
    "needs": ""
   }
  ]
