@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, owner]
 applies_to: [ecosystem, aa-cis-api, aa-booking-api, aa-crm-api, aa-tripplanner, tripplanner-lambda, aa-cis-infra]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-29
 review_every_days: 90
 related: [OPS-01, OPS-02-ecs, OPS-02-cis, OPS-02-booking, OPS-02-tp-lambda, OPS-02-vercel, OPS-02-terraform, OPS-05-db-migrate, OPS-10, OPS-10-deploy-gate, OPS-03-drills, OPS-03-tabletop, OPS-03-runbook-only, OPS-04-chat-alerts, SEC-02-rotation, SEC-05-access-register, SEC-05-second-keyholder, AA-1110]
 ---
@@ -21,8 +21,8 @@ related: [OPS-01, OPS-02-ecs, OPS-02-cis, OPS-02-booking, OPS-02-tp-lambda, OPS-
 > into the [drill index](drills/README.md). Until it passes, treat every path below as unproven for a person working
 > alone.
 
-Almost all delivery runs through AI agents today. This page is the short path for the tech lead, the second
-key-holder or the engineer on duty when no agent is available. It links the runbooks that hold the detail; it adds no
+Almost all delivery runs through AI agents today. This page is the short path for the tech lead or the
+engineer on duty when no agent is available. It links the runbooks that hold the detail; it adds no
 new procedure, except where a gap had no page yet (rotate a key, handle an incident, who calls whom). Every path uses
 the GitHub web UI, the AWS console or one-line AWS CLI commands.
 
@@ -31,7 +31,7 @@ the GitHub web UI, the AWS console or one-line AWS CLI commands.
 | Need | Where it comes from | Check |
 |---|---|---|
 | A GitHub account in the organization `AdventureAsia365-Ecosys` with write access to the app repos and AA-CIS-Infra | the organization owner; recorded in the [access register](../security/access-register.md) | open a repo's **Actions** tab and see **Run workflow** |
-| The AWS admin profile on acc2 (`aa365-sso`, Identity Center; `aa365-admin` with MFA for the break-glass secret) | the account map in [onboarding](../onboarding.md#account-map); the management account's Identity Center for the second key-holder | `aws sts get-caller-identity --profile aa365-sso` |
+| The AWS admin profile on acc2 (`aa365-sso`, Identity Center; `aa365-admin` with MFA for the break-glass secret) | the account map in [onboarding](../onboarding.md#account-map) | `aws sts get-caller-identity --profile aa365-sso` |
 | AWS CLI v2 and `curl`; `gh` CLI is optional | your laptop (WSL2 on Windows) | `aws --version` |
 
 ```bash
@@ -55,9 +55,9 @@ means a person followed the page alone. Only a runbook-only run proves this page
 | Roll back a Vercel deployment | [rollback-vercel](runbooks/rollback-vercel.md) | superseded: no ecosystem frontend runs on Vercel any more | - |
 | Roll back a Terraform change | [rollback-terraform](runbooks/rollback-terraform.md) | read-only only | never |
 | Apply a migration by hand (DB Migrate) | [db-migrate](runbooks/db-migrate.md) | 2026-10-17 and 2026-10-18, pass | never |
-| Sign in when nobody can (break-glass) | [break-glass](runbooks/break-glass.md) | 2026-10-19 (S244) through managed login with the tech lead, pass | never; planned as Part B of the [security tabletop](drills/security-tabletop.md) |
+| Sign in when nobody can (break-glass) | [break-glass](runbooks/break-glass.md) | 2026-10-19 (S244) through managed login with the tech lead, pass | never |
 | Rotate a key | [secret rotation](runbooks/secret-rotation.md) | class 4 (break-glass, S242) and the admin secret (2026-10-17) only | never |
-| Handle an incident | [incident response](incident-response.md) | real incidents handled by the tech lead with an agent | never; talk-through in the [security tabletop](drills/security-tabletop.md) |
+| Handle an incident | [incident response](incident-response.md) | real incidents handled by the tech lead with an agent | never |
 
 ## Before any write
 
@@ -196,8 +196,10 @@ The full page is [incident response](incident-response.md). Without the agent th
 
 ## Who calls whom
 
-The business owner is the second on-call person (root decision sec-Q16). The printable card is in the
-[security tabletop](drills/security-tabletop.md#part-a-who-calls-whom-10-minutes).
+The business owner is the backup person with a narrow role (tech lead decision, 17/12/2026): on a "system down" mail
+they call the tech lead, and they can lock a staff account in the CIS admin. They do not deploy, roll back or sign in to
+AWS or GitHub. The printable card is in the
+[security tabletop](drills/security-tabletop.md#part-a-who-calls-whom-10-minutes) page.
 
 | When | Who acts | Within |
 |---|---|---|
@@ -208,7 +210,7 @@ The business owner is the second on-call person (root decision sec-Q16). The pri
 
 Alerts reach the e-mail inboxes today; the Slack channel and the business owner's page-alert subscription are switched
 on with [turn on the second alert channel](runbooks/chat-alert-channel.md). The business owner can only react to an
-alert they receive: their page-alert subscription (piece C of that page) comes before the first tabletop.
+alert they receive: their page-alert subscription is piece C of that page.
 
 ## What the agent does that you now do yourself
 
@@ -219,5 +221,5 @@ alert they receive: their page-alert subscription (piece C of that page) comes b
 ## Escalation
 
 Severity and who to tell: [incident response](incident-response.md). Account access problems: the
-[access register](../security/access-register.md) names the second key-holder of each account by role, and the
-[second key-holder checklist](../security/second-key-holder-checklist.md) is how that access is tested.
+[access register](../security/access-register.md) names who holds each account. The tech lead is the only holder of the
+GitHub, AWS, registrar and break-glass accounts, so without the tech lead nobody can follow this page.

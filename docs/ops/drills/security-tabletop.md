@@ -7,7 +7,7 @@ status: draft
 owner: nghiep
 audience: [engineer, devops, cto, owner]
 applies_to: [ecosystem, aa-crm-api, aa-cis-infra, aa-workforce-dev]
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-29
 review_every_days: 90
 related: [OPS-03-drills, OPS-01-no-agent, OPS-03-runbook-only, OPS-04, OPS-04-chat-alerts, OPS-10, SEC-02-rotation, OPS-04-crm-keys, OPS-05-db-migrate, OPS-11, SEC-05-access-register, SEC-05-second-keyholder, AA-1110]
 ---
@@ -21,6 +21,12 @@ related: [OPS-03-drills, OPS-01-no-agent, OPS-03-runbook-only, OPS-04, OPS-04-ch
 
 A tabletop is a talk-through: people say what they would do, step by step, against the real runbooks. Only Part B
 changes something real (a break-glass sign-in on Dev, then a rotation), and it is chosen to be safe. Cost: 0 USD.
+
+> [!IMPORTANT]
+> **No session with the business owner is planned** (tech lead decision, 17/12/2026). Their backup role is the narrow
+> one in the [access register](../../security/access-register.md#backup-role-of-the-business-owner), without the
+> break-glass sign-in of Part B. The script is kept for the day a full second key-holder is named; the call card of
+> Part A stays in use.
 
 The audience is the **business owner**, who is the second on-call person and the second key-holder (root decision
 sec-Q16): when an urgent alert arrives and the tech lead has not reacted, the business owner calls the tech lead
