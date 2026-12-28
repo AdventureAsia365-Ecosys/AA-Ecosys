@@ -1635,8 +1635,10 @@ Amends decision 3 and section A1 (only a platform owner writes the staff directo
   that cannot be read means no roles: no add, unlock, sync or invite. Locking does not depend on the setting.
 - **She cannot widen it alone:** adding a role to the setting always needs a second administrator, also while two-person
   approval is off for other settings.
-- **Cognito order for her writes:** groups the directory does not grant are removed before the user is enabled, so a
-  leftover administrator group cannot come back with an unlock.
+- **Cognito order for her writes:** the user is disabled, groups the directory does not grant are removed, then the user
+  is enabled. A failed removal leaves the user disabled, so a leftover administrator group does not come back with an
+  unlock.
+- **One person, one account:** she cannot add an address with a plus sign (it reaches another account's mailbox).
 - **Audit:** the same rows as a platform owner's write, with her as the actor.
 
 ## Phase 1 status (18/10/2026)
