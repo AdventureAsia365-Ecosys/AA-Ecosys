@@ -456,6 +456,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Đầu phiên đọc Sentry, không chỉ năm dòng cảnh báo AWS/CIS của snapshot** (S318: retention_held Sentry AA-CIS-API-22 tới tech lead qua mail trước khi agent thấy) → `tools/session/snapshot.py` dòng `sentry` + `/aa-start` bước 4 (root #1386, AA-1454)
 - **Plugin lint không ghim phiên bản trong CI làm mọi PR đỏ trên code cũ khi có bản mới** (S319, AA-1213: flake8-bugbear 26.12.21 bật B042) → `apps/AA-CIS-App/.github/workflows/ci.yml` + `apps/AA-CIS-App/scripts/pre-push.sh` ghim flake8 / flake8-bugbear (guard mới S319)
 - **Không lọc `env` theo mẫu để kiểm biến môi trường: mẫu ngắn khớp cả giá trị bí mật** (S323, AA-1480) → `.claude/hooks/aa_shell_guard.py` (ENV-3)
+- **Không giữ lệnh `env ...` trong một biến shell: dùng biến đó mà thiếu lệnh theo sau là in mọi biến môi trường, kể cả token** (S326) → `.claude/hooks/shell_guard_core.py` ENV-3 (tech lead duyệt 28/12/2026)
 
 ## Pipeline và chất lượng
 
