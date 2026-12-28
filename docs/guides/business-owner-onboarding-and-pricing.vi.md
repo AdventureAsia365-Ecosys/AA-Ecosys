@@ -158,7 +158,7 @@ Kiểm: dòng của chủ doanh nghiệp có trạng thái **Active**.
 Nếu lỗi:
 
 - "A staff account with this address already exists; change it from its row": quay lại bước 3 và dùng dòng đã có.
-- "Saved, sign-in update pending.": bấm **Retry Cognito**. Trên dòng, cách sửa tương tự là **Retry Cognito sync**.
+- "Saved, sign-in update pending.": bấm **Update sign-in again** (Cập nhật lại đăng nhập). Trên dòng cũng có nút này.
 - "Invitation email is not set up on this server…": e-mail đang tắt; tự đưa cho chủ doanh nghiệp các bước đăng nhập
   ở [A4](#a4-lần-đăng-nhập-cis-đầu-tiên).
 
@@ -213,7 +213,7 @@ Kiểm (tech lead): dòng có **Last sign-in**, và ngăn kéo hiện "Company s
 linked yet (links on the first sign-in)" (Chưa liên kết).
 
 Nếu lỗi: "Not authorised for AA staff sign-in" nghĩa là tài khoản chưa có vai trò nhân sự hoặc chưa có địa chỉ
-`@adventure.asia` đã xác minh. Kiểm A2, bấm **Retry Cognito sync**, rồi đăng nhập lại.
+`@adventure.asia` đã xác minh. Kiểm A2, bấm **Update sign-in again**, rồi đăng nhập lại.
 
 > [!NOTE]
 > Làm A4 trước A6. Booking tìm dấu chủ doanh nghiệp qua đăng nhập công ty đã liên kết, nên lần đăng nhập CIS đầu
@@ -238,7 +238,7 @@ Nếu lỗi:
 - "Another staff member is the business owner; clear that marker first": người khác đang giữ dấu; bỏ dấu của người
   đó trước.
 - "An E2E test account can never be the business owner": chọn nhầm dòng.
-- "This account is disabled; enable it first": bấm **Enable** trên dòng, rồi thử lại.
+- "This account is disabled; enable it first": bấm **Unlock account** (Mở khoá tài khoản) trên dòng, rồi thử lại.
 
 Hoàn tác: **Remove business owner** (Bỏ chủ doanh nghiệp).
 
@@ -985,8 +985,8 @@ Tất cả trên CIS **Platform › Staff & access** → dòng của chủ doanh
 
 | Mục tiêu | Việc | Tác động |
 |---|---|---|
-| Dừng mọi quyền | **Disable** (Vô hiệu hoá) → "Disable this account?" | Chặn đăng nhập ở CIS, Booking và CRM; các phiên kết thúc; một phiên đang chạy còn tối đa 15 phút. Dòng được giữ lại |
-| Cho phép lại | **Enable** | Đăng nhập lại được |
+| Dừng mọi quyền | **Lock account** (Khoá tài khoản) → "Lock this account?" | Chặn đăng nhập ở CIS, Booking và CRM; các phiên kết thúc; một phiên đang chạy còn tối đa 15 phút. Dòng được giữ lại |
+| Cho phép lại | **Unlock account** (Mở khoá tài khoản) → "Unlock this account?" (tối đa 15 giây) | Đăng nhập lại được |
 | Kết thúc mọi phiên | **Sign out everywhere** (Đăng xuất mọi nơi) | Cũng bật lại tài khoản đã vô hiệu hoá |
 | Chỉ bỏ Booking | Vai trò Booking **No Booking access** (Không có quyền Booking) → **Save roles** | CIS giữ nguyên |
 | Chỉ tạm dừng Booking | Booking **Admin › Staff** → **Deactivate** | Chỉ Booking |
@@ -998,9 +998,9 @@ Tất cả trên CIS **Platform › Staff & access** → dòng của chủ doanh
 | Triệu chứng | Nguyên nhân | Cách sửa |
 |---|---|---|
 | "A staff account with this address already exists…" | Dòng đã có | Dùng dòng đó (A1 bước 3) |
-| "Saved, sign-in update pending." | Cập nhật đăng nhập công ty bị lỗi | **Retry Cognito** hoặc **Retry Cognito sync** |
+| "Saved, sign-in update pending." | Cập nhật đăng nhập công ty bị lỗi | **Update sign-in again** |
 | Không có thư mời | E-mail chưa cài, hoặc vừa gửi trong 10 phút qua | **Manage access** → **Send invite** (hoặc **Resend invite**) sau 10 phút; kiểm thư rác |
-| "Not authorised for AA staff sign-in" | Chưa có vai trò nhân sự hoặc địa chỉ công ty đã xác minh | Kiểm A2, **Retry Cognito sync**, đăng nhập lại |
+| "Not authorised for AA staff sign-in" | Chưa có vai trò nhân sự hoặc địa chỉ công ty đã xác minh | Kiểm A2, **Update sign-in again**, đăng nhập lại |
 | Booking: "Your company account has no Booking role yet…" | Phiên còn vai trò cũ | Đăng xuất, chờ tối đa 15 phút, đăng nhập lại |
 | Chủ doanh nghiệp thấy **Activate (needs a second person)** | Dấu chưa đặt; đăng nhập công ty chưa liên kết (chưa đăng nhập CIS lần nào); công tắc tự duyệt đang tắt; hoặc không phải đăng nhập công ty | A4, A5, công tắc ở **Pricing policy › Staff sign-in**; tải lại trang sau một phút |
 | "Administrators must sign in with their password and the 6-digit code…" | Một công tắc ứng dụng xác thực đang bật và đã dùng mã e-mail | Chọn cách đăng nhập bằng mật khẩu kèm mã; hoặc làm A7 |

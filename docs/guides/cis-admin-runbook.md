@@ -182,6 +182,9 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 
 Old addresses of moved pages still open the new page. The UI opens in English; switch the language in the top bar.
 
+**Supply copy** and **Compliance** review one item at a time in a side panel. Press **J** for the next item and **K**
+for the previous one; after a decision the next waiting item opens by itself.
+
 **Docs** (Platform) is the reader for this documentation: search or filter the catalog on the left, read the page on
 the right, and switch between English and Vietnamese when a page has a translation.
 
@@ -350,7 +353,7 @@ includes them in its count, so its number can be higher than the list.
      roles stay); **Business owner** gives CIS Administrator and Booking admin. No preset makes the person an owner of
      the staff list; that stays a separate, recorded step by the tech lead. Owners edit the presets in the
      **People-role presets** section.
-   - If a save says the sign-in update is pending, press **Retry Cognito** (or **Retry Cognito sync**). A sync makes
+   - If a save says the sign-in update is pending, press **Update sign-in again**. It makes
      the company sign-in match the row exactly, so a CRM access given by hand outside this page is removed unless the
      row has that CRM role: set the role on the page first.
    - **Directory health** (top of the page) compares the sign-in groups with the list once a day or on **Check now**;
