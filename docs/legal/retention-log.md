@@ -33,7 +33,7 @@ What is built and what is not:
 | Window (§7) | State on 2026-10-21 | Evidence |
 |---|---|---|
 | `booking.inbox_events` payload PII, 90 days (DM-6.6) | Job kind `bk_retention_inbox_redact` deployed; DRY RUN only, 0 candidates; no real run yet | AA-Booking `backend/app/retention/policy.py:9-15`, `:83-90`; run below |
-| `tripplanner.outbox` payload PII, 90 days (DM-6.6) | **Not built**: TripPlanner has no job table yet (AA-861, blocked on `tripplanner.job`) | Linear AA-825 comment of 2026-10-16 |
+| `tripplanner.outbox` payload PII, 90 days (DM-6.6) | Job kind `tp_retention_outbox_redact` built (AA-861); the window is a setting since AA-1475; no real run recorded here yet | AA-TripPlanner-Web `backend/jobs/outbox_redact.py`, `docs/jobs-runbook.md` |
 | `booking.job` succeeded 30 days / failed 90 days | Job kind `bk_retention_job` deployed; DRY RUN only, 0 candidates | run below |
 | `shared.llm_call_log` 180 days, `shared.tenant_api_usage` 90 days, `shared.job`, `shared.decision_log`, `shared.cost_explorer_snapshot` | CIS retention kinds deployed with a daily schedule (EventBridge `aa-cis-dev-retention-daily`); scheduled runs stay DRY RUN until a live run of the same window exists; Dev live runs used the Dev-only override | Linear AA-825 comment of 2026-10-16; `docs/audits/2026-10-16-S239-in-progress-audit/aa825-*` |
 | Log tables follow-up and the real Booking run | AA-825 was reopened on 2026-10-19: it waits for one real Booking run | Linear AA-825 comment of 2026-10-19 |
