@@ -47,7 +47,8 @@
   `content_lead` and the custom-role maker). A10i (18/12/2026, S315) adds a Dev-only Content Team address (built-in
   `content`) that saves and sends a synthetic tour's draft for approval, never publishes (AA-1429 live proof). A10h-2
   (23/12/2026, S320) lets the Dev-only E2E owner (A10h) also hold `crm-platform-admin`, so the agent can rehearse the
-  pilot agency onboarding runbook on a synthetic agency (AA-1467).
+  pilot agency onboarding runbook on a synthetic agency (AA-1467). A16 (28/12/2026, S326) lets the business
+  owner add staff with ordinary roles and lock or unlock ordinary staff (amends decision 3 and A1).
 - **Implements:** ADR 0006 Phase 1 for CIS. Booking (Phase 2) was unchanged and still pending on 18/10/2026.
 - **Update 2026-10-28:** Booking Phase 2 has shipped in part: Booking verifies WORKFORCE tokens of the
   `booking-staff` and `breakglass` clients and takes roles from the `booking-*` groups; the CIS bridge stays until
@@ -1610,6 +1611,33 @@ all off at once).
   403 `e2e_pilot_fence`, or 403 `e2e_pilot_fence_unknown` while the state is unknown or CIS cannot be read (fail
   closed), right after its Dev-only lock. Real staff never read it. The Cognito disable still stops A10c too, on top of
   the CRM's own pilot exclusion (AA-1086).
+
+### A16. The business owner may add staff and lock or unlock ordinary staff (28/12/2026, S326; AA-1110)
+
+Amends decision 3 and section A1 (only a platform owner writes the staff directory). Approved by the tech lead on
+28/12/2026. It changes nobody's account, role or marker.
+
+- **Why:** when the tech lead is away, the business owner must be able to give a new colleague access and to stop
+  access at once, without becoming a platform owner.
+- **Right:** the CIS capability `staff.add_lock`. A platform owner passes it as before. The holder of the
+  business-owner marker passes it on a verified Cognito session with the CIS admin role. It opens five writes: add,
+  lock, unlock, retry sync and resend the invitation. A view-as, Preview or E2E session never holds the marker, and no
+  custom role can hold the capability.
+- **Roles she may give:** the CIS platform setting `cis.staff.delegate_roles` (`app:role` entries). Default: Content
+  Lead, Content Team, Tenant Content QA, Customer Success and Support in CIS; sales and contracting in Booking;
+  operations and support in the CRM.
+- **Refused in code, whatever the setting says:** an administrator role of any app and every custom role; locking a
+  platform owner, the break-glass row, an administrator of any app or herself; unlocking, syncing or inviting an account
+  that holds a role outside the list. Such an account can be locked but only a platform owner brings it back.
+- **Still platform owners only:** role changes, presets, the role editor, sign-out, reset sign-in, the business-owner
+  marker and view-as.
+- **Checked in the write:** her row, the target row and the setting are read again inside the transaction. A setting
+  that cannot be read means no roles: no add, unlock, sync or invite. Locking does not depend on the setting.
+- **She cannot widen it alone:** adding a role to the setting always needs a second administrator, also while two-person
+  approval is off for other settings.
+- **Cognito order for her writes:** groups the directory does not grant are removed before the user is enabled, so a
+  leftover administrator group cannot come back with an unlock.
+- **Audit:** the same rows as a platform owner's write, with her as the actor.
 
 ## Phase 1 status (18/10/2026)
 

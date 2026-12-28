@@ -2872,6 +2872,10 @@
    "app": "cis",
    "area": "spend"
   },
+  "cis.staff.delegate_roles": {
+   "app": "cis",
+   "area": "platform"
+  },
   "cis.t2.version_repair_max": {
    "app": "cis",
    "area": "content"
