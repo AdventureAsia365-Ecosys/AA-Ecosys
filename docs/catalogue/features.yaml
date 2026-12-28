@@ -1705,6 +1705,9 @@ features:
     proven:
       date: 2026-11-15
       evidence: docs/audits/2026-11-15-S281-session/verify/aa1093/tp-restore-drill/restore-drill.json
+    conditions:
+      settings: [tripplanner.retention.guest_trip_days, tripplanner.retention.sent_trip_days, tripplanner.retention.inactive_account_days, tripplanner.retention.outbox_redact_days, tripplanner.retention.trips_dry_run, tripplanner.retention.accounts_dry_run]
+      note: Old guest trips and unused accounts are only counted until the tech lead approves a live run.
     owner: tech_lead
   - id: TP-F010
     app: tripplanner

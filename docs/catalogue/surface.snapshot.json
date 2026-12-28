@@ -3705,6 +3705,30 @@
    "app": "tripplanner",
    "area": "rate"
   },
+  "tripplanner.retention.accounts_dry_run": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
+  "tripplanner.retention.guest_trip_days": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
+  "tripplanner.retention.inactive_account_days": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
+  "tripplanner.retention.outbox_redact_days": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
+  "tripplanner.retention.sent_trip_days": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
+  "tripplanner.retention.trips_dry_run": {
+   "app": "tripplanner",
+   "area": "retention"
+  },
   "tripplanner.search.min_similarity": {
    "app": "tripplanner",
    "area": "search"

@@ -391,10 +391,18 @@ Notes (hand-written):
 
 | Kind | Notes |
 |---|---|
-| `tp_retention_outbox_redact` | redacts `tripplanner.outbox` payloads past their window (AA-861; DRY RUN when run by hand) |
+| `tp_retention_outbox_redact` | redacts `tripplanner.outbox` payloads past their window (AA-861; DRY RUN when run by hand; window = setting `tripplanner.retention.outbox_redact_days`) |
+| `tp_retention_trips` | AA-1475: deletes unsent guest trips and guest sessions 90 days after the last activity, sent guest trips and stored contacts after 180 (`tripplanner.retention.guest_trip_days`, `sent_trip_days`). Kept: a trip a lead, booking or trip case still refers to, pilot tenants, trips of a signed-in traveller |
+| `tp_retention_accounts` | AA-1475: makes a traveller account unused for 730 days anonymous and deletes its trips (`tripplanner.retention.inactive_account_days`) |
 | `tp_retention_ai_rate_counter` | deletes AI limiter windows older than 2 days (AA-1015) |
 | `tp_lead_deliver` | daily + on demand: delivers and redacts `lead.submitted` rows, retries (AA-1038); moves the pending CRM leads of a tenant the CRM no longer pulls (no live CRM agency) once to its webhook / e-mail route (AA-1160, result `reroute`) |
 | `tp_tenant_erase` | AA-1093, tp-030: the TripPlanner step of the offboarding erasure saga; reads `catalog.v_tenant_erasure_v1`, DRY RUN plan hash, apply deletes the tenant's rows and merges its spend rows only with the approved hash, writes `tripplanner.tenant_erasure_log` (report view `tripplanner.v_tenant_erasure_report_v1`) |
 | `tp_traveller_erase` | AA-1443 (GL-28): one traveller's erasure by customer, sign-in account or trip; operator `enqueue` only, DRY RUN plan hash, apply only with that hash and the jobs function's erasure apply switch, outside prod only on tenants CIS marks synthetic (deletes events, drafts, sessions, customers; redacts the outbox rows; anonymises the account), verify ([customer data erase](runbooks/customer-data-erase.md)) |
 | `tp_synthetic_traveller_seed` | AA-1443 (GL-28): Dev-only drill subject; operator `enqueue` writes one invented traveller (customer, session, draft trip, two events; ids from the tenant and a `seed_key`, so a repeat creates nothing) of a tenant CIS marks synthetic; runs only where `ENVIRONMENT` is dev, test or local, refused for the AA-hosted tenant and the pilot ([customer data erase](runbooks/customer-data-erase.md)) |
 | `tp_tenant_backup` | AA-1093 L4: one tenant's TripPlanner rows to its own backup prefix; drilled by the jobs Lambda `restore_drill` op ([restore drill](runbooks/tenant-restore-drill.md), TripPlanner section) |
+
+The two AA-1475 kinds only count on the daily tick, always. Each has a switch (`tripplanner.retention.trips_dry_run`,
+`accounts_dry_run`, seeded on): while it is on, a live request answers `retention_dry_run_on`. A live run is an operator
+`enqueue` with `max_rows` at most the candidates of the newest DRY RUN of the same windows; one DRY RUN approves one
+attempt. The tech lead approves the first live run of each kind separately. The `status` op lists the switch, the windows
+and the last run's mode and counts. Procedure: AA-TripPlanner-Web `docs/jobs-runbook.md`.
