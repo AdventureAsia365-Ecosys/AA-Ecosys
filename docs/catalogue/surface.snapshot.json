@@ -1885,6 +1885,10 @@
    "app": "cis",
    "area": "platform"
   },
+  "cis.platform.business_owner_hidden_tabs": {
+   "app": "cis",
+   "area": "platform"
+  },
   "cis.platform.mail_role_mailboxes": {
    "app": "cis",
    "area": "platform"

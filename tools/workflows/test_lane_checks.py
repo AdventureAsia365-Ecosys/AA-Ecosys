@@ -795,6 +795,14 @@ class ParityTest(Base):
         self.assertEqual(cmds, [("web", "node --test --no-warnings lib/alpha.test.mjs"),
                                 (".", "node --test lib/beta.test.mjs lib/gamma.test.mjs")])
 
+    def test_a_unit_test_that_joins_the_path_part_by_part_is_picked(self):
+        """S326, CIS #2022: test_aa977 reads REPO / "frontend" / "app" / ... and ran only in CI."""
+        wt = self.cis()
+        self.commit(wt, "tests/unit/test_joined.py", 'T = (REPO / "web" / "app" / "page.tsx").read_text()\n')
+        self.commit(wt, "web/app/page.tsx", "export default 1;\n")
+        self.parity(wt)
+        self.assertIn("tests/unit/test_joined.py", self.calls("py")[0]["argv"])
+
     def test_a_frontend_change_runs_the_ci_node_tests_and_the_unit_tests_that_read_frontend(self):
         wt = self.cis()
         self.commit(wt, "web/app/page.tsx", "export default 1;\n")

@@ -676,6 +676,17 @@ items:
     reminder: session
     note: "A fixed pre-release build is pinned since 22/12/2026. When Pillow 13.1.0 is out (planned 02/01/2027), pin it from PyPI and remove the pre-release copy. If it is late, re-date this line."
 
+  - id: OC-125
+    kind: deadline
+    title: "Read the first scheduled retention run of the guest trips, travellers and booking text windows"
+    owner: agent
+    source: "AA-1475, tech lead decision 28/12/2026 (S326); docs/ops/job-kinds.md"
+    window_from: 2026-12-29
+    date: 2026-12-31
+    warn_days: 1
+    reminder: session
+    note: "The daily runs start in count-only mode (19:00 UTC booking, 19:30 UTC trip planner). Read each job row: status, candidates, nothing changed. A live run of a kind needs the tech lead's yes on its counts; the guest trips had their first approved one on 28/12/2026."
+
   - id: OC-121
     kind: deadline
     title: "Read the first-week cost of AI gateway tracing on Dev and propose the prod setting"
