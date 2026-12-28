@@ -107,6 +107,19 @@ class GenericRulesTest(unittest.TestCase):
                     "env | tee e.txt | cut -d= -f1", "env | sort > e.txt", "env | cut -d= -f2", "env | cut -d= -f1-2"):
             self.assertEqual(rule(cmd), "ENV-3", cmd)
 
+    def test_env_kept_in_a_variable(self):
+        prefix = 'E="env -u AWS_PROFILE A=/dev/null"'
+        for cmd in (f"{prefix}; $=E 2>/dev/null; ${{=E}} pytest -q a.py", f"{prefix}\n${{=E}}", f"{prefix} && $E",
+                    "E='env'; ${E}", "E=env; $E | sort", f"{prefix}; X=1 ${{=E}}", "env 2>/dev/null; true", "env 2>/dev/null&& x",
+                    "env 2>&$fd", "env 2>&${fd}", "env 2>&err", "env 3>&$fd | sort", 'E="env"; $E; E="pytest"',
+                    f"{prefix}; eval $E", f"{prefix}; command $E", f"{prefix}; exec $E", f"{prefix}; time $E", f"bash -c '{prefix}; $E'",
+                    f"bash <<'S'\n{prefix}\n$E\nS", 'P="printenv"; $P'):
+            self.assertEqual(rule(cmd), "ENV-3", cmd)
+        for cmd in (f"{prefix}; ${{=E}} pytest -q a.py", f"{prefix}; $E make b", f"{prefix}; eval $E make b", f"{prefix}; time $E pytest a.py",
+                    "env 2>err|wc -l", 'E="env -i"; $E', "E=dev; $E",
+                    f"{prefix}; $E | cut -d= -f1", f'{prefix}; echo "$E"', f"{prefix}; echo $E", "$E", "E=(env A=1); $E[@] x"):
+            self.assertNotEqual(rule(cmd), "ENV-3", cmd)
+
     def test_whole_environment_allowed(self):
         for cmd in ("env | cut -d= -f1", "env | cut -d'=' -f1 | sort", "env | sort | cut -d= -f1", "env | wc -l",
                     "env | grep -c AWS", "env | grep -q AWS", "env | grep AWS | cut -d= -f1",

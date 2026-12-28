@@ -26,7 +26,8 @@ Rules (main session and subagents alike; exit 2 refuses, the message goes to std
            when a later stage of the same pipeline keeps the names only (`| cut -d= -f1`, `| sed 's/=.*//'`,
            `| awk -F= '{print $1}'`) or counts (`| wc`, `| grep -c|-q`). `| grep <pattern>` does not: it prints the
            values it matches, also of variables nobody meant. Nor does a stage that copies the output
-           first (`| tee f |`) or a file.
+           first (`| tee f |`) or a file. A variable of the same command that holds `env ...` counts as its value:
+           `E="env -u X"; ${=E}` is refused, `${=E} pytest ...` passes.
            Not seen: `echo "$(env)"` (quoted text is blanked), a script file, a program that prints its own
            environment (python os.environ).
   BG-1     A background job whose stdout goes to /dev/null (`cmd >/dev/null 2>&1 &`, `nohup ... >/dev/null`): when it
@@ -435,7 +436,7 @@ def _rule_env(t: Text) -> str | None:
 
 # ENV-3: what prints every variable with its value, and the later pipeline stages that drop the values.
 _FD_DUP = re.compile(r"(?<!\d)\d{0,2}>&(?:\d{1,2}|-)")
-_OTHER_FD = re.compile(r"(?<!\S)[2-9]>>?\|?\s*\S+")  # stderr and up: the values go to stdout all the same
+_OTHER_FD = re.compile(r"(?<!\S)[2-9]>>?[|&]?\s*[^\s;&|()]+")  # stderr and up: the values go to stdout all the same
 _REDIRECT = re.compile(r"(?:(?<!\d)\d{1,2}|&)?>>?\|?\s*(\S+)")
 _PROC_ENVIRON = re.compile(r"/proc/[^\s/]+/(?:task/[^\s/]+/)?environ\b")
 _CONTAINER_RUNNERS = frozenset({"docker", "podman", "kubectl", "docker-compose"})
@@ -508,7 +509,29 @@ def _drops_values(words: list[str]) -> bool:
     return False
 
 
+# A command prefix kept in a variable (`E="env -u X A=1"`), then used with no command after it (`${=E}`, `$=E 2>/dev/null`):
+# the incident of S326. The value is read from the raw text, because the skeleton blanks a quoted value.
+_ASSIGNED = re.compile(r"""(?:^|[\s;&|({])([A-Za-z_]\w*)=(?:"([^"]*)"|'([^']*)'|([^\s;&|()"']+))""")
+_EXPANDED = re.compile(r"\$(?:[=~^]*([A-Za-z_]\w*)|\{[=~^]*([A-Za-z_]\w*)\})")
+
+
+def _env_prefixes(raw: str) -> dict[str, list[str]]:
+    """The variables of this text whose value alone would print the environment, with the value's words."""
+    held = ((m[1], (m[2] or m[3] or m[4] or "").split()) for m in _ASSIGNED.finditer(raw))
+    return {name: words for name, words in held if words and _prints_environment(words)}  # a later value does not clear it
+
+
+def _expand_prefix(words: list[str], held: dict[str, list[str]]) -> list[str]:
+    """`$E args` with E in ``held``: the words the shell runs. Any other command is returned as it is."""
+    before = r"[A-Za-z_]\w*=\S*|eval|command|exec|time"
+    k = next((i for i, w in enumerate(words) if not re.fullmatch(before, w)), None)
+    m = _EXPANDED.fullmatch(words[k]) if held and k is not None else None
+    value = held.get(m[1] or m[2]) if m else None
+    return words if value is None else value + words[k + 1:]
+
+
 def _rule_env_dump(t: Text) -> str | None:
+    held = _env_prefixes(t.raw)
     sk = _OTHER_FD.sub(" ", _FD_DUP.sub(" ", t.skeleton).replace("|&", "|"))
     parts = _CMD_SPLIT.split(re.sub(r"&(>>?)", r"\1", sk))
     for i in range(0, len(parts), 2):
@@ -518,7 +541,7 @@ def _rule_env_dump(t: Text) -> str | None:
         while words and (words[0] in KEYWORDS or words[0] in ("{", "}")):
             words = words[1:]
         targets = _REDIRECT.findall(" ".join(words))
-        bare = _REDIRECT.sub(" ", " ".join(words)).split()
+        bare = _expand_prefix(_REDIRECT.sub(" ", " ".join(words)).split(), held)
         hit = _prints_environment(bare)
         if not hit or (parts[i + 1:i + 2] == ["("] and words[-1].endswith("$")):
             continue  # the second: `env A=$(x) make b`, the command comes after the substitution
