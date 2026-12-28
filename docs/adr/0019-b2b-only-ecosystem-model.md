@@ -182,6 +182,20 @@ The S265 audit found that the codebase already has most of the pieces: tenant RL
   to apply if any agency-approved or agency-edited row would leave the view, and logs per-tenant before / after counts
   without tenant ids.
 
+- **Amendment (S327, AA-1486): the hosted tour page shows the agency's own text.** The page `/trip/<tour>` on the
+  agencies' client host carries an agency's "Book now" form when the link names that form (`?f=<form key>`), but it
+  showed AA's name and AA's text above it. The page now follows the rule of the agency's planner:
+  - A link with the form key of an agency that has a publishable text of the tour shows the agency's name, title, text
+    and search fields, with `noindex, follow`. Publishable means what it means for `catalog.v_tenant_tour_v1` (S278 and
+    S303 amendments); a TripPlanner subscription is not needed, because this page is not the planner.
+  - Any other link (no form key, an unknown or disabled one, or an agency without a publishable text) shows AA's page
+    under AA's name. **AA's text never appears under the agency's name**, and a fault shows AA's page.
+  - AA liveness still decides first (ADR 0015). A redirect to the tour's current address keeps the form key.
+  - The CRM resolves the agency from the form key on its server and reads the text over `catalog.http.v1` 1.8
+    (`getTenantTourText`, scope `cis.catalog/read`). The view stays SELECT to `tripplanner` only, a browser never sends
+    or receives a tenant id, and a form key opens only its own agency's text.
+  - The page is not retired: agencies' Book now links and campaign mails depend on it.
+
 **d11 Travellers are guests; leads go to the tenant (TL-11).**
 
 - A traveller is a guest (cookie) and gives an e-mail when they submit. They return through the CRM client-portal link.

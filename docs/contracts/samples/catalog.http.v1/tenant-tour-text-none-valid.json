@@ -1,0 +1,11 @@
+{
+  "contract": "catalog.http.v1",
+  "schema": "Problem",
+  "expect": "valid",
+  "why": "v1.8 (AA-1486): the agency has no publishable text of a served tour; the CRM shows AA's page",
+  "payload": {
+    "error": "not_found",
+    "message": "This agency has no text to show for this tour.",
+    "reason": "no_agency_text"
+  }
+}
