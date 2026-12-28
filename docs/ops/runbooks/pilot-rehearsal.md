@@ -504,6 +504,15 @@ records only. A step is a dry run unless `--run` is given, prints PASS or FAIL p
 | Content Team sends, owner publishes (AA-1429) | `content-save`, `publish-checks --paid`, `content-submit`, `content-publish-refused`, `owner-publish --paid` | None. The Content Team identity (root ADR 0006a A10i, built-in `content` role) saves and sends the synthetic tour's draft; its own publish is refused 403 (on Dev by the E2E read-only cap; the approval rule shows as the draft's `publish_refusal = approval_required`); the E2E owner publishes |
 | Two-person publishing (AA-1148) | `publish-on --ack-person-turns-off`, `publish-refused`, `publish-checks --paid`, `publish-verify`, `publish-cleanup` | A second administrator publishes the synthetic tour (`publish-second` is refused while the E2E content lead is read-only in CIS) and approves turning the switch off again |
 
+The business owner's add and lock right (AA-1110) has its own script with the same rules, dry run and exit codes:
+`node tools/uat/staff-add-lock-walk.cjs <step>`. It signs in as the Dev-only E2E business owner (root ADR 0006a A10j,
+`signin.cjs` identity `cis-business-owner`), never as the business owner.
+
+| Walk | Steps in order | What to do after |
+|---|---|---|
+| Add and lock staff (AA-1110) | `people` adds a SYNTHETIC Content Team person without an invitation, then locks, unlocks and locks that person | None. The person stays in the directory, locked |
+| Lock an administrator (AA-1110) | `admin-lock` locks `e2e-cis-admin@`; its own unlock is refused | At once: the E2E owner (`cis-owner`) enables `e2e-cis-admin@` on Platform > Staff. Until then every check that signs in as `cis-admin` fails |
+
 The default supplier is `SUP-000018`, not `SUP-000019`. The E2E owner changed the contact e-mail of `SUP-000019` on
 15/12/2026, so Booking refuses the approval of an account that identity enters for 30 days. An account of `SUP-000019`
 that is pending or locked would also fail step 10 of X5, because the bank lock is checked before the agency payment.
