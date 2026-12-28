@@ -1613,7 +1613,7 @@ all off at once).
   closed), right after its Dev-only lock. Real staff never read it. The Cognito disable still stops A10c too, on top of
   the CRM's own pilot exclusion (AA-1086).
 
-### A16. The business owner may add staff and lock or unlock ordinary staff (28/12/2026, S326; AA-1110)
+### A16. The business owner may add staff, lock or unlock ordinary staff, and lock an administrator (28/12/2026, S326; AA-1110)
 
 Amends decision 3 and section A1 (only a platform owner writes the staff directory). Approved by the tech lead on
 28/12/2026. It changes nobody's account, role or marker.
