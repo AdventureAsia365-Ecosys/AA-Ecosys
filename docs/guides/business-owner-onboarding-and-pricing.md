@@ -151,7 +151,7 @@ Verify: the row shows status **Active**.
 If it fails:
 
 - "A staff account with this address already exists; change it from its row": go back to step 3 and use that row.
-- "Saved, sign-in update pending.": click **Retry Cognito**. On the row the same repair is **Retry Cognito sync**.
+- "Saved, sign-in update pending.": click **Update sign-in again**. The same button is on the row.
 - "Invitation email is not set up on this server…": e-mail is off; give the business owner the sign-in steps of
   [A4](#a4-first-sign-in-to-cis) yourself.
 
@@ -206,7 +206,7 @@ Verify (tech lead): the row shows **Last sign-in** filled, and the drawer shows 
 "Not linked yet (links on the first sign-in)".
 
 If it fails: "Not authorised for AA staff sign-in" means the account has no staff role or no verified
-`@adventure.asia` address. Check A2, click **Retry Cognito sync**, and sign in again.
+`@adventure.asia` address. Check A2, click **Update sign-in again**, and sign in again.
 
 > [!NOTE]
 > Do A4 before A6. Booking finds the business-owner marker through the linked company sign-in, so the first CIS
@@ -229,7 +229,7 @@ If it fails:
 
 - "Another staff member is the business owner; clear that marker first": remove it from that person first.
 - "An E2E test account can never be the business owner": wrong row.
-- "This account is disabled; enable it first": click **Enable** on the row, then try again.
+- "This account is disabled; enable it first": click **Unlock account** on the row, then try again.
 
 Roll back: **Remove business owner**.
 
@@ -946,8 +946,8 @@ All on CIS **Platform › Staff & access** → the business owner's row:
 
 | Goal | Action | Effect |
 |---|---|---|
-| Stop all access | **Disable** → "Disable this account?" | Sign-in blocked in CIS, Booking and CRM; sessions end; a live session lasts up to 15 more minutes. The row is kept |
-| Allow again | **Enable** | Sign-in works again |
+| Stop all access | **Lock account** → "Lock this account?" | Sign-in blocked in CIS, Booking and CRM; sessions end; a live session lasts up to 15 more minutes. The row is kept |
+| Allow again | **Unlock account** → "Unlock this account?" (up to 15 seconds) | Sign-in works again |
 | End every session | **Sign out everywhere** | Also enables a disabled account |
 | Remove Booking only | Booking role **No Booking access** → **Save roles** | CIS stays |
 | Pause Booking only | Booking **Admin › Staff** → **Deactivate** | Booking only |
@@ -959,9 +959,9 @@ All on CIS **Platform › Staff & access** → the business owner's row:
 | Symptom | Cause | Fix |
 |---|---|---|
 | "A staff account with this address already exists…" | The row exists | Use that row (A1 step 3) |
-| "Saved, sign-in update pending." | The company sign-in update failed | **Retry Cognito** or **Retry Cognito sync** |
+| "Saved, sign-in update pending." | The company sign-in update failed | **Update sign-in again** |
 | No invitation e-mail | E-mail not set up, or sent within the last 10 minutes | **Manage access** → **Send invite** (or **Resend invite**) after 10 minutes; check spam |
-| "Not authorised for AA staff sign-in" | No staff role or no verified company address | Check A2, **Retry Cognito sync**, sign in again |
+| "Not authorised for AA staff sign-in" | No staff role or no verified company address | Check A2, **Update sign-in again**, sign in again |
 | Booking: "Your company account has no Booking role yet…" | Old role in the session | Sign out, wait up to 15 minutes, sign in again |
 | **Activate (needs a second person)** for the business owner | Marker not set; company sign-in not linked (no CIS sign-in yet); self-approval switch off; or not a company sign-in | A4, A5, the switch in **Pricing policy › Staff sign-in**; reload the page after a minute |
 | "Administrators must sign in with their password and the 6-digit code…" | An authenticator switch is on and the e-mail code was used | Choose the password option with the code; or do A7 |

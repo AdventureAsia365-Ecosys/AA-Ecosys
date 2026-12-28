@@ -183,6 +183,9 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 
 Địa chỉ cũ của các trang đã chuyển vẫn mở trang mới. Giao diện mở bằng tiếng Anh; đổi ngôn ngữ ở thanh trên cùng.
 
+**Supply copy** và **Compliance** duyệt từng mục trong khung bên cạnh. Bấm **J** để sang mục kế, **K** để về mục trước;
+sau khi quyết định, mục đang chờ kế tiếp tự mở ra.
+
 **Docs** (Platform) là trang đọc bộ tài liệu này: tìm hoặc lọc danh mục ở bên trái, đọc trang ở bên phải, và chuyển
 giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
 
@@ -351,7 +354,7 @@ vậy. **Data coverage** đếm cả các tour này, nên số ở đó có th�
      role khác giữ nguyên); **Business owner** cấp CIS Administrator và Booking admin. Không preset nào biến người đó
      thành chủ sở hữu danh sách nhân sự; việc đó vẫn là một bước riêng, có ghi lại, do tech lead làm. Chủ nền tảng sửa
      các preset ở phần **People-role presets**.
-   - Nếu khi lưu báo đang chờ cập nhật đăng nhập, bấm **Retry Cognito** (hoặc **Retry Cognito sync**). Đồng bộ làm hệ
+   - Nếu khi lưu báo đang chờ cập nhật đăng nhập, bấm **Update sign-in again** (Cập nhật lại đăng nhập). Đồng bộ làm hệ
      thống đăng nhập công ty khớp đúng với dòng đó, nên một quyền CRM cấp tay ngoài trang này sẽ bị gỡ nếu dòng không
      có CRM role tương ứng: hãy đặt vai trò trên trang trước.
    - **Directory health** (đầu trang) so sánh các nhóm đăng nhập với danh sách mỗi ngày một lần hoặc khi bấm

@@ -234,7 +234,7 @@ data: run them on purpose, one at a time.
     `scripts/ops/staff_preset_check.py` of AA-CIS-App through the S3-mediated ECS exec
     ([runbook](../ops/runbooks/ecs-exec-s3-mediated.md)).
     - Expect: the JSON holds counts only, with `presets.content_b2b_desk = 1`.
-    - Can fail: the save says the sign-in update is pending. Press **Retry Cognito** and run the check again.
+    - Can fail: the save says the sign-in update is pending. Press **Update sign-in again** and run the check again.
 
 3. **B3. The third admin account.** Read the admin-by-last-sign-in lines of the same check (`admins_idle_30d`,
     `admins_never_signed_in`). Find the admin account last signed in on 2026-10-19 in **Staff & access**, then lock

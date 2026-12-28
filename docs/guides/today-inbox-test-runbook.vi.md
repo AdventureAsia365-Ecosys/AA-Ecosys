@@ -231,7 +231,7 @@ liệu thật: làm có chủ đích, từng bước một.
     **Manage access**, và bấm **Apply** ở **Content + B2B desk**. Rồi chạy `scripts/ops/staff_preset_check.py` của
     AA-CIS-App qua ECS exec qua S3 ([runbook](../ops/runbooks/ecs-exec-s3-mediated.md)).
     - Cần thấy: JSON chỉ có số đếm, với `presets.content_b2b_desk = 1`.
-    - Có thể hỏng: lưu xong báo việc cập nhật đăng nhập đang chờ. Bấm **Retry Cognito** rồi chạy lại bước kiểm.
+    - Có thể hỏng: lưu xong báo việc cập nhật đăng nhập đang chờ. Bấm **Update sign-in again** (Cập nhật lại đăng nhập) rồi chạy lại bước kiểm.
 
 3. **B3. Tài khoản quản trị thứ ba.** Đọc các dòng quản trị viên theo lần đăng nhập cuối của cùng bước kiểm
     (`admins_idle_30d`, `admins_never_signed_in`). Tìm trong **Staff & access** tài khoản quản trị đăng nhập lần cuối
