@@ -1463,12 +1463,23 @@ mailbox or Google account". That is too strong.
 - **What is widened.** The five `staff.add_lock` writes (add, lock, unlock, retry sync, resend the invitation) accept,
   besides a platform owner and the marker holder, this address on a verified Cognito session, on Dev. Nothing else.
 - **What it is not.** Its directory row holds neither the owner flag nor the marker (the CHECK and the sign-in both refuse
-  them). The unique index on the marker, `shared.v_staff_booking_grant`, AA-Booking and AA-Partner do not change: Booking
-  never sees a second business owner.
+  them). The unique index on the marker, `shared.v_staff_booking_grant` and AA-Booking do not change: Booking never sees
+  a second business owner, and its staff routes do not accept a token of the CIS sign-in client.
+- **Cross-app (AA-Partner must change first).** The CIS cap covers CIS only. The account's `cis-admin` token also reaches
+  AA-Partner `/crm/ops/v1` directly, and the CRM caps the E2E identities by exact address. Until it knows this one, the
+  account is a plain CIS admin there: `POST /crm/ops/v1/tenants/{id}/studio-invitations` would create or re-issue an
+  invitation (an owner seat included) and mail it to any address. This is the A10b-1 gap for a new address. So:
+  - AA-Partner recognises the address and gives it the A10d treatment: no CRM write at all (`e2e_no_write`, never
+    `e2e_read_only`, which opens the A10b-1 invitation path), refused outside dev / test / local, exempt from the
+    administrator MFA switch, never a studio invitee;
+  - until that release runs on Dev the trigger holds the address: `E2E_BUSINESS_OWNER_ENABLED`
+    (`var.identity_e2e_business_owner_enabled`, default false) must be exactly `"true"` besides
+    `E2E_DEV_ONLY_STAFF_ENABLED`, or neither the user nor a token is issued;
+  - order: AA-Partner live on Dev, then the switch on by its own Terraform change, then the directory row.
 - **Groups (trigger):** one more entry of `workforce.E2E_DEV_ONLY_TEST_STAFF` behind `E2E_DEV_ONLY_STAFF_ENABLED` (dev
-  only), exactly `cis-admin`; any other set denies the token. It shares `cis-admin` with A10b on purpose: the trigger and
-  CIS key on the address. Codes in `inbound-admin/` (rule `e2e-cognito-admin`, MFA admin only), never a recipient of
-  `e2e-cognito`.
+  only) and its own switch (above), exactly `cis-admin`; any other set denies the token. It shares `cis-admin` with A10b
+  on purpose: the trigger and CIS key on the address. Codes in `inbound-admin/` (rule `e2e-cognito-admin`, MFA admin only),
+  never a recipient of `e2e-cognito`.
 - **Directory (a CIS migration of AA-1110):** `admin_users_email_chk` allows the address as `admin`, no custom role,
   never an owner or the business owner, no password. The row is added by the E2E owner (A10h) on Platform › Staff; no
   seed, no run-script.

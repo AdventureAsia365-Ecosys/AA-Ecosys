@@ -506,7 +506,8 @@ records only. A step is a dry run unless `--run` is given, prints PASS or FAIL p
 
 The business owner's add and lock right (AA-1110) has its own script with the same rules, dry run and exit codes:
 `node tools/uat/staff-add-lock-walk.cjs <step>`. It signs in as the Dev-only E2E business owner (root ADR 0006a A10j,
-`signin.cjs` identity `cis-business-owner`), never as the business owner.
+`signin.cjs` identity `cis-business-owner`), never as the business owner. The account exists only after the order in A10j
+("Cross-app") is done; until then its sign-in is refused.
 
 | Walk | Steps in order | What to do after |
 |---|---|---|
