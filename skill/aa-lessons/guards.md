@@ -93,6 +93,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 
 ## Verify và "Done"
 
+- **Lane đổi code frontend chạy cả test Python đọc file frontend** (S326, CIS #2022) → `tools/workflows/lane_parity.py` (JOINED)
 - **Hàm reset dùng cho test phải đặt lại cả trạng thái thời gian cấp module (đồng hồ flush), không chỉ bộ đếm** (S246) → `apps/AA-CIS-App/tests/unit/test_aa660_decide.py`
 - **Booking CI tính coverage ≥ 90% chỉ từ `tests/unit` — module mới chỉ có integration test kéo tổng xuống dưới ngưỡng** (S252) → `apps/AA-Booking/.github/workflows/ci.yml`, `tools/workflows/lane.js`
 - **Partner `test_production_schedule_leaves_the_queue_idle...` bấp bênh theo thời điểm (một job định kỳ `crm_*` vừa đến hạn) — main xanh thì rerun, không sửa code PR** (S252) → `apps/AA-Partner/api/tests/integration/test_job_runner.py`
@@ -142,6 +143,8 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 
 ## Vận hành
 
+- **Không cất lệnh `env ...` trong biến shell rồi gọi biến đó: thiếu lệnh con là in toàn bộ môi trường** (S326) → hook `aa_shell_guard:ENV-3` (mở rộng S326, root #1498)
+- **Đổi route CIS thì chạy `scripts/export_openapi.py` trước khi đẩy** (S326, AA-1314 #2031) → test CIS `test_committed_document_is_current` (đã có; pre-push nhanh không chạy test này)
 - **`ECSX_SCRIPT_TIMEOUT` là tham số sau đường dẫn script, không phải biến môi trường** (S278 AA-1048: 2 lượt R1 trả phí bị cắt ở 3300 s) → `tools/ecs/ecsx.sh` (từ chối khi chỉ có biến môi trường)
 - **`UnblendedCost` của Cost Explorer đã trừ credit/refund vào từng service — tài khoản trả bằng credit (acc3 từ 29/10) hiện ~$0 hoặc âm cho ngày dùng thật** (S260) → `apps/AA-CIS-App/shared/aws_client/cost_explorer.py`, `apps/AA-CIS-App/tests/unit/test_aa1002_s10_budget_reconcile.py`
 - **`gh run watch` có thể treo trên run đã xong (21 phút, S252 window11) và `mergeq.sh` đợi mãi khi PR thành DIRTY** (S252) → `tools/github/ship_merge.py`
