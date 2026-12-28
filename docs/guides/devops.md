@@ -108,12 +108,12 @@ Release versions on `main` (release-please):
 
 | Repo | Release version |
 |---|---|
-| AA-Booking | `0.26.0` |
-| AA-CIS-App | `0.30.0` |
-| AA-Partner | `0.23.0` |
-| AA-TripPlanner-Web | `0.25.0` |
+| AA-Booking | `0.27.0` |
+| AA-CIS-App | `0.31.0` |
+| AA-Partner | `0.24.0` |
+| AA-TripPlanner-Web | `0.26.0` |
 
-From each repo's `.release-please-manifest.json` on main (AA-Booking `ce43af5b`, AA-CIS-App `c2168a62`, AA-Partner `8af852b7`, AA-TripPlanner-Web `defff23b`); release-please raises it when its release PR merges.
+From each repo's `.release-please-manifest.json` on main (AA-Booking `df4747be`, AA-CIS-App `a6fd8b12`, AA-Partner `cbca18fb`, AA-TripPlanner-Web `b6a45952`); release-please raises it when its release PR merges.
 
 <!-- /gen -->
 
@@ -173,12 +173,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `575` |
+| CIS | `NNN` | `576` |
 | TripPlanner | `tp-NNN` | `tp-037` |
-| Booking | `bk-NNN` | `bk-111` |
+| Booking | `bk-NNN` | `bk-112` |
 | CRM | `crm-NNN` | `crm-110` |
 
-From the live schema dump of 2026-12-27 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2026-12-28 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 

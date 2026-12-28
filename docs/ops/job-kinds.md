@@ -179,7 +179,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `c2168a62` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `a6fd8b12` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -238,7 +238,7 @@ not counted (`shared/jobs/queue.py` `release`).
 
 <!-- gen:job-kinds-booking -->
 
-25 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+28 kinds in `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
@@ -255,8 +255,11 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_ops_reminders` | 120 | no | no | no |
 | `bk_price_recompute` | 600 | no | no | no |
 | `bk_price_version_expiry_watch` | 120 | no | no | no |
+| `bk_retention_audit_redact` | 900 | **yes** | no | no |
+| `bk_retention_case_text` | 900 | **yes** | no | no |
 | `bk_retention_inbox_redact` | 900 | **yes** | no | no |
 | `bk_retention_job` | 900 | **yes** | no | no |
+| `bk_retention_notifications` | 900 | **yes** | no | no |
 | `bk_saas_invoice_draft` | 300 | no | no | no |
 | `bk_settlement_draft` | 300 | no | no | no |
 | `bk_supplier_order_send` | 120 | no | no | no |
@@ -268,7 +271,7 @@ not counted (`shared/jobs/queue.py` `release`).
 | `bk_tour_sync_check` | 120 | no | no | no |
 | `bk_trip_plan_sync` | 120 | no | no | no |
 
-Read statically from AA-Booking main at `ce43af5b` (tools/docs/repo_facts.py).
+Read statically from AA-Booking main at `df4747be` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -284,8 +287,17 @@ Notes (hand-written; a kind missing here has no note):
 | `bk_open_lines_alert` | AA-1363, bk-094: once a day (and by staff, `POST /booking/open-lines-alert/runs`, a DRY RUN by default), one staff notice `trip_case.open_lines` per B2B trip and ops day for a trip starting within the policy value `open_lines_alert_days` (14) that still has an open line (an agency line on the desk, a part-less tour line, a waiting or missing supplier booking) or a booking not reconfirmed; payload ids only; runs listed at `GET /booking/case-lifecycle/runs` |
 | `bk_retention_job` | retention |
 | `bk_retention_inbox_redact` | retention |
+| `bk_retention_notifications` | AA-1475, bk-112: deletes staff notifications 90 days after the latest read, or 180 days after creation when nobody read them (`retention_notification_read_days`, `retention_notification_unread_days`); a contract or price version end reminder stays until its day has passed. Same runner, growth brake and audit row as the two kinds above |
+| `bk_retention_case_text` | AA-1475, bk-112: clears the free text of a trip case 365 days (`retention_case_text_days`) after the later of the trip end and the last change; closed or never sold cases only, never with an unpaid invoice or bill |
+| `bk_retention_audit_redact` | AA-1475, bk-112: replaces the before / after values of trip case and trip check audit rows with a marker after 730 days (`retention_audit_redact_days`); the row itself stays |
 | `bk_booking_invoices` | AA-1361, bk-084: per-booking agency deposit / balance / full invoices, issued by the job; queued by the confirm (key per hold) and once a day. Terms: the strictest payment terms of the supplier contracts that priced the booking, else the AA default (business owner decision D4c); never cancels a booking |
 | `bk_tenant_erase` | AA-1093, bk-057: the Booking step of the offboarding erasure saga; reads `catalog.v_tenant_erasure_v1`, DRY RUN plan hash, apply anonymises the agency (money rows and the bill-to snapshot kept) only with the approved hash, writes `booking.tenant_erasure_log` (report view `booking.v_tenant_erasure_report_v1`); blocks a deploy while an apply runs |
+
+The three AA-1475 kinds start in DRY RUN: each has a switch in the pricing policy (`retention_notifications_dry_run`,
+`retention_case_text_dry_run`, `retention_audit_dry_run`, seeded on). While the switch is on, every run only counts and a
+live request answers 409 `retention_dry_run_on`. The tech lead approves the first live run of each kind separately. A
+changed window forces a new DRY RUN; pilot rows are skipped; `GET /booking/retention` shows the switch, the windows and
+the last runs.
 
 The retired B2C kinds (`bk_inquiry_pull`, `bk_inquiry_process`, `bk_notify_email`) have no handler any more and a leftover row is cancelled by the worker. Since AA-1134 `bk_inquiry_pull` is no longer in `DEPLOY_GATE_EXEMPT`: a leftover row would show in the deploy-gate counts as information only (it is not a deploy-blocking kind).
 
@@ -336,7 +348,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `8af852b7` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `cbca18fb` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -371,7 +383,7 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 | `tp_tenant_restore_drill` | no | 1 |
 | `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `defff23b` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `b6a45952` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

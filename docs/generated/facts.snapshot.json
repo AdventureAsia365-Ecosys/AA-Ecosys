@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-27",
+  "as_of": "2026-12-28",
   "owners": [
    {
-    "latest": "575",
+    "latest": "576",
     "owner": "CIS"
    },
    {
@@ -141,7 +141,7 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-111",
+    "latest": "bk-112",
     "owner": "Booking"
    },
    {
@@ -158,11 +158,11 @@
    "rds_pitr_source": "modules/rds/main.tf"
   },
   "collected_from": {
-   "AA-Booking": "ce43af5b",
-   "AA-CIS-App": "c2168a62",
+   "AA-Booking": "df4747be",
+   "AA-CIS-App": "a6fd8b12",
    "AA-CIS-Infra": "9e7f9ee8",
-   "AA-Partner": "8af852b7",
-   "AA-TripPlanner-Web": "defff23b"
+   "AA-Partner": "cbca18fb",
+   "AA-TripPlanner-Web": "b6a45952"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -275,6 +275,22 @@
      "deploy_blocking": true,
      "deploy_gate_exempt": false,
      "expected_seconds": 900,
+     "kind": "bk_retention_audit_redact",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
+     "kind": "bk_retention_case_text",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
      "kind": "bk_retention_inbox_redact",
      "test_only": false
     },
@@ -284,6 +300,14 @@
      "deploy_gate_exempt": false,
      "expected_seconds": 900,
      "kind": "bk_retention_job",
+     "test_only": false
+    },
+    {
+     "code": "backend/app/jobs/kinds.py",
+     "deploy_blocking": true,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 900,
+     "kind": "bk_retention_notifications",
      "test_only": false
     },
     {
@@ -1552,10 +1576,10 @@
   },
   "unresolved": [],
   "versions": {
-   "AA-Booking": "0.26.0",
-   "AA-CIS-App": "0.30.0",
-   "AA-Partner": "0.23.0",
-   "AA-TripPlanner-Web": "0.25.0"
+   "AA-Booking": "0.27.0",
+   "AA-CIS-App": "0.31.0",
+   "AA-Partner": "0.24.0",
+   "AA-TripPlanner-Web": "0.26.0"
   },
   "workflows": {
    "AA-Booking": [

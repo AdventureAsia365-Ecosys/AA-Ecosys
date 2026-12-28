@@ -50,7 +50,7 @@ says `not rolled back (held by the deploy gate: ...)` (once the deploy-blocking 
 - Access: profile `aa365-sso` (Identity Center session; renew with `aws sso login --sso-session aa-mgmt-sso --no-browser`; `aa365-admin` with MFA is the fallback), region `us-west-1`.
 - Jobs: a rollback restarts the container like a deploy. Since AA-993 G5 the Booking deploy gate
   (`GET /booking/ops/deploy-gate`) blocks only while a retention job (`bk_retention_job`,
-  `bk_retention_inbox_redact`) runs or is queued due within 15 minutes. Check `booking.job` for those kinds (a
+  `bk_retention_inbox_redact`, `bk_retention_notifications`, `bk_retention_case_text`, `bk_retention_audit_redact`) runs or is queued due within 15 minutes. Check `booking.job` for those kinds (a
   read-only DB Migrate `run-script`) before step 5. If one runs and the incident is SEV1, the tech lead decides
   ([deploy-gate override](deploy-gate-override.md)).
 - Image: ECR `aa-booking-dev-api` is IMMUTABLE, tags are the full git SHA, and the lifecycle rule keeps only the
