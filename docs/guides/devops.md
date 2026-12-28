@@ -55,7 +55,7 @@ Cluster `aa-cis-dev-cluster`, 8 services:
 | `aa-crm-dev-web` | AA-Partner |
 | `aa-tripplanner-dev-web` | AA-TripPlanner-Web |
 
-From the Terraform state at AA-CIS-Infra `70e9244c` (resource inventory, AA-CIS-Infra Docs Gen).
+From the Terraform state at AA-CIS-Infra `c97d0855` (resource inventory, AA-CIS-Infra Docs Gen).
 
 <!-- /gen -->
 
@@ -173,12 +173,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `574` |
+| CIS | `NNN` | `575` |
 | TripPlanner | `tp-NNN` | `tp-037` |
 | Booking | `bk-NNN` | `bk-111` |
 | CRM | `crm-NNN` | `crm-110` |
 
-From the live schema dump of 2026-12-26 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2026-12-27 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 

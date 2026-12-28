@@ -48,7 +48,7 @@
  ],
  "ecs": {
   "cluster": "aa-cis-dev-cluster",
-  "infra_commit": "70e9244c",
+  "infra_commit": "c97d0855",
   "services": [
    {
     "address": "module.environment.aws_ecs_service.staff_web[\"booking\"]",
@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-26",
+  "as_of": "2026-12-27",
   "owners": [
    {
-    "latest": "574",
+    "latest": "575",
     "owner": "CIS"
    },
    {
@@ -1774,6 +1774,6 @@
  "schema": "aa1132-facts/2",
  "sources": {
   "docs/catalogue/platform.yaml": "cc3984246d09d5ff340749a0abadff5864864a785fe20fcd1b67c649cdb155bc",
-  "docs/generated/inventory.md": "810615655131d8bf9175f217419019c4472e3dc3aee42dd459baf472d073bf60"
+  "docs/generated/inventory.md": "dd65f0708b948714411f8735476130c07d1f0e67666b09527849bfebbd69a8c8"
  }
 }
