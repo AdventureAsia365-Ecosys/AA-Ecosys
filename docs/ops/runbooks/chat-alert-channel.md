@@ -182,8 +182,9 @@ delivery; [incident response](../incident-response.md#alert-severity-page--ticke
    owner's work address and chooses **Page alerts only**.
 2. The business owner clicks **Confirm subscription** in the AWS e-mail within three days.
    Expected: the recipient shows as confirmed on the page.
-3. Test at the tabletop ([security tabletop](../drills/security-tabletop.md) part B): the break-glass sign-in fires a
-   page alert, and the business owner reads it on the phone.
+3. Send one test mail to the page topic and ask the business owner whether it arrived. Write the date in the
+   [access register](../../security/access-register.md#backup-role-of-the-business-owner). Service-down alarms are on
+   this topic since 28/12/2026.
 
 ## Escalation
 

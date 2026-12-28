@@ -54,8 +54,8 @@ Everything runs on **acc2** (us-west-1) except the Bedrock LLM calls, which run 
   break-glass sign-in test, the CRM key rotation walk-through, a leaked-secret talk-through.
 - [Turn on the second alert channel](runbooks/chat-alert-channel.md): alarms into a Slack channel (Amazon Q Developer in
   chat applications, free, off until switched on), the e-mail fallback recipient, the business owner's page alerts.
-- [Access register](../security/access-register.md): who holds each account, with the second key-holder; tested with
-  the [second key-holder checklist](../security/second-key-holder-checklist.md).
+- [Access register](../security/access-register.md): who holds each account, and the narrow backup role of
+  the business owner. The [second key-holder checklist](../security/second-key-holder-checklist.md) is not in use.
 
 ## Runbooks
 
