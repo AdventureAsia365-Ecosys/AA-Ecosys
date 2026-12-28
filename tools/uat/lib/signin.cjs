@@ -127,8 +127,8 @@ const STAFF = {
 // administrator).
 const BOOKING_WRITERS = ['booking-staff', 'booking-maker', 'booking-checker', 'booking-pricing-maker', 'booking-pricing-checker',
   'booking-owner', 'booking-custom-maker'];
-// The CIS staff sessions of the owner walks and the add / lock walk: the role GET /admin/session must answer for each (their address is checked
-// too, cisRoleAlive).
+// The CIS staff sessions of the owner walks and the add / lock walk: the role GET /admin/session must answer for each
+// (their address is checked too, cisRoleAlive).
 const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead', 'cis-content': 'content',
   'cis-business-owner': 'admin' };
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
