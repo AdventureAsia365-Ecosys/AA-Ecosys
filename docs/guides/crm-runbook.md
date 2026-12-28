@@ -36,7 +36,7 @@ New between 30/11 and 03/12/2026:
   Taking your data out, leaving AA Partner and asking to renew stay open. See
   [When the CRM plan ends](#when-the-crm-plan-ends).
 
-Also changed since the last review of this page (01/11/2026): new menu entries (**Departures**, **Bookings with AA**,
+Also changed since the last review of this page (01/11/2026): new menu entries (**Departures**, **My account with AA**,
 **AA prices**, **Partners**, **Services**), your own items on a trip are limited to flights, visas, travel insurance
 and your service fee, a search across the agency, a confirm step or **Undo** on money, legal, publish and delete
 actions, USD as the default currency, and AI reply drafts from a real AI model.
@@ -366,7 +366,7 @@ delete at once.
 |---|---|
 | A page says the CRM service did not answer | Open the CRM health page; try again in a minute |
 | "This agency is locked by AA" | The owner contacts Adventure Asia; an admin unlocks it on **Agencies (CRM)** |
-| Lost phone or authenticator app | The agency owner resets it: **Settings › Team** › the member › **Reset authenticator** (every session of the member ends; they sign in with their password and set up a new app). The only owner, or a member the agency removed, asks Adventure Asia support (member recovery runbook in AA-Partner) |
+| Lost phone or authenticator app | The agency owner resets it: **Settings › Team & roles** › the member › **Reset authenticator** (every session of the member ends; they sign in with their password and set up a new app). The only owner, or a member the agency removed, asks Adventure Asia support (member recovery runbook in AA-Partner) |
 | An invitation does not arrive | Check spam; the owner sends a new invitation |
 | Staff console says your account has no access | Ask the tech lead to add you to the support or ground operations group |
 | Failed jobs on **Agencies (CRM)** or on CIS admin › **Apps** (CRM jobs) | Retry from the agency drawer; if it fails again, tell the engineer on duty |
