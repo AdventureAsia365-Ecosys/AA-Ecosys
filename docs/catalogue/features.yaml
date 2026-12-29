@@ -671,7 +671,7 @@ features:
     status: live
     surface: ["route:tenant_session", "route:auth", "route:v1_account", "route:v1_account_members", "route:v1_account_addons", "route:v1_account_tour_retirement", "route:v1_account_tripplanner", "route:v1_notifications"]
     conditions:
-      settings: [cis.lifecycle.tour_retirement_notice_days]
+      settings: [cis.lifecycle.tour_retirement_notice_days, cis.tenant.planner_logo_max_kb, cis.tenant.planner_logo_max_side_px, cis.tenant.planner_logo_render_px, cis.tenant.planner_intro_max_chars]
     owner: tech_lead
   - id: CIS-F041
     app: cis

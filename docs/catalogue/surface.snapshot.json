@@ -3018,6 +3018,22 @@
    "app": "cis",
    "area": "tenant"
   },
+  "cis.tenant.planner_intro_max_chars": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.planner_logo_max_kb": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.planner_logo_max_side_px": {
+   "app": "cis",
+   "area": "tenant"
+  },
+  "cis.tenant.planner_logo_render_px": {
+   "app": "cis",
+   "area": "tenant"
+  },
   "cis.tenant.view_as_default_minutes": {
    "app": "cis",
    "area": "tenant"
