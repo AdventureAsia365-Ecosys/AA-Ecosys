@@ -256,7 +256,7 @@ features:
     summary: Prep packs, starter templates and campaign blocks written by AA and read by the agency CRM.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/aa-content", "route:admin_aa_content"]
+    surface: ["page:/admin/aa-content", "route:admin_aa_content", "route:admin_tour_options"]
     owner: content_lead
   - id: CIS-F014
     app: cis
