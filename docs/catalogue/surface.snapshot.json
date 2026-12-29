@@ -3632,6 +3632,10 @@
    "app": "crm",
    "area": "staff_console"
   },
+  "crm.trip_page.agency_text_cache_s": {
+   "app": "crm",
+   "area": "intake"
+  },
   "tripplanner.ai.narration_cache_ttl_hours": {
    "app": "tripplanner",
    "area": "ai"

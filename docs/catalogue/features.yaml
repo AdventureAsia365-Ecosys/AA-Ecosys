@@ -1229,15 +1229,15 @@ features:
     module: aa-supply
     name: Book with AA
     name_vi: Đặt với AA
-    summary_vi: "Tour AA ngay trong chuyến đi của đại lý: biểu giá AA, trang tour AA, Đặt ngay, giữ chỗ, yêu cầu AA thêm đêm khách sạn, cờ báo khi AA ngừng phục vụ một tour, và các booking với AA do Booking xác nhận."
-    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page, Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and My account with AA (bookings confirmed by Booking, AA invoices, billing status).
+    summary_vi: "Tour AA ngay trong chuyến đi của đại lý: biểu giá AA, trang tour AA (mang tên và bài viết riêng của đại lý khi đại lý đã có bài), Đặt ngay, giữ chỗ, yêu cầu AA thêm đêm khách sạn, cờ báo khi AA ngừng phục vụ một tour, và các booking với AA do Booking xác nhận."
+    summary: AA tours inside the agency's trips - the AA tariff, the AA tour page (under the agency's own name and text when it has published one), Book now, holds, requests to AA for extra hotel nights, a flag when AA stops serving a tour, and My account with AA (bookings confirmed by Booking, AA invoices, billing status).
     roles: [owner, agent, traveller]
     status: live
     surface: ["page:/aa-bookings", "page:/aa-tariff", "page:/trip/[tourId]", "page:/portal/aa-prices", "route:aa", "route:studio_aa_prices"]
     conditions:
       entitlements: [trade.book]
       tenant_kinds: [pilot, agency]
-      settings: [crm.jobs.booking_proposal_check_every_s]
+      settings: [crm.jobs.booking_proposal_check_every_s, crm.trip_page.agency_text_cache_s]
     depends_on: [BK-F017]
     owner: tech_lead
   - id: CRM-F014
