@@ -848,7 +848,7 @@ What it settles, and what stays open:
 
 - **CRM staff Today API (AA-1340, slice 6).** `GET /crm/staff/v1/today` is live on Dev (Partner PR 646, contract
   `crm.staff_today.v1`). It answers counts, times and links per group (`crm-ops`, `crm-support`), with no agency name,
-  trip or person, and writes no audit event. The web page is a separate PR.
+  trip or person, and writes no audit event. The web page is live since AA-Partner PR 648.
 - **Still open under AA-1389:** the CRM block of `workqueue.registry.v1.json` is empty, so
   `GET /crm/workqueue/v1/counts` still answers `queues: []`. The registry keys and their mapping per group (6.4) are
   not built, so the CIS and Booking Today still show no CRM counts.
