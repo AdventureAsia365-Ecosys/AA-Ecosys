@@ -46,7 +46,7 @@ So "CIS API down" hurts far less than "Shared DB down".
 | Website | Nothing | Nothing |
 
 Staff and agency sign-in does not go through the CIS API: Booking staff use the Cognito WORKFORCE pool (the CIS bridge
-token is off), and the CRM web uses the Cognito PARTNER pool with the role read from `crm.member`.
+login is retired and its code deleted), and the CRM web uses the Cognito PARTNER pool with the role read from `crm.member`.
 
 ## TripPlanner
 
@@ -97,7 +97,7 @@ token is off), and the CRM web uses the Cognito PARTNER pool with the role read 
 
 | # | Behaviour | Status |
 |---|---|---|
-| BK-C1 | Staff sign in and work as usual: sign-in is Cognito WORKFORCE only, and a failed JWKS refresh keeps the last good key set. | holds today: AA-Booking `backend/app/auth/identity_config.py:60` (`BRIDGE_ENABLED = False`), `backend/app/auth/tokens.py:100` |
+| BK-C1 | Staff sign in and work as usual: sign-in is Cognito WORKFORCE only, and a failed JWKS refresh keeps the last good key set. | holds today: AA-Booking `backend/app/auth/identity_config.py:73` (`booking_staff_issuers`: WORKFORCE is the only issuer), `backend/app/auth/tokens.py:100` |
 | BK-C2 | Trip plans, tours, places and supply content still read CIS data, because Booking reads the `catalog.*` views live on the shared DB. | holds today: AA-Booking CONTEXT.md "Consumes" (`catalog.v_tour` and the other views, read live at request time) |
 | BK-C3 | Tour photos in the staff admin keep loading from the photos CDN. | holds since 26 December 2026, same switch as TP-C2: [game day 26 December 2026](../audits/2026-12-26-S324-game-day-photos/README.md) |
 | BK-C4 | Nothing is queued on the Booking side. The supply facts for CIS wait in `booking.outbox` until the CIS worker pulls them; the worker keeps running when only the CIS API is down. | holds today: AA-Booking CONTEXT.md "Publishes" (`booking.v_supply_outbox`, pulled by CIS) |

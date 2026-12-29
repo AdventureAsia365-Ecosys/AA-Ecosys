@@ -134,7 +134,7 @@ One identity service: Amazon Cognito on acc2 ([ADR 0006](../adr/0006-ecosystem-i
 |---|---|
 | CIS staff | Live: e-mail one-time code on `staff-auth.lumiguides.it.com`; directory in CIS (`shared.admin_users`, `shared.staff_app_grant`); only owners write it. The legacy password login is off since AA-816 S2 and kept only as a rollback |
 | Break-glass | Live, disabled at rest, password + TOTP |
-| Booking staff | Phase 2 (AA-680): Booking accepts WORKFORCE tokens; it still accepts the CIS bridge token during the transition |
+| Booking staff | Live (AA-680): Booking accepts WORKFORCE tokens only. The CIS bridge token is refused since 06/11/2026 (AA-911) and its login code was deleted on 29/12/2026 (AA-1054) |
 | Partner agency people | PARTNER pool with required MFA ([ADR 0006b](../adr/0006b-partner-pool-and-mfa.md)) for the AA-Partner CRM web and the Content studio; since AA-979 P2b the studio exchanges the partner token for a 15-minute tenant JWT ([ADR 0010a](../adr/0010a-content-studio-partner-sign-in.md)) and has no API-key sign-in |
 | Tenant users of the Content studio | Phase 3 (AA-813), not started |
 | Travellers / customers | Phase 4 (AA-908): e-mail code sign-in and My Trips live on TripPlanner (EXTERNAL pool, `tripplanner.traveller_accounts`, tp-019); WAF rate rules on the Cognito pools |

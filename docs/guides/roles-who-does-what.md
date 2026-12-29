@@ -94,7 +94,7 @@ Your roles: CIS Administrator with the platform-owner marker, Booking Admin, and
 | Booking custom roles | Booking **Roles** |
 | Agencies: invite the first owner, lock or unlock, owner recovery, failed CRM jobs | CIS **Tenants › Agencies (CRM)** |
 | Approve prices, seasons, stop-sales, allotments | Booking **Approvals** (coming with Today); today, the Booking Dashboard **To approve or pay** band and the pricing, seasons and stop-sales pages |
-| Release board and break-glass for the CRM | Partner `/staff`, only if you add yourself to its operations group |
+| Release board and break-glass for the CRM | Partner `/staff`, only if you add yourself to its operations group. `/staff` is the staff Today page (coming with Today): it counts what waits over all agencies and links to the page for each item |
 | TripPlanner health | The TripPlanner card on CIS Overview and Web Vitals |
 
 ### What only you approve

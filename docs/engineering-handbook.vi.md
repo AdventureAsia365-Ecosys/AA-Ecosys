@@ -848,7 +848,7 @@ trình quanh các luật là [trang FinOps](ops/finops.md) (FIN-01).
 | U-13 | Redis AUTH/TLS/mã hoá lưu trữ + alarm khi đọc cờ lỗi | Tenant | Open (báo giá trước) | AA-874 | ~0 | Agent + tech lead |
 | U-19 | Lớp biên API: giới hạn tần suất đăng nhập, WAF và throttle, cổng docs, CORS, header | Tenant | Open | AA-876 | ~0-2 | Agent + tech lead |
 | U-23 | Đề xuất bộ pháp lý cho chủ doanh nghiệp, `/privacy`, `/terms`, điều khoản AI | Tenant | Open | AA-886, AA-820 | 0 | Agent + chủ doanh nghiệp |
-| U-27 | RBAC nhân sự + chuyển đổi Cognito Phase 1 | Tenant | In progress (S255): CIS đã chuyển (tắt đăng nhập cũ, AA-816 S2); Booking vẫn nhận bridge token của CIS | AA-816, AA-703 | 0 | Agent + tech lead |
+| U-27 | RBAC nhân sự + chuyển đổi Cognito Phase 1 | Tenant | In progress (S255): CIS đã chuyển (tắt đăng nhập cũ, AA-816 S2); Booking chỉ nhận Cognito (từ chối bridge token của CIS từ S271, code đăng nhập của nó đã xoá ở S327, AA-1054) | AA-816, AA-703 | 0 | Agent + tech lead |
 | U-33 | Chuỗi tách role X1 (owner role, `db_migrator`, role runtime CIS) | Tenant | Live tới S21 (S255): `cis_owner` sở hữu các schema CIS từ CIS 245, `cis_app` là login runtime của CIS | AA-852, AA-860 | 0 | Agent |
 | AA-898 | Trang đọc `/admin/docs` (allowlist, trang bảo mật chỉ owner xem) | Tenant | Live (S255) | AA-898 | ~0,01 | Agent |
 | U-28 | Ngang bằng cổng CI, deploy Lambda TripPlanner sau CI, replay migration TripPlanner | Tenant | Open | AA-879; replay migration AA-849 | 0 | Agent |
