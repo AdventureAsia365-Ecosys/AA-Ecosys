@@ -1165,6 +1165,18 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.upload.near_duplicate_itinerary_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.near_duplicate_name_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.variant_name_min": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.delivery.cfr_amber_pct": {
    "app": "cis",
    "area": "delivery"
