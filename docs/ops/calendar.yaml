@@ -685,6 +685,7 @@ items:
     date: 2026-12-31
     warn_days: 1
     reminder: session
+    done: 2026-12-29
     note: "The daily runs start in count-only mode (19:00 UTC booking, 19:30 UTC trip planner). Read each job row: status, candidates, nothing changed. A live run of a kind needs the tech lead's yes on its counts; the guest trips had their first approved one on 28/12/2026."
 
   - id: OC-121

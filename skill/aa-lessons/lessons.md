@@ -65,6 +65,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ci] **Script chờ deploy phải lấy tên workflow thật từ `gh run list --commit` và thoát ngay khi không thấy** — chờ 45 phút dù deploy đã xanh, vì AA-Partner tách `Deploy Web Dev` và `Deploy Dev` (S322, AA-1334). Guard: none: judgement: đọc tên workflow thật trước vòng chờ.
 - [area:process] **Nguyên nhân ghi vào docstring, note, commit phải kiểm ở phía gọi (log, bộ nhớ đệm), không suy từ phía bị gọi** — ghi "CRM hỏi danh sách ở mỗi trang" trong khi web đã nhớ 5 phút; nguồn thật là một tài khoản test vào studio lặp lại (S325, AA-1470). Guard: none: judgement reviewer độc lập đọc phía gọi.
 - [area:process,cis-api] **Trước khi gỡ route, số lần gọi bằng 0 chỉ đáng tin khi bộ đếm có ghi được một route cùng loại đang dùng** — so với một route async khác có 380 lượt mới kết luận được (S325, CIS #2010). Guard: none: judgement nêu route đối chứng trong PR gỡ.
+- [area:process] **Hai lane song song của cùng issue không cùng tạo một file implementation note** — add/add luôn xung đột dù tiêu đề khác ngày (S327, AA-1486): mỗi lane dùng `<ISSUE>-<lane>.md`. Guard: none: judgement ghi trong đề bài lane
+- [area:process] **Đọc kết quả review lại trước khi push bài của lane** — lane trả `ready=true` khi lỗi major đã sửa nhưng chưa ai review lại; lane chạy tiếp sau khi máy sập trả tên nhánh và mô tả PR tạm (S327, AA-1486). Guard: none: judgement đọc `rereviews`, `branch`, `pr_body` trong file chi tiết của lane
+- [area:process] **Không chạy hai `next build` cùng lúc trên máy này** — WSL 8 GB treo hai lần, Windows khởi động lại 17:07 (S327). Guard: none: judgement một việc nặng mỗi lúc; RAM-1 chỉ chặn lúc bắt đầu, không chặn hai việc cùng phình ra
 
 ## Thái độ làm việc (Nghiệp chốt S228 — áp dụng cho mọi agent)
 
@@ -135,6 +138,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:test,ci] **Mỗi project trong `playwright.config` phải có một job CI chạy nó** — 15 test layout-mock đỏ không ai thấy, 7 là lỗi trang thật (S325, Booking #549). Guard: ci apps/AA-Booking/.github/workflows/ci.yml.
 - [area:uat,test] **Bộ chọn của script live phải giới hạn trong `main` hoặc testid của khối** — bắt nhầm nút thanh bên và bảng đầu trang, 3 lần FAIL giả (S325). Guard: none: judgement soát khi viết script live.
 - [area:process] **Trước khi đóng issue, đọc lại từng gạch Done-when trong Linear, không dựa vào tóm tắt của lane** — lane báo xong nhưng còn gạch chưa có bằng chứng (S325). Guard: tool tools/linear/done_audit.py.
+- [area:frontend] **Kiểm live bản tiếng Việt phải xác nhận trang thật sự là tiếng Việt** — đặt sai tên cookie thì bài kiểm vẫn đạt trên trang tiếng Anh; cookie: CIS `cis_lang`, Booking `bk_lang`, Partner `aa_crm_locale` (S327, AA-1243, AA-1300). Guard: none: judgement kiểm `<html lang>` hoặc một từ tiếng Việt ở mỗi lượt VI
+- [area:frontend] **Kiểm cuộn ngang phải đo đúng phần tử cuộn, không đo khung bọc** — khung bọc luôn vừa màn hình nên bài kiểm luôn đạt (S327, AA-1243). Guard: none: judgement đo `scrollWidth` của phần tử có overflow
 
 ## Vận hành
 
@@ -248,6 +253,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ecs,ship] **Không chạy ECS exec vào CIS từ lúc PR CIS vào hàng merge tới khi deploy xong** — bộ canh deploy thấy lượt exec đang chạy và chặn (S323, CIS #1985). Guard: pending GRD-21.
 - [area:ci,ship] **Hai lượt test tự động dùng chung một tài khoản không chạy cùng lúc** — smoke sau deploy CRM #625 chạy đè bước đo UX của lượt E2E trước, dính 429 và tự lui bản dù thay đổi vô hại (S325, AA-1470). Guard: none: judgement tới khi AA-1470 phần 2 tách tài khoản: chờ E2E Dev xong rồi mới deploy web CRM.
 - [area:ci] **Lượt chạy theo lịch dùng chung nhóm `concurrency` với lượt sau deploy có thể bị đẩy khỏi hàng chờ** — lượt E2E 27/12 bị huỷ khi chưa có job nào vì GitHub chỉ giữ một lượt chờ mỗi nhóm (S325, AA-1470). Guard: none: judgement xem số job trước khi coi một lượt huỷ là đỏ.
+- [area:infra,db,ship] **Migration contract trên Dev: đọc `shared.schema_versions` ngay trước khi gọi DB Migrate** — merge bản copy ở Infra đã tự áp file, wave gọi thêm DB Migrate, hai run chờ nhau 12–15 phút rồi probe đỏ (S327, cis/580 và crm-114). Guard: none: judgement ship_wave chưa bỏ qua key đã đăng ký
 
 ## Pipeline và chất lượng
 
@@ -340,6 +346,10 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:db] **RLS giấu dòng khỏi UPDATE / DELETE mà không báo lỗi: so kết quả mọi lệnh GHI khi có và không có policy, không chỉ lệnh đọc** — đại lý huỷ booking, log ghi hoá đơn đã huỷ trong khi hoá đơn còn nguyên (S323, AA-1479). Guard: test apps/AA-Booking/backend/tests/integration/test_aa1479_agency_rls.py.
 - [area:db] **Trước khi bật policy trên một bảng, liệt kê trigger và view đọc bảng đó** — trigger canh gác không thấy dòng thì cho qua tất cả (S323, AA-1479; đã kiểm bk-111, bk-108 an toàn). Guard: none: judgement câu hỏi bắt buộc trong brief RLS.
 - [area:db,cis-api] **Thiếu một dòng cấu hình phải có nghĩa rõ, không trả NULL** — màn hình báo "không đọc được" mãi mãi (S325, AA-1316, CIS #2011). Guard: none: judgement test DB bỏ dòng đó đi, như `test_without_a_recorded_kept_set`.
+- [area:db,process] **Chốt an toàn so với lần chạy trước phải coi mọi trường hợp mất mốc là chặt nhất** — job dọn câu hỏi trợ lý suýt tự bỏ chặn sau 30 ngày vì mốc nằm trong lịch sử bị dọn; đổi tham số, đọc cấu hình lỗi, lượt chạy hỏng cũng làm mất mốc (S327, AA-704). Guard: none: judgement test `test_the_growth_stop_outlives_its_baseline` chỉ giữ cho job này
+- [area:partner,db] **Thêm đường xoá cho một bảng thì mọi chỗ ghi cũ vào bảng đó phải kiểm `deleted_at` lúc ghi, không chỉ lúc đọc** — thư mới tới cùng lúc với lệnh xoá rơi vào thùng rác và mất (S327, AA-1336). Guard: none: judgement test hai kết nối `test_aa1336_unmatched_trash.py` chỉ giữ cho bảng này
+- [area:partner] **Ẩn sự kiện nhật ký phải xét cả trường dữ liệu, không chỉ mã hành động** — một mã "view" có thể là lượt xem số visa dạng rõ (S327, AA-1336). Guard: none: judgement đọc nơi ghi sự kiện, không tin danh sách mã trong đề bài
+- [area:process,db] **So trùng hai bộ văn bản: cắt cùng độ dài, đo cả độ chứa nhau, và đếm số từ trước khi coi ô là có nội dung** — so 2.500 ký tự với toàn văn làm sót 22 trên 47 tour trùng; 88 ô lịch trình chỉ ghi "xem link" (S327, KAN-102). Guard: none: judgement xem phân phối điểm trước khi báo số
 
 ## Frontend
 
@@ -382,3 +392,6 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:frontend] **Rào "hỏi trước khi đóng" phải tính cả nút gửi dữ liệu đã lưu rồi tự đóng và lượt trả tiền đang chạy; mỗi bản ghi mở ra cần `key` riêng** — kết quả của bản trước hiện ở bản sau (S325, AA-1238, Partner #622). Guard: test apps/AA-Partner/web/tests/aa1238EditorsUnsaved.test.ts.
 - [area:frontend] **Khối con báo "có chữ chưa lưu" cho khung bằng layout effect, không bằng effect thường** — phím bấm ngay sau đó tới trước khi khung biết (S325, AA-1238). Guard: none: judgement dùng `useReportChanged` của Booking.
 - [area:frontend,booking] **Xử lý lỗi của form tiền không được gỡ form khỏi trang** — tải lại hỏng thì `isError || !data` đổi sang màn báo lỗi, mất khoá chống ghi hai lần (S325, Booking #551). Guard: test apps/AA-Booking/frontend/e2e/layout/aa1238-unsaved-editors.spec.ts.
+- [area:frontend,infra] **GET mang danh sách trong query string phải dưới 2.048 byte** — WAF trả 403, test trình duyệt dùng stub không thấy, mọi tên tour mất (S327, AA-1243). Guard: none: judgement `frontend/lib/tourIds.test.mjs` chỉ giữ cho danh sách tour
+- [area:frontend] **Hàm chuyển map không đổi hoa/thường của khoá mà nó không sở hữu** — viết hoa khoá làm API luôn từ chối giá trẻ em theo loại dịch vụ (S327, AA-1320). Guard: none: judgement test so đúng body gửi đi
+- [area:frontend,partner] **Route công khai do web server gọi: trần theo địa chỉ ở API phải cao hơn hẳn trần mỗi khách ở web, và web giữ chỗ trước khi gọi** — mọi khách chung một địa chỉ; đếm sau thì lượt song song lọt hết (S327, AA-1486). Guard: none: judgement test song song và nhiều khách
