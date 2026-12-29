@@ -390,7 +390,7 @@ If it fails:
 | App switcher | Top of the agency app | Content studio and CRM (and TripPlanner if added) |
 | Vietnamese | Account menu › **Language and dates** | The app switches to Vietnamese |
 | AA tours with a price | Content studio › Marketplace (`/portal/tours`), both views (**All tours**, **In my catalog**) | A priced tour shows "From $X per person" and "Suggested retail (RRP) for 2 travellers, not your agency's price". A tour without a price shows **Price on request**: expected for most Dev tours |
-| AA prices for the agency | CRM sidebar › Money › **AA prices** (also Settings › **AA prices for your agency**, `/aa-tariff`) | A price list per tour, season and group size: price per person sharing a twin room, single supplement, child and infant prices, the agency's discount and the suggested retail price. Groups that AA quotes on request (8-10 and 11+ with the starting value 9) read **On request**. "Priced tours: N of M", currency, **Download CSV**, **Print**, and **Booking conditions with AA** under the table (deposit, balance, cancellation fees, quote validity, group size, child and infant ages, AA's terms). Few or no rows today. "Your agency is not linked to AA's agency prices…" during the first 5 minutes |
+| AA prices for the agency | CRM sidebar › Money › **AA prices** (also Settings › **AA prices for your agency**, `/aa-tariff`) | A price list per tour, season and group size: price per person sharing a twin room, single supplement, child and infant prices, the agency's discount and the suggested retail price. A row whose price AA still confirms by hand reads **On request**; the size of the group never makes a row on request. "Priced tours: N of M", currency, **Download CSV**, **Print**, and **Booking conditions with AA** under the table (deposit, balance, cancellation fees, quote validity, group size, child and infant ages, AA's terms). Few or no rows today. "Your agency is not linked to AA's agency prices…" during the first 5 minutes |
 | The agency's own selling rules | CRM › Settings › **Pricing** (`/settings/pricing`) | Age bands, staff discount limit, markup on AA products |
 | A test client | CRM | Only invented names and `example.invalid` addresses |
 
@@ -644,7 +644,7 @@ Expire, then recompute).
 
 **Gotcha:** sellable does not mean an agency can buy. The agency quote still checks **Can operate** (C13).
 
-**Gotcha:** computed prices use the **Group size bands** of the pricing policy (C10). After a band change, the computed
+**Gotcha:** computed prices use the group size bands of the pricing policy (C10). After a band change, the computed
 rows move only at the next recompute: **Recompute prices** here, **Recompute from rates** on a trip plan, or the
 automatic recompute after the approval (or on the change's effective day). Until then the rows of the old bands stay.
 
@@ -681,9 +681,33 @@ TripPlanner (C16).
 approve their own season range (low, high, peak, festive) and holiday event, flagged. Stop-sale ranges and removals
 always need a second person.
 
-**Steps:** **New calendar** (no approval, changes no price) → add a range → **Propose**. **New holiday event**: one
-per country, code and year. **Remove** → **Approve removal** or **Keep it**. A tour's calendar is requested from its
-**Versions** tab with **Ask for the change**.
+**Steps:** **New calendar** (no approval, changes no price) → add a range → **Propose**. **Propose a holiday
+event**: one per country, code and year. **Remove** → **Approve removal** or **Keep it**. A tour's calendar is
+requested from its **Versions** tab with **Ask for the change**.
+
+**Read the year on Seasons.** The band **Seasons over the year** shows one bar per calendar, grouped by country, then
+**Supplier contracts**, then **Country not known**. It lists only calendars with a season other than low, a stop-sale
+or a holiday event to follow.
+
+- Choose the year at the top right: last year, this year or the next two.
+- The same ranges stand in words under each bar. A stop-sale shows also while it waits for approval.
+- **Festive dates missing for** a year names a holiday event without approved dates in that year. Its link opens
+  **Holiday events** for that country and year.
+- Click a calendar's name to open it. The calendar opens on the current year.
+- The list below the band keeps the calendars with a range, a waiting change or a default season other than low. The
+  others are in the closed group **Calendars with no ranges**, the ones with the most tours first.
+
+**Copy last year's holiday events.** On **Holiday events**:
+
+1. Click **Copy last year**. Choose **Copy to year** (next year at the start) and a country, or keep **All countries**.
+   The drawer lists the events approved for the year before.
+2. Check the days of each event. The days are filled in only when the event had the same days in the last two years.
+   For the others, enter **First day** and **Last day**, or tick **Same days as last year**.
+3. Untick the events you do not want. An event marked **Already in** the year is not sent again.
+4. Enter one reason for all events and submit. Each event becomes its own proposal, and nothing changes until a second
+   person approves it.
+
+If an event is not sent, read the reason on its row and submit again: only the events not sent yet go out.
 
 **Downstream:** peak uplift and season cuts in prices, quotes and agency prices. Festive dates shorten quote validity.
 Until a tour's calendar is set, every date is priced as low season.
@@ -698,17 +722,30 @@ although the rules allow it. Ask the tech lead to approve those.
 **Approval:** always two people. Never self-approved, so nobody changes the approval rules alone. Approver groups:
 "Pricing lead" (Admin, Product & operations), "Finance" (Admin, Finance), "Administrator" (Admin only).
 
+**Find a parameter.** The **Parameters** tab shows one section at a time.
+
+- Choose the section in the list on the left. On a narrow screen the list is the **Section** field.
+- The sections are **Quotes**, **Prices**, **Surcharges after confirmation**, **Payments and currency**, **B2B holds**,
+  **On-request desk**, **Traveller ages**, **Departures**, **Operations reminders**, **Agency invoices**, **Rounding**,
+  **Data retention**, **Staff sign-in**, **Job checks** and **Hotel contracting**.
+- A section with drafts or waiting changes shows their number, for example "2 waiting".
+- **Search parameters** looks through every section by name, key, explanation or approver. Choosing a section ends the
+  search.
+- **Details** on a row shows the key, the approver, the full explanation and **History**.
+
 **Steps:** **Change** → new value → takes effect on (today or later) → reason (required, up to 300 characters) →
-**Submit for approval**. The other person opens the row and clicks **Approve** or **Reject**.
+**Submit for approval**. The other person clicks **Approve** or **Reject** in the band **Waiting for approval**, which
+stays above the sections whichever one is open.
 
 **Downstream:** a change applies from its day, never backwards, and only to new quotes, versions and agency price
 lists. An approval after the day has passed is refused.
 
 Key parameters: quote validity, hold hours, child and infant ages, rounding by currency, sale-exception days (14 by
-default, 30 at most). Section **Staff sign-in** holds the authenticator switch and the two business-owner switches. A
-badge "Not enforced yet" marks values that are stored but not used.
+default, 30 at most). Section **Staff sign-in** holds the authenticator switch and the two business-owner switches.
+Values that are stored but not used yet are marked "Not enforced yet" and sit in the closed group **Planned** at the
+end of their section.
 
-**Group size bands** (section **Prices**): the group sizes a tour's computed price table is priced for, typed as
+**Per-person price for N travellers (private tour)** (section **Prices**; the group size bands): the group sizes a tour's computed price table is priced for, typed as
 `1, 2, 3, 4, 5-7, 8-10, 11+` (the starting value: the business owner's 2, 4, 5-7 and 8-10, with 3 on its own and an
 open band from 11). Each band is priced for its smallest group, so 4 travellers on their own pay less per person than
 in a 3-4 band. Rules: start at 1, no gap or overlap, only the last band may end with `+`, at most 8 bands.
@@ -727,9 +764,8 @@ in a 3-4 band. Rules: start at 1, no gap or overlap, only the last band may end 
   share; a hand price (C8) is shown as entered, so enter hand prices per person sharing a twin room. An agency quote
   does not use the bands: it prices the real group from the tour's costs, so a group of 6 can be
   quoted below the 5-7 tariff row (priced for 5).
-- A group at or above **Group quoted on request from** (starting value 9) is still quoted on request, whatever band
-  holds it. The agency tariff shows every band that reaches this size as **On request** (8-10 and 11+ with the
-  starting value), and the agency's **Booking conditions with AA** show the same value.
+- No group size is quoted on request: AA tours are private, so a party of 9 or more gets a price like any other. A
+  tariff row reads **On request** only when its hand price is provisional.
 
 ### C11. Agency tiers, discounts and rate cards
 
