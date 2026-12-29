@@ -398,7 +398,7 @@ Nếu lỗi:
 | Chuyển ứng dụng | Đầu trang ứng dụng đại lý | Content studio và CRM (và TripPlanner nếu đã thêm) |
 | Tiếng Việt | Menu tài khoản › **Language and dates** | Ứng dụng chuyển sang tiếng Việt |
 | Tour AA có giá | Content studio › Marketplace (`/portal/tours`), cả hai chế độ xem (**All tours**, **In my catalog**) | Tour có giá hiện "From $X per person" (Từ $X mỗi khách) và "Suggested retail (RRP) for 2 travellers, not your agency's price" (giá bán lẻ gợi ý cho 2 khách, không phải giá dành cho đại lý). Tour chưa có giá hiện **Price on request** (Giá theo yêu cầu): bình thường với phần lớn tour trên Dev |
-| Giá AA cho đại lý | Thanh bên CRM › Money › **AA prices** (cả Settings › **AA prices for your agency**, `/aa-tariff`) | Bảng giá theo tour, mùa và cỡ nhóm: giá mỗi người ở chung phòng đôi, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm của đại lý và giá bán lẻ gợi ý. Đoàn AA báo giá theo yêu cầu (8-10 và 11+ với giá trị ban đầu 9) hiện **On request** (Theo yêu cầu). Có dòng "Priced tours: N of M" (số tour có giá trên tổng số tour), chọn tiền tệ, **Download CSV**, **Print**, và **Booking conditions with AA** (Điều kiện đặt tour với AA) dưới bảng: đặt cọc, phần còn lại, phí huỷ, hạn báo giá, cỡ đoàn, tuổi trẻ em và em bé, điều khoản của AA. Hôm nay ít hoặc không có dòng nào. Trong 5 phút đầu: "Your agency is not linked to AA's agency prices…" |
+| Giá AA cho đại lý | Thanh bên CRM › Money › **AA prices** (cả Settings › **AA prices for your agency**, `/aa-tariff`) | Bảng giá theo tour, mùa và cỡ nhóm: giá mỗi người ở chung phòng đôi, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm của đại lý và giá bán lẻ gợi ý. Dòng mà AA còn phải xác nhận giá bằng tay hiện **On request** (Theo yêu cầu); cỡ đoàn không bao giờ làm một dòng thành theo yêu cầu. Có dòng "Priced tours: N of M" (số tour có giá trên tổng số tour), chọn tiền tệ, **Download CSV**, **Print**, và **Booking conditions with AA** (Điều kiện đặt tour với AA) dưới bảng: đặt cọc, phần còn lại, phí huỷ, hạn báo giá, cỡ đoàn, tuổi trẻ em và em bé, điều khoản của AA. Hôm nay ít hoặc không có dòng nào. Trong 5 phút đầu: "Your agency is not linked to AA's agency prices…" |
 | Quy tắc bán của đại lý | CRM › Settings › **Pricing** (Giá bán, `/settings/pricing`) | Nhóm tuổi, mức giảm tối đa của nhân viên, mức cộng trên sản phẩm AA |
 | Một khách hàng thử | CRM | Chỉ tên bịa và địa chỉ `example.invalid` |
 
@@ -664,7 +664,7 @@ lại).
 
 **Lưu ý:** mở bán chưa có nghĩa là đại lý mua được. Báo giá cho đại lý vẫn kiểm **Can operate** (C13).
 
-**Lưu ý:** giá tính tự động dùng **Group size bands** (Bậc cỡ đoàn) của chính sách giá (C10). Sau khi đổi bậc, các
+**Lưu ý:** giá tính tự động dùng các bậc cỡ đoàn của chính sách giá (C10). Sau khi đổi bậc, các
 dòng tính tự động chỉ đổi ở lần tính lại kế tiếp: **Recompute prices** ở đây, **Recompute from rates** (Tính lại từ
 giá) trên một kế hoạch chuyến đi, hoặc lần tính lại tự động sau khi duyệt (hoặc vào ngày hiệu lực của thay đổi). Tới
 lúc đó các dòng của bậc cũ vẫn giữ nguyên.
@@ -703,10 +703,35 @@ người thứ hai.
 doanh nghiệp được duyệt khoảng mùa (low, high, peak, festive) và ngày lễ của mình, có đánh dấu. Khoảng ngừng bán và
 việc xoá luôn cần người thứ hai.
 
-**Các bước:** **New calendar** (Lịch mới; không cần duyệt, không đổi giá nào) → thêm một khoảng → **Propose**. **New
-holiday event** (Ngày lễ mới): một ngày lễ cho mỗi quốc gia, mã và năm. **Remove** (Xoá) → **Approve removal** (Duyệt
-xoá) hoặc **Keep it** (Giữ lại). Lịch của một tour được đề nghị từ tab **Versions** bằng **Ask for the change** (Gửi
-đề nghị).
+**Các bước:** **New calendar** (Lịch mới; không cần duyệt, không đổi giá nào) → thêm một khoảng → **Propose**.
+**Propose a holiday event** (Đề xuất ngày lễ): một ngày lễ cho mỗi quốc gia, mã và năm. **Remove** (Xoá) → **Approve
+removal** (Duyệt xoá) hoặc **Keep it** (Giữ lại). Lịch của một tour được đề nghị từ tab **Versions** bằng **Ask for the
+change** (Gửi đề nghị).
+
+**Xem cả năm trên trang Seasons.** Dải **Seasons over the year** (Mùa trong năm) vẽ mỗi lịch một thanh, xếp theo quốc
+gia, rồi tới **Supplier contracts** (Hợp đồng nhà cung cấp), rồi **Country not known** (Chưa rõ quốc gia). Dải này chỉ
+liệt kê các lịch có mùa khác mùa thấp, có khoảng ngừng bán hoặc theo một ngày lễ.
+
+- Chọn năm ở góc trên bên phải: năm trước, năm nay hoặc hai năm tới.
+- Các khoảng đó cũng được ghi bằng chữ dưới mỗi thanh. Khoảng ngừng bán hiện cả khi đang chờ duyệt.
+- **Festive dates missing for** (Chưa có ngày lễ hội cho năm) kèm một năm nêu tên ngày lễ chưa có ngày được duyệt trong
+  năm đó. Đường dẫn của nó mở **Holiday events** đúng quốc gia và năm.
+- Bấm tên một lịch để mở lịch đó. Lịch mở ra ở năm hiện tại.
+- Danh sách dưới dải giữ các lịch có khoảng, có thay đổi đang chờ hoặc có mùa mặc định khác mùa thấp. Các lịch còn lại
+  nằm trong nhóm đang đóng **Calendars with no ranges** (Lịch chưa có khoảng nào), lịch có nhiều tour nhất đứng trước.
+
+**Chép ngày lễ của năm trước.** Trên trang **Holiday events**:
+
+1. Bấm **Copy last year** (Chép năm trước). Chọn **Copy to year** (Chép sang năm; ban đầu là năm sau) và một quốc gia,
+   hoặc giữ **All countries** (Mọi quốc gia). Ngăn kéo liệt kê các ngày lễ đã duyệt của năm liền trước.
+2. Kiểm ngày của từng ngày lễ. Ngày chỉ được điền sẵn khi ngày lễ đó có cùng ngày trong hai năm gần nhất. Với các ngày
+   lễ khác, nhập **First day** (Ngày đầu) và **Last day** (Ngày cuối), hoặc chọn **Same days as last year** (Cùng ngày
+   như năm trước).
+3. Bỏ chọn những ngày lễ không cần. Ngày lễ có dấu **Already in** (Đã có trong năm) kèm năm đó không được gửi lại.
+4. Nhập một lý do chung cho mọi ngày lễ rồi gửi. Mỗi ngày lễ thành một đề nghị riêng, và chưa có gì thay đổi cho tới
+   khi người thứ hai duyệt.
+
+Nếu một ngày lễ chưa gửi được, đọc lý do trên dòng của nó rồi gửi lại: chỉ các ngày lễ chưa gửi mới được gửi đi.
 
 **Ảnh hưởng phía sau:** mức cộng cao điểm và mức cắt theo mùa trong giá, báo giá và giá đại lý. Ngày lễ rút ngắn hiệu
 lực báo giá. Khi lịch của tour chưa được đặt, mọi ngày đều tính giá mùa thấp.
@@ -723,18 +748,33 @@ cho phép. Nhờ tech lead duyệt những việc này.
 "Pricing lead" (Trưởng sản phẩm/giá: Admin, Product & operations), "Finance" (Kế toán: Admin, Finance),
 "Administrator" (Quản trị viên: chỉ Admin).
 
+**Tìm một tham số.** Tab **Parameters** (Tham số) hiện mỗi lần một phần.
+
+- Chọn phần trong danh sách bên trái. Trên màn hình hẹp, danh sách này là ô **Section** (Phần).
+- Các phần gồm **Quotes** (Báo giá), **Prices** (Giá), **Surcharges after confirmation** (Phụ thu sau xác nhận),
+  **Payments and currency** (Thanh toán và tiền tệ), **B2B holds** (Giữ chỗ B2B), **On-request desk** (Bàn xử lý yêu
+  cầu), **Traveller ages** (Độ tuổi khách), **Departures** (Ngày khởi hành), **Operations reminders** (Nhắc việc điều
+  hành), **Agency invoices** (Hoá đơn đại lý), **Rounding** (Làm tròn), **Data retention** (Lưu trữ dữ liệu), **Staff
+  sign-in** (Đăng nhập nhân viên), **Job checks** (Kiểm tra job) và **Hotel contracting** (Hợp đồng khách sạn).
+- Phần có bản nháp hoặc thay đổi đang chờ thì hiện số lượng, ví dụ "2 waiting" (2 đang chờ).
+- **Search parameters** (Tìm tham số) tìm trong mọi phần theo tên, mã, phần giải thích hoặc người duyệt. Chọn một phần
+  thì việc tìm kết thúc.
+- **Details** (Chi tiết) trên một dòng cho xem mã, người duyệt, phần giải thích đầy đủ và **History** (Lịch sử).
+
 **Các bước:** **Change** (Thay đổi) → giá trị mới → có hiệu lực từ (hôm nay hoặc muộn hơn) → lý do (bắt buộc, tối đa
-300 ký tự) → **Submit for approval** (Gửi duyệt). Người kia mở dòng và bấm **Approve** (Duyệt) hoặc **Reject** (Từ
-chối).
+300 ký tự) → **Submit for approval** (Gửi duyệt). Người kia bấm **Approve** (Duyệt) hoặc **Reject** (Từ chối) trong dải
+**Waiting for approval** (Đang chờ duyệt); dải này luôn nằm trên các phần, dù đang mở phần nào.
 
 **Ảnh hưởng phía sau:** thay đổi áp dụng từ ngày của nó, không bao giờ áp ngược, và chỉ cho báo giá, phiên bản và bảng
 giá đại lý mới. Duyệt sau khi ngày đó đã qua sẽ bị từ chối.
 
 Các tham số chính: hiệu lực báo giá, số giờ giữ chỗ, tuổi trẻ em và em bé, làm tròn theo tiền tệ, số ngày ngoại lệ bán
-(mặc định 14, tối đa 30). Mục **Staff sign-in** chứa công tắc ứng dụng xác thực và hai công tắc chủ doanh nghiệp. Huy
-hiệu "Not enforced yet" đánh dấu các giá trị đã lưu nhưng chưa được dùng.
+(mặc định 14, tối đa 30). Mục **Staff sign-in** chứa công tắc ứng dụng xác thực và hai công tắc chủ doanh nghiệp. Các
+giá trị đã lưu nhưng chưa được dùng có ghi "Not enforced yet" (Chưa áp dụng) và nằm trong nhóm đang đóng **Planned** (Dự kiến) ở cuối
+phần của chúng.
 
-**Group size bands** (Bậc cỡ đoàn, mục **Prices** (Giá)): các cỡ đoàn mà bảng giá tính tự động của một tour được tính
+**Per-person price for N travellers (private tour)** (Giá mỗi khách theo số khách (tour riêng), mục **Prices** (Giá);
+tức các bậc cỡ đoàn): các cỡ đoàn mà bảng giá tính tự động của một tour được tính
 cho, nhập dạng `1, 2, 3, 4, 5-7, 8-10, 11+` (giá trị ban đầu: các bậc 2, 4, 5-7 và 8-10 của chủ doanh nghiệp, thêm bậc
 3 riêng và một bậc mở từ 11). Mỗi bậc được tính giá cho đoàn nhỏ nhất của bậc, nên 4 khách đứng riêng trả mỗi người ít
 hơn so với trong bậc 3-4. Quy tắc: bắt đầu từ 1, không hở, không chồng, chỉ bậc cuối được kết thúc bằng `+`, tối đa 8
@@ -754,9 +794,8 @@ bậc.
   tay (C8) hiện đúng như đã nhập, nên hãy nhập giá tay theo mỗi người ở chung phòng đôi. Báo giá
   cho đại lý không dùng các bậc: nó tính giá cho đúng số khách của đoàn từ chi phí của tour, nên đoàn 6 khách có thể
   được báo thấp hơn dòng biểu giá bậc 5-7 (tính cho 5 khách).
-- Đoàn từ cỡ **Group quoted on request from** (Đoàn báo giá theo yêu cầu từ, giá trị ban đầu 9) trở lên vẫn được báo
-  giá theo yêu cầu, dù thuộc bậc nào. Biểu giá đại lý hiện mọi bậc chạm tới cỡ này là **On request** (8-10 và 11+ với
-  giá trị ban đầu), và **Booking conditions with AA** của đại lý cũng hiện cùng giá trị.
+- Không cỡ đoàn nào phải báo giá theo yêu cầu: tour AA là tour riêng, nên đoàn từ 9 khách trở lên có giá như mọi đoàn
+  khác. Một dòng biểu giá chỉ hiện **On request** khi giá nhập tay của nó là giá tạm.
 
 ### C11. Hạng đại lý, mức giảm và thẻ giá
 
