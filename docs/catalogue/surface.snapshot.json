@@ -257,6 +257,7 @@
    "route:admin_tenant_erasure",
    "route:admin_tenant_provision",
    "route:admin_tenant_subscription",
+   "route:admin_tour_options",
    "route:admin_tour_sync",
    "route:admin_tour_workspace",
    "route:admin_tours_missing",
