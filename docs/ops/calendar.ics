@@ -797,8 +797,8 @@ UID:oc-125@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-125 Read the first scheduled retention run of the guest trips\, 
- travellers and booking text windows
+SUMMARY:(done) OC-125 Read the first scheduled retention run of the guest t
+ rips\, travellers and booking text windows
 DESCRIPTION:OC-125 (deadline) · owner: agent · source: AA-1475\, tech lea
  d decision 28/12/2026 (S326)\; docs/ops/job-kinds.md\nThe daily runs start
   in count-only mode (19:00 UTC booking\, 19:30 UTC trip planner). Read eac
@@ -806,12 +806,6 @@ DESCRIPTION:OC-125 (deadline) · owner: agent · source: AA-1475\, tech lea
  ds the tech lead's yes on its counts\; the guest trips had their first app
  roved one on 28/12/2026.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-125 Read the first scheduled retention run of the guest trip
- s\, travellers and booking text windows
-TRIGGER:-P1D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-121@ops-calendar.aa-ecosys

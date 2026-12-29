@@ -985,6 +985,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1289](tripplanner-aa-booking/AA-1289.md) | [Booking] Codemod Booking text sizes to the Tailwind tokens | Done | 2026-12-27 | TripPlanner & AA-Booking |
 | [AA-1318](tripplanner-aa-booking/AA-1318.md) | [Booking] Rebuild the dashboard with NeedsYouNow and one ready-to-sell vocabulary | Done | 2026-12-08 | TripPlanner & AA-Booking |
 | [AA-1319](tripplanner-aa-booking/AA-1319.md) | [Booking] Add a next-step action and bulk supplier requests to the B2B case workspace | Done | 2026-12-28 | TripPlanner & AA-Booking |
+| [AA-1320](tripplanner-aa-booking/AA-1320.md) | [Booking] Rebuild pricing policy as a settings page with typed editors | Done | 2026-12-29 | TripPlanner & AA-Booking |
 | [AA-1321](tripplanner-aa-booking/AA-1321.md) | [Booking] Add an agency billing work queue and an invoice document page | Done | 2026-12-28 | TripPlanner & AA-Booking |
 | [AA-1322](tripplanner-aa-booking/AA-1322.md) | [Booking] Build a B2B desk inbox for what agencies wait on | Done | 2026-12-08 | TripPlanner & AA-Booking |
 | [AA-1323](tripplanner-aa-booking/AA-1323.md) | [Booking] Add a departures capacity timeline and a trip-checks readiness board | Done | 2026-12-09 | TripPlanner & AA-Booking |
@@ -1048,6 +1049,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1479](tripplanner-aa-booking/AA-1479.md) | [Booking Security] Per-agency row-level security on the Booking tables that carry an agency key | Done | 2026-12-26 | TripPlanner & AA-Booking |
 | [AA-1483](tripplanner-aa-booking/AA-1483.md) | [Booking] Agency tariff read keeps getting slower — find the cause and bring it back under 100 ms | Done | 2026-12-26 | TripPlanner & AA-Booking |
 | [AA-1485](tripplanner-aa-booking/AA-1485.md) | [TripPlanner] Limit the planning chat on an agency's planner to the tours that agency sells | Done | 2026-12-28 | TripPlanner & AA-Booking |
+| [AA-1486](tripplanner-aa-booking/AA-1486.md) | [Agency] Four gaps before the first agency — default price option, logo and intro, cancellation tiers, hosted tour page | Done | 2026-12-29 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |

@@ -127,7 +127,7 @@ Calendar version 1, updated 2026-12-15: **89 lines** (16 recurring, 54 deadline,
 | OC-119 | deadline | Read the GuardDuty usage and cost of the first week on the Dev account | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-120 | deadline | Check the TripPlanner chat cassette retention job ran and close the chat record issue | from 2026-12-29, due 2026-12-29 | agent | `docs/audits/2026-12-23-S320-session/state-snapshot.md` | session | 2026-12-23 |
 | OC-124 | deadline | Move the image library of the content app back to its official release | from 2027-01-02, due 2027-01-09 | agent | — | session | — |
-| OC-125 | deadline | Read the first scheduled retention run of the guest trips, travellers and booking text windows | from 2026-12-29, due 2026-12-31 | agent | — | session | — |
+| OC-125 | deadline | Read the first scheduled retention run of the guest trips, travellers and booking text windows | from 2026-12-29, due 2026-12-31 | agent | — | session | 2026-12-29 |
 | OC-121 | deadline | Read the first-week cost of AI gateway tracing on Dev and propose the prod setting | from 2026-12-16, due 2026-12-16 | agent | `docs/audits/2026-12-16-S314-cost-reads/README.md` | session | 2026-12-16 |
 | OC-060 | deadline | Trial security scans: export counts by severity, confirm the four auto-offs ran, bill is 0 USD | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
 | OC-061 | deadline | Read and triage the first scheduled weekly Prowler scan | due 2026-11-29 | agent | `docs/audits/2026-11-29-S298-session/ops-checks.md` | session | 2026-11-29 |
