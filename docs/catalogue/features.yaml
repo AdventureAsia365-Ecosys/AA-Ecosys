@@ -1065,11 +1065,11 @@ features:
     module: admin
     name: Cross-app counts for the other apps' Today
     name_vi: Số đếm liên ứng dụng cho trang Today của các ứng dụng khác
-    summary_vi: "Booking cho trang Today của CIS và CRM biết bao nhiêu việc trong Booking đang chờ một người, đếm đúng như dải Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập CIS admin và staff CRM. Quản trị viên bật, tắt và đặt giới hạn ở Cài đặt > Chung; mỗi thay đổi ghi vào nhật ký kiểm toán."
-    summary: Booking tells the CIS and CRM Today pages how many Booking items wait for a person, counted exactly as on their My work band. Counts only, never names, money, ids or text; only the CIS admin and CRM staff sign-in is accepted. An administrator switches it and sets its limits on Settings > General; every change is in the audit log.
+    summary_vi: "Booking cho trang Today của CIS và CRM biết bao nhiêu việc trong Booking đang chờ một người, đếm đúng như dải Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập CIS admin và staff CRM. Quản trị viên bật, tắt và đặt giới hạn ở Cài đặt > Chung; mỗi thay đổi ghi vào nhật ký kiểm toán. Booking cũng hỏi được CIS xem ở đó có việc gì đang chờ chính người đang đăng nhập, bằng đăng nhập của họ; chưa trang nào hiển thị."
+    summary: Booking tells the CIS and CRM Today pages how many Booking items wait for a person, counted exactly as on their My work band. Counts only, never names, money, ids or text; only the CIS admin and CRM staff sign-in is accepted. An administrator switches it and sets its limits on Settings > General; every change is in the audit log. Booking can also ask CIS what waits for the signed-in person there, with that person's own sign-in; no page shows it yet.
     roles: [booking-admin]
     status: beta
-    surface: ["route:workqueue", "route:workqueue_settings"]
+    surface: ["route:today_peers", "route:workqueue", "route:workqueue_settings"]
     depends_on: [INF-F001, BK-F001]
     owner: tech_lead
 

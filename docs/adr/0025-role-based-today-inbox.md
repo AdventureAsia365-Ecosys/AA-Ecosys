@@ -298,9 +298,10 @@ URL.
   and every serve route **refuses** (`403 scope_refused`) any token whose `scope` contains
   `aws.cognito.signin.user.admin`. This also covers a step-up token that reaches the API by mistake.
 - The token travels as one request-scoped value with its cache key, never in a module or global holder. https only,
-  `follow_redirects=False`, only `Authorization` and `Accept` headers, never logged, never in a URL. Sentry's httpx
-  integration would add `sentry-trace` and `baggage` to outbound calls: each app sets `trace_propagation_targets` so
-  that the peer origins are excluded, and the header test asserts exactly `Authorization` and `Accept`.
+  `follow_redirects=False`, only `Authorization`, `Accept` and a constant `User-Agent` (see the Note 29/12/2026 on the
+  relay headers), never logged, never in a URL. Sentry's httpx integration would add `sentry-trace` and `baggage` to
+  outbound calls: each app sets `trace_propagation_targets` so that the peer origins are excluded, and the header test
+  asserts exactly those three.
 - Each serve route has its **own verifier instance** with the exact pairs above. Peer clients are never added to the
   app's staff issuers; tests prove it. A configured peer client id equal to a staff client id fails closed (503), as
   in the CIS learn identity.
@@ -492,8 +493,8 @@ Each serve or relay PR carries the tests for its side; the review before merge c
    unknown in CIS) gets `200 access: none`, no `route_guard_missing_group` log and no refusal metric; a bad signature
    still gets 401. CIS returns `none` (not `link_required`) for a never-linked admin.
 9. **No writes:** the connection spy over every connection of a serve request fails on any write statement.
-10. **Outbound headers:** with Sentry initialised and tracing on, the MockTransport sees exactly `Authorization` and
-    `Accept` on peer calls (no `sentry-trace`, no `baggage`).
+10. **Outbound headers:** with Sentry initialised and tracing on, the MockTransport sees exactly `Authorization`,
+    `Accept` and the constant `User-Agent` on peer calls (no `sentry-trace`, no `baggage`).
 11. **Logs:** the log-capture test runs on the receiving side as well as on the relay: no JWT, no `@`, no display
     name.
 12. **Switches:** off takes effect on the next request with one action; a non-admin cannot turn an edge on; out-of-range
@@ -847,13 +848,24 @@ What it settles, and what stays open:
 
 - **CRM staff Today API (AA-1340, slice 6).** `GET /crm/staff/v1/today` is live on Dev (Partner PR 646, contract
   `crm.staff_today.v1`). It answers counts, times and links per group (`crm-ops`, `crm-support`), with no agency name,
-  trip or person, and writes no audit event. The web page is a separate PR.
+  trip or person, and writes no audit event. The web page is live since AA-Partner PR 648.
 - **Still open under AA-1389:** the CRM block of `workqueue.registry.v1.json` is empty, so
   `GET /crm/workqueue/v1/counts` still answers `queues: []`. The registry keys and their mapping per group (6.4) are
   not built, so the CIS and Booking Today still show no CRM counts.
 - **Booking BRIDGE (6.3, threat T4, test 4 of 6.9).** Booking refuses bridge tokens since 06/11/2026 (ADR 0006a A13),
   and AA-1054 deleted the BRIDGE config (Booking PR 568). The `forbid_aud` slice therefore has no BRIDGE exception to
   keep: that half of test 4 becomes "a bridge-style token gets 401". The rest of 6.3 and of test 4 stands.
+
+### Note 29/12/2026 (S327): the relay headers include a constant User-Agent
+
+- **What changed (6.3, test 10 of 6.9).** Both said "only `Authorization` and `Accept`". A relay now also sends one
+  constant `User-Agent`, for Booking `aa-booking-relay`. It carries no version, person or environment.
+- **Why.** The web ACL on the CIS API Gateway stage enforces `AWSManagedRulesCommonRuleSet`. Its sub-rule
+  `NoUserAgent_HEADER` answers 403 at the edge to a request without that header, so CIS never sees the call and every
+  person reads `unavailable`. Checked live: no user agent gives the WAF's 403, any user agent gives the app's 401.
+- **The CIS and CRM relays** follow the same rule, each with its own constant. The WAF rule is not weakened.
+- **Unit tests cannot see this** (MockTransport has no web ACL): each relay is checked after deploy with one real load
+  that logs status 200.
 
 Refs:
 
