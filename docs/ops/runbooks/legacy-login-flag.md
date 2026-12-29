@@ -36,8 +36,9 @@ lead edits it by hand (Terraform in VSCode). Agents do not write commands that s
   S2 the rule was the reverse (on unless explicitly off).
 - It gates the CIS UI password form, the BFF route `/api/auth/login` (404 when off) and the HS256 path of
   `/auth/verify-admin`.
-- It does **not** gate `/auth/admin-login` or `/auth/booking-token`: Booking staff still sign in through them until
-  AA-680 (Phase 2).
+- It does **not** gate `/auth/admin-login`, which is still in the CIS API. Booking no longer signs in through CIS:
+  `/auth/booking-token` is removed (404) since AA-911 (06/11/2026, ADR 0006a A13), and the Booking code that accepted
+  its token was deleted on 29/12/2026 (AA-1054).
 - It is read in two places: the BFF (the `aa-cis-dev-admin` ECS task definition, AA-CIS-Infra
   `modules/environment/staff_web.tf`; not set, so off) and the API (the api task definition; not set, so off).
 - History: S1 turned off only the Production BFF on Vercel (the tech lead's call N5); S2 flipped the code default once
@@ -107,7 +108,8 @@ lead edits it by hand (Terraform in VSCode). Agents do not write commands that s
 - Production host `aa-cis.lumiguides.it.com` (ECS `aa-cis-dev-admin`): password route 404, Cognito sign-in works.
   There is no Preview host since the AA-911 Vercel retirement (S272), so there is no second host to check.
 - Pull-request builds run no staff sign-in: CIS `Visual (next start)` covers the public pages and the kit gallery only.
-- AA-Booking: unaffected (`/auth/admin-login` and `/auth/booking-token` are not gated, until AA-911 P6b).
+- AA-Booking: unaffected. Its staff sign in with Cognito WORKFORCE only; the CIS password path to Booking is gone (AA-911,
+  AA-1054).
 
 ## Roll back or abort
 

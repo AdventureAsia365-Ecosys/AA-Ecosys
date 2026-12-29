@@ -1571,7 +1571,9 @@ A11 Preview design as the way staff sign in outside Production.
   CIS routes removed -> staff rows script -> secret deletion.
 - **Still open (A10 family):** the E2E mailbox exceptions stay until go-live, as decided in S265.
 - **Follow-up:** the Booking endpoint tests still sign in with a test-only bridge issuer; moving them to WORKFORCE
-  tokens lets the bridge profile code be deleted.
+  tokens lets the bridge profile code be deleted. **Done 29/12/2026 (S327, AA-1054):** the endpoint tests sign in with
+  WORKFORCE tokens and the bridge login code is deleted from the Booking API (Booking PR 568, live on Dev). A
+  bridge-style token is still 401. The shared verifier module keeps its generic `aud` profile.
 - **Closing line (07/11/2026, S272, Vercel retirement; root runbook `staff-web-ecs-cutover.md` section 4):** the
   apex points at the shared ALB; the Vercel projects `aa-cis-frontend` and `aa-booking-admin`, their deploy workflows,
   the Preview hosts `aa-cis-preview.` / `booking-preview.`, the WORKFORCE clients `cis-admin-preview` /

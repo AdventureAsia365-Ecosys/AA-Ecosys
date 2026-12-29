@@ -20,6 +20,8 @@
   - O1 (staff identity) is replaced by [ADR 0006](0006-ecosystem-identity.md) / [0006a](0006a-identity-phase1-amendments.md):
     Booking verifies Cognito WORKFORCE access tokens of the `booking-staff` and `breakglass` clients and takes the
     role from the `booking-*` groups. It still accepts the CIS bridge token during the transition (AA-911 P6b).
+    **Note 29/12/2026:** no longer true. Booking refuses the bridge token since 06/11/2026 (AA-911, ADR 0006a A13),
+    and the bridge login code is deleted (AA-1054, Booking PR 568).
   - Decisions 4 and 8: Booking has jobs (`booking.job`, kinds `bk_*`). The worker loop runs inside the API task as
     one lifespan background task, not as a separate worker service. Deploy Dev calls the Booking deploy gate
     (`GET /booking/ops/deploy-gate`), which since AA-993 G5 blocks only on the retention kinds.

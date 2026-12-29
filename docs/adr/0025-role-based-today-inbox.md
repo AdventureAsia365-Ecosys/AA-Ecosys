@@ -322,6 +322,7 @@ binding (ADR 0006 rule 10): a WORKFORCE resource server `https://workqueue.<zone
 - **Every full staff route class refuses any token that carries an `aud` claim** (`forbid_aud`, a new per-`IssuerConfig`
   rule in the byte-identical shared verifier, CIS canonical copy first). The rule is set per `IssuerConfig`, so
   Booking's BRIDGE config (`audience_claim = "aud"`) keeps working.
+  **Note 29/12/2026:** the BRIDGE config no longer exists; see the note of that date at the end.
 - **Rollout order (mandatory).** Today the verifier ignores `aud` for the Cognito profile (`verify_aud=False` when
   `audience_claim == "client_id"`), and a narrow token keeps `client_id` = `cis-admin` / `booking-staff` /
   `crm-staff`: without `forbid_aud`, every full staff route in all four verifier copies would accept a narrow token
@@ -479,6 +480,7 @@ Each serve or relay PR carries the tests for its side; the review before merge c
 4. **`forbid_aud`:** in all four verifier copies a token with an `aud` claim gets 401 on every full staff route class;
    Booking BRIDGE (`audience_claim = "aud"`) still accepts its tokens; the vendored-copy test proves the four copies
    are byte-identical. A live probe per app is run and linked before the Infra resource-server PR is applied.
+   **Note 29/12/2026:** the BRIDGE config no longer exists; see the note of that date at the end.
 5. **Relay token source:** with no verified token in the request state (only a raw `Authorization` header) the relay
    makes zero outbound calls; with a verified Principal of another client (e.g. `academy-web`, a preview client) it
    makes zero calls, whatever route it is mounted under.
@@ -839,6 +841,19 @@ What it settles, and what stays open:
   they are live.
 - **CRM queues** answer `[]` until the CRM staff Today (AA-1340, slice 6) has its counters; the per-group mapping of
   6.4 is built with them. Until then the CIS and Booking Today show no CRM counts, also for the tech lead.
+  **Note 29/12/2026:** the counters exist, the mapping does not; see the note below.
+
+### Note 29/12/2026 (S327): the CRM staff counters exist; the Booking bridge config is gone
+
+- **CRM staff Today API (AA-1340, slice 6).** `GET /crm/staff/v1/today` is live on Dev (Partner PR 646, contract
+  `crm.staff_today.v1`). It answers counts, times and links per group (`crm-ops`, `crm-support`), with no agency name,
+  trip or person, and writes no audit event. The web page is a separate PR.
+- **Still open under AA-1389:** the CRM block of `workqueue.registry.v1.json` is empty, so
+  `GET /crm/workqueue/v1/counts` still answers `queues: []`. The registry keys and their mapping per group (6.4) are
+  not built, so the CIS and Booking Today still show no CRM counts.
+- **Booking BRIDGE (6.3, threat T4, test 4 of 6.9).** Booking refuses bridge tokens since 06/11/2026 (ADR 0006a A13),
+  and AA-1054 deleted the BRIDGE config (Booking PR 568). The `forbid_aud` slice therefore has no BRIDGE exception to
+  keep: that half of test 4 becomes "a bridge-style token gets 401". The rest of 6.3 and of test 4 stands.
 
 Refs:
 

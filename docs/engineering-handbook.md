@@ -842,7 +842,7 @@ decision: **quote the monthly cost before applying any new AWS service or resour
 | U-13 | Redis AUTH/TLS/at-rest + flag read-failure alarm | Tenant | Open (quote first) | AA-874 | ~0 | Agent + tech lead |
 | U-19 | API edge: login rate limit, WAF and throttles, docs gate, CORS, headers | Tenant | Open | AA-876 | ~0-2 | Agent + tech lead |
 | U-23 | Legal pack proposal for the business owner, `/privacy`, `/terms`, AI clause | Tenant | Open | AA-886, AA-820 | 0 | Agent + business owner |
-| U-27 | Staff RBAC + Cognito Phase 1 cutover | Tenant | In progress (S255): CIS cut over (legacy login off, AA-816 S2); Booking still accepts the CIS bridge token | AA-816, AA-703 | 0 | Agent + tech lead |
+| U-27 | Staff RBAC + Cognito Phase 1 cutover | Tenant | In progress (S255): CIS cut over (legacy login off, AA-816 S2); Booking accepts Cognito only (CIS bridge token refused since S271, its login code deleted in S327, AA-1054) | AA-816, AA-703 | 0 | Agent + tech lead |
 | U-33 | X1 role split chain (owner roles, `db_migrator`, CIS runtime role) | Tenant | Live through S21 (S255): `cis_owner` owns the CIS schemas since CIS 245, `cis_app` is the CIS runtime login | AA-852, AA-860 | 0 | Agent |
 | AA-898 | `/admin/docs` reader page (allowlist, owner-only security pages) | Tenant | Live (S255) | AA-898 | ~0.01 | Agent |
 | U-28 | CI gate parity, TripPlanner Lambda deploy after CI, TripPlanner migration replay | Tenant | Open | AA-879; migration replay AA-849 | 0 | Agent |
