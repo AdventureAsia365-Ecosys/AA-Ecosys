@@ -97,7 +97,6 @@
    "route:workqueue_settings"
   ],
   "cis": [
-   "page:/",
    "page:/admin/aa-content",
    "page:/admin/ai-gateway",
    "page:/admin/api-docs",
