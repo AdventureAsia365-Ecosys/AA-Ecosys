@@ -88,7 +88,7 @@ features:
     summary: Staff sign in with the company account, move around with the sidebar and the command palette, and search across tours, tenants and pages; a read-only session sees no write buttons.
     roles: [admin, content, content_lead, tenant_qa, customer_success, support, finance, ai_ops, viewer]
     status: live
-    surface: ["page:/", "page:/login", "page:/security", "page:/admin/platform", "page:/admin/notifications", "route:admin_search", "route:admin_session", "route:auth_staff_security"]
+    surface: ["page:/login", "page:/security", "page:/admin/platform", "page:/admin/notifications", "route:admin_search", "route:admin_session", "route:auth_staff_security"]
     owner: tech_lead
   - id: CIS-F002
     app: cis
