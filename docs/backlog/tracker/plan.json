@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-28",
- "synced_at": "2026-12-28T14:04Z",
- "session": "S326",
- "next_session": "S327",
+ "updated": "2026-12-29",
+ "synced_at": "2026-12-29T13:38Z",
+ "session": "S327",
+ "next_session": "S328",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -797,9 +797,46 @@
    "who": "Tech lead",
    "issue": "AA-1182",
    "text": "Mở 27/12. 5 quyết định mở của buổi đổi khoá (GL-06), đều có mặc định trong kịch bản đổi khoá; trong lúc chờ: dùng mặc định, đổi khoá chờ ngày pilot"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1487",
+   "text": "Mở 29/12. 5 quyết định của ADR 0027; trong lúc chờ: ADR để Proposed, chưa code gì dựa vào nó"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-704",
+   "text": "Mở 29/12. Duyệt số đếm của lần dọn câu hỏi trợ lý đầu tiên trước khi xoá thật; trong lúc chờ: job chỉ đếm, trợ lý tắt"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1488",
+   "text": "Mở 29/12. Sau khi xong AA-1490, 1491, 1492, 1493: duyệt số đếm và chi phí viết lại của Lào; trong lúc chờ: không nhập tour nào"
   }
  ],
  "log": [
+  {
+   "session": "S327",
+   "date": "29/12/2026",
+   "closed": [
+    "AA-1320",
+    "AA-1486"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1488",
+    "AA-1489",
+    "AA-1490",
+    "AA-1491",
+    "AA-1492",
+    "AA-1493",
+    "AA-1494"
+   ],
+   "reopened": [],
+   "notes": [
+    "S327: chính sách giá và mùa giá ở Booking xong (AA-1320); trang lên lịch trình mang logo, lời giới thiệu và phần viết của đại lý (AA-1486); trang Hôm nay ở CIS và CRM, trang trạng thái 3 tab; trợ lý AI lát 3 (đang tắt); so file 1.222 tour KAN-102 với CIS: 47 trùng, khoảng 1.119 mới, chưa nhập; nhập tour giữ mọi dòng giống tour cũ chờ người quyết định (AA-1488 PR 1), mở AA-1490..1494; 76 PR (49 của agent), 2 issue Done; 6 comment Jira. Còn: bốn issue phải xong trước khi nhập tour thật"
+   ]
+  },
   {
    "session": "S326",
    "date": "28/12/2026",
@@ -3133,13 +3170,13 @@
   {
    "id": "AA-1158",
    "title": "[Booking + Infra] Approval rules for a three-person team, business-owner self-approval, supplier profile and bank-detail controls",
-   "status": "In Review",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "tpbk",
    "milestone": "M-PILOT",
-   "session": "S326",
+   "session": "unscheduled",
    "size": "L",
-   "next": "S326: Chờ chủ doanh nghiệp tự duyệt lần đầu.",
+   "next": "Chờ chủ doanh nghiệp tự duyệt lần đầu (về Backlog 29/12)",
    "needs": "Chủ DN: tự duyệt 1 lần trên tài khoản của chị (cần TOTP); khoá chi trả 24 giờ đã chứng minh 25/12"
   },
   {
@@ -3161,9 +3198,9 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S326",
+   "session": "S327",
    "size": "M",
-   "next": "S326: chuẩn bị quyền thêm/khoá tài khoản nhân viên cho chủ doanh nghiệp và trang chạy không cần agent",
+   "next": "S327: dòng access register, sửa tài liệu, mail nhận cảnh báo của chủ doanh nghiệp",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3187,7 +3224,7 @@
    "milestone": "M5",
    "session": "S327",
    "size": "M",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan) · chỉ phần gỡ code bridge cũ",
+   "next": "S327: chỉ gỡ code đăng nhập cũ của Booking",
    "needs": "Trigger: ngày pilot (chủ DN)"
   },
   {
@@ -3229,13 +3266,13 @@
   {
    "id": "AA-704",
    "title": "[ASSISTANT] In-app AI assistant for admin + tenant — answers questions about the system and the user's own data",
-   "status": "In Review",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "core",
    "milestone": "parked",
    "session": "S327",
    "size": "L",
-   "next": "lát 3, bắt đầu từ job xoá",
+   "next": "S327: lát 3: job xoá hội thoại, trang theo dõi; vẫn tắt",
    "needs": ""
   },
   {
@@ -3403,7 +3440,7 @@
    "milestone": "later",
    "session": "S327",
    "size": "",
-   "next": "lane bộ giao diện chung, kèm sắp xếp cột bằng bàn phím",
+   "next": "S327: ô chọn tour, chọn tất cả trên điện thoại, sắp xếp cột bằng bàn phím",
    "needs": ""
   },
   {
@@ -3439,7 +3476,7 @@
    "milestone": "later",
    "session": "S327",
    "size": "",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: bảng lệnh chung",
    "needs": ""
   },
   {
@@ -3451,7 +3488,7 @@
    "milestone": "later",
    "session": "S327",
    "size": "",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: danh sách phím tắt",
    "needs": ""
   },
   {
@@ -3493,13 +3530,13 @@
   {
    "id": "AA-1300",
    "title": "[CIS] Split Ecosystem status into three tabs and open App health as a drawer",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S326",
+   "session": "S327",
    "size": "",
-   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: địa chỉ gốc CIS vào thẳng trang của vai trò",
    "needs": ""
   },
   {
@@ -3508,18 +3545,6 @@
    "status": "Backlog",
    "priority": "Low",
    "project": "portal",
-   "milestone": "later",
-   "session": "S326",
-   "size": "",
-   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1320",
-   "title": "[Booking] Rebuild pricing policy as a settings page with typed editors",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "tpbk",
    "milestone": "later",
    "session": "S326",
    "size": "",
@@ -3541,37 +3566,37 @@
   {
    "id": "AA-1336",
    "title": "[CRM] Build a Data and privacy hub with quiet access log defaults",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
    "session": "S327",
    "size": "",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: trang Dữ liệu và quyền riêng tư, xoá và chặn mail lạ",
    "needs": ""
   },
   {
    "id": "AA-1340",
    "title": "[CRM] Give the staff console a Today page, named ops queue and local times",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Low",
    "project": "crm",
    "milestone": "later",
-   "session": "S326",
+   "session": "S327",
    "size": "",
-   "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: tên thay mã, giờ theo múi giờ người xem",
    "needs": ""
   },
   {
    "id": "AA-1346",
    "title": "[TripPlanner + Partner] Build a legal centre layout with a generated AI section",
-   "status": "In Progress",
+   "status": "Backlog",
    "priority": "Low",
    "project": "tpbk",
    "milestone": "M-R7",
-   "session": "S326",
+   "session": "unscheduled",
    "size": "",
-   "next": "S326: 13 điểm lời văn pháp lý chờ tech lead và luật sư.",
+   "next": "Chờ tech lead và luật sư: 13 điểm câu chữ pháp lý (về Backlog 29/12)",
    "needs": ""
   },
   {
@@ -3601,13 +3626,13 @@
   {
    "id": "AA-1390",
    "title": "[UI kit + apps] Cross-app open-items counts, phase B: rows on each Today and an app switcher",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
    "session": "S327",
    "size": "",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "next": "S327: migration bk-113: công tắc và giới hạn hàng chờ trong cài đặt",
    "needs": "cần xếp slot"
   },
   {
@@ -3617,46 +3642,118 @@
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S326",
+   "session": "S328",
    "size": "XS",
-   "next": "S326: giữ lượt E2E theo lịch khỏi bị huỷ khi xếp hàng; smoke deploy và phép đo UX không đăng nhập studio cùng lúc; đọc lượt 28/12",
+   "next": "đọc lượt E2E 30/12 và 31/12",
    "needs": ""
   },
   {
    "id": "AA-1482",
    "title": "[CIS SKU] New SKU format from 12/2026 (country, day-1 Amadeus code, year 26, order): renumber, import and photo match",
-   "status": "In Progress",
+   "status": "Backlog",
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S326",
+   "session": "unscheduled",
    "size": "",
-   "next": "S326: Chờ chủ doanh nghiệp trả lời quy tắc SKU.",
-   "needs": ""
-  },
-  {
-   "id": "AA-1486",
-   "title": "[Agency] Four gaps before the first agency — default price option, logo and intro, cancellation tiers, hosted tour page",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "tpbk",
-   "milestone": "later",
-   "session": "S327",
-   "size": "M",
-   "next": "mục 2 và 4",
+   "next": "Chờ chủ doanh nghiệp trả lời quy tắc SKU (về Backlog 29/12)",
    "needs": ""
   },
   {
    "id": "AA-1487",
    "title": "[ASSISTANT] Staff assistant in CIS and Booking",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
    "session": "S327",
    "size": "L",
-   "next": "Sau AA-704 và AA-1485: viết ADR trước, rồi hỏi hướng dẫn, rồi công cụ chỉ đọc",
+   "next": "S327: chỉ viết ADR, sau AA-704",
    "needs": ""
+  },
+  {
+   "id": "AA-1488",
+   "title": "[CIS import] Load the 2027 supplier trips — close the import gaps, Laos pilot, then the other 17 countries",
+   "status": "In Progress",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S327",
+   "size": "M",
+   "next": "Đang sửa lỗ hổng nhập tour (PR 1: tour trùng vào hàng chờ duyệt, nhập từng nước), rồi PR 2 giá nội bộ + liên hệ, PR 3 cảnh báo SKU; sau đó đếm thử Lào",
+   "needs": "Tech lead: duyệt chi phí viết lại; chị Thư: lịch trình còn thiếu"
+  },
+  {
+   "id": "AA-1489",
+   "title": "[Booking suppliers] Load the 2026 trade-fair supplier list — address and payment columns, safer checks, then the import",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "tpbk",
+   "milestone": "later",
+   "session": "S328",
+   "size": "S",
+   "next": "thêm cột, đếm lại",
+   "needs": "Tech lead: duyệt trước khi nhập thật"
+  },
+  {
+   "id": "AA-1490",
+   "title": "[CIS import] Hold rows that are not ready and show every problem before Save",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S328",
+   "size": "M",
+   "next": "Giữ lại dòng thiếu lịch trình, cảnh báo giá nội bộ, liên hệ, SKU, cưỡi voi trước khi lưu",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1491",
+   "title": "[CIS import] Duplicate Review finds the right old tour and replaces many at once",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S328",
+   "size": "M",
+   "next": "Duplicate Review: chọn đúng tour cũ, thay nhiều tour một lần, bắt cả tour đã xoá",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1492",
+   "title": "[CIS content safety] Net prices, supplier names and contacts never leave CIS",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S328",
+   "size": "M",
+   "next": "Chặn giá nội bộ, tên nhà cung cấp, liên hệ sang Booking, bài viết và trang công khai",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1493",
+   "title": "[CIS lifecycle] Replace carries everything that belongs to the tour, and agency copies are told",
+   "status": "Backlog",
+   "priority": "High",
+   "project": "core",
+   "milestone": "later",
+   "session": "S328",
+   "size": "M",
+   "next": "Thay tour giữ nhà cung cấp, ảnh, SKU; báo cho bản riêng của đại lý",
+   "needs": "cần xếp slot"
+  },
+  {
+   "id": "AA-1494",
+   "title": "[CIS import] Import history: a report to download and undo of one import",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "core",
+   "milestone": "later",
+   "session": "S328",
+   "size": "M",
+   "next": "Lịch sử nhập: tải báo cáo, hoàn tác một lần nhập (trước nước đầu tiên sau Lào)",
+   "needs": "cần xếp slot"
   }
  ]
 }
