@@ -31,6 +31,19 @@ Nghiệp là người duy nhất đọc và duyệt. Mọi thứ đưa tới anh
 - Buổi với chủ doanh nghiệp (G4): gom mọi việc cần chị vào một buổi ~90 phút có kịch bản + link bấm sẵn; tech lead tự
   báo tuần, agent không nhắc lịch.
 
+## Bước phải có người bấm trên giao diện → giao phiên Pro (tech lead S323, S325, S328)
+
+- Mọi bước cần người thật bấm trên giao diện (duyệt, đổi cài đặt, xác nhận, đăng nhập một trang) → **giao phiên Pro**
+  (`<ngày>_S<nn>_pro`, tìm bằng ListAgents, gửi bằng SendMessage). Tech lead đăng nhập và duyệt **ở phiên đó**.
+  **Không gửi link hay các bước bấm cho anh trong phiên AA**, kể cả khi anh vừa đồng ý việc đó ở đây.
+- Áp dụng cả khi app từ chối tài khoản thử vì cố ý đòi người thật (vd. 403 `e2e_read_only`). Không đi vòng qua database.
+- Tin gửi Pro: trang, tài khoản / vai trò, đúng thay đổi cần bấm, chữ lý do để dán, kết quả mong đợi, cách hoàn tác, anh
+  đã đồng ý nội dung hay chưa. Không gửi mật khẩu, mã TOTP, token.
+- Pro báo xong → agent tự đọc lại giá trị trên hệ thống rồi mới ghi là xong. Không tìm thấy phiên Pro → nói một câu là
+  cần mở phiên Pro, làm tiếp việc khác.
+- Lệnh của chính agent bị lớp kiểm quyền chặn thì không giao Pro làm thay: báo tech lead.
+- Quyết định (chọn A/B) vẫn hỏi ở phiên AA bằng câu hỏi bấm chọn.
+
 ## Agenda chủ doanh nghiệp (tech lead S310)
 
 - Câu hỏi cho chủ doanh nghiệp **không đi qua Jira nữa** (S310: 47 lần @mention trong 14 ngày, 0 trả lời). Câu hỏi vào
