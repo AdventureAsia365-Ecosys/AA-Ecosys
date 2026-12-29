@@ -97,7 +97,7 @@ tảng CRM.
 | Vai trò tuỳ biến Booking | Booking **Roles** |
 | Đại lý: mời chủ đại lý đầu tiên, khoá hoặc mở khoá, khôi phục chủ đại lý, job CRM lỗi | CIS **Tenants › Agencies (CRM)** |
 | Duyệt giá, mùa, stop-sale, allotment | Booking **Approvals** (có cùng Today); hôm nay là dải **To approve or pay** trên Dashboard của Booking và các trang giá, mùa, stop-sale |
-| Bảng release và đường break-glass của CRM | Partner `/staff`, chỉ khi bạn tự thêm mình vào nhóm vận hành của nó. `/staff` là trang Today của nhân sự (có cùng Today): trang đếm việc đang chờ ở mọi đại lý và dẫn tới trang của từng mục |
+| Bảng release và đường break-glass của CRM | Partner `/staff`, chỉ khi bạn tự thêm mình vào nhóm vận hành của nó. `/staff` là trang Today của nhân sự: trang đếm việc đang chờ ở mọi đại lý và dẫn tới trang của từng mục |
 | Tình trạng TripPlanner | Thẻ TripPlanner ở CIS Overview và Web Vitals |
 
 ### Việc chỉ bạn duyệt

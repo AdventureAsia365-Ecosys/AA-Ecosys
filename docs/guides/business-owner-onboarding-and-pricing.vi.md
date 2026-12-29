@@ -703,10 +703,35 @@ người thứ hai.
 doanh nghiệp được duyệt khoảng mùa (low, high, peak, festive) và ngày lễ của mình, có đánh dấu. Khoảng ngừng bán và
 việc xoá luôn cần người thứ hai.
 
-**Các bước:** **New calendar** (Lịch mới; không cần duyệt, không đổi giá nào) → thêm một khoảng → **Propose**. **New
-holiday event** (Ngày lễ mới): một ngày lễ cho mỗi quốc gia, mã và năm. **Remove** (Xoá) → **Approve removal** (Duyệt
-xoá) hoặc **Keep it** (Giữ lại). Lịch của một tour được đề nghị từ tab **Versions** bằng **Ask for the change** (Gửi
-đề nghị).
+**Các bước:** **New calendar** (Lịch mới; không cần duyệt, không đổi giá nào) → thêm một khoảng → **Propose**.
+**Propose a holiday event** (Đề xuất ngày lễ): một ngày lễ cho mỗi quốc gia, mã và năm. **Remove** (Xoá) → **Approve
+removal** (Duyệt xoá) hoặc **Keep it** (Giữ lại). Lịch của một tour được đề nghị từ tab **Versions** bằng **Ask for the
+change** (Gửi đề nghị).
+
+**Xem cả năm trên trang Seasons.** Dải **Seasons over the year** (Mùa trong năm) vẽ mỗi lịch một thanh, xếp theo quốc
+gia, rồi tới **Supplier contracts** (Hợp đồng nhà cung cấp), rồi **Country not known** (Chưa rõ quốc gia). Dải này chỉ
+liệt kê các lịch có mùa khác mùa thấp, có khoảng ngừng bán hoặc theo một ngày lễ.
+
+- Chọn năm ở góc trên bên phải: năm trước, năm nay hoặc hai năm tới.
+- Các khoảng đó cũng được ghi bằng chữ dưới mỗi thanh. Khoảng ngừng bán hiện cả khi đang chờ duyệt.
+- **Festive dates missing for** (Chưa có ngày lễ hội cho năm) kèm một năm nêu tên ngày lễ chưa có ngày được duyệt trong
+  năm đó. Đường dẫn của nó mở **Holiday events** đúng quốc gia và năm.
+- Bấm tên một lịch để mở lịch đó. Lịch mở ra ở năm hiện tại.
+- Danh sách dưới dải giữ các lịch có khoảng, có thay đổi đang chờ hoặc có mùa mặc định khác mùa thấp. Các lịch còn lại
+  nằm trong nhóm đang đóng **Calendars with no ranges** (Lịch chưa có khoảng nào), lịch có nhiều tour nhất đứng trước.
+
+**Chép ngày lễ của năm trước.** Trên trang **Holiday events**:
+
+1. Bấm **Copy last year** (Chép năm trước). Chọn **Copy to year** (Chép sang năm; ban đầu là năm sau) và một quốc gia,
+   hoặc giữ **All countries** (Mọi quốc gia). Ngăn kéo liệt kê các ngày lễ đã duyệt của năm liền trước.
+2. Kiểm ngày của từng ngày lễ. Ngày chỉ được điền sẵn khi ngày lễ đó có cùng ngày trong hai năm gần nhất. Với các ngày
+   lễ khác, nhập **First day** (Ngày đầu) và **Last day** (Ngày cuối), hoặc chọn **Same days as last year** (Cùng ngày
+   như năm trước).
+3. Bỏ chọn những ngày lễ không cần. Ngày lễ có dấu **Already in** (Đã có trong năm) kèm năm đó không được gửi lại.
+4. Nhập một lý do chung cho mọi ngày lễ rồi gửi. Mỗi ngày lễ thành một đề nghị riêng, và chưa có gì thay đổi cho tới
+   khi người thứ hai duyệt.
+
+Nếu một ngày lễ chưa gửi được, đọc lý do trên dòng của nó rồi gửi lại: chỉ các ngày lễ chưa gửi mới được gửi đi.
 
 **Ảnh hưởng phía sau:** mức cộng cao điểm và mức cắt theo mùa trong giá, báo giá và giá đại lý. Ngày lễ rút ngắn hiệu
 lực báo giá. Khi lịch của tour chưa được đặt, mọi ngày đều tính giá mùa thấp.
@@ -723,16 +748,30 @@ cho phép. Nhờ tech lead duyệt những việc này.
 "Pricing lead" (Trưởng sản phẩm/giá: Admin, Product & operations), "Finance" (Kế toán: Admin, Finance),
 "Administrator" (Quản trị viên: chỉ Admin).
 
+**Tìm một tham số.** Tab **Parameters** hiện mỗi lần một phần.
+
+- Chọn phần trong danh sách bên trái. Trên màn hình hẹp, danh sách này là ô **Section** (Phần).
+- Các phần gồm **Quotes** (Báo giá), **Prices** (Giá), **Surcharges after confirmation** (Phụ thu sau xác nhận),
+  **Payments and currency** (Thanh toán và tiền tệ), **B2B holds** (Giữ chỗ B2B), **On-request desk** (Bàn xử lý yêu
+  cầu), **Traveller ages** (Độ tuổi khách), **Departures** (Ngày khởi hành), **Operations reminders** (Nhắc việc điều
+  hành), **Agency invoices** (Hoá đơn đại lý), **Rounding** (Làm tròn), **Data retention** (Lưu trữ dữ liệu), **Staff
+  sign-in** (Đăng nhập nhân viên), **Job checks** (Kiểm tra job) và **Hotel contracting** (Hợp đồng khách sạn).
+- Phần có bản nháp hoặc thay đổi đang chờ thì hiện số lượng, ví dụ "2 waiting" (2 đang chờ).
+- **Search parameters** (Tìm tham số) tìm trong mọi phần theo tên, mã, phần giải thích hoặc người duyệt. Chọn một phần
+  thì việc tìm kết thúc.
+- **Details** (Chi tiết) trên một dòng cho xem mã, người duyệt, phần giải thích đầy đủ và **History** (Lịch sử).
+
 **Các bước:** **Change** (Thay đổi) → giá trị mới → có hiệu lực từ (hôm nay hoặc muộn hơn) → lý do (bắt buộc, tối đa
-300 ký tự) → **Submit for approval** (Gửi duyệt). Người kia mở dòng và bấm **Approve** (Duyệt) hoặc **Reject** (Từ
-chối).
+300 ký tự) → **Submit for approval** (Gửi duyệt). Người kia bấm **Approve** (Duyệt) hoặc **Reject** (Từ chối) trong dải
+**Waiting for approval** (Đang chờ duyệt); dải này luôn nằm trên các phần, dù đang mở phần nào.
 
 **Ảnh hưởng phía sau:** thay đổi áp dụng từ ngày của nó, không bao giờ áp ngược, và chỉ cho báo giá, phiên bản và bảng
 giá đại lý mới. Duyệt sau khi ngày đó đã qua sẽ bị từ chối.
 
 Các tham số chính: hiệu lực báo giá, số giờ giữ chỗ, tuổi trẻ em và em bé, làm tròn theo tiền tệ, số ngày ngoại lệ bán
-(mặc định 14, tối đa 30). Mục **Staff sign-in** chứa công tắc ứng dụng xác thực và hai công tắc chủ doanh nghiệp. Huy
-hiệu "Not enforced yet" đánh dấu các giá trị đã lưu nhưng chưa được dùng.
+(mặc định 14, tối đa 30). Mục **Staff sign-in** chứa công tắc ứng dụng xác thực và hai công tắc chủ doanh nghiệp. Các
+giá trị đã lưu nhưng chưa được dùng có ghi "Not enforced yet" và nằm trong nhóm đang đóng **Planned** (Dự kiến) ở cuối
+phần của chúng.
 
 **Group size bands** (Bậc cỡ đoàn, mục **Prices** (Giá)): các cỡ đoàn mà bảng giá tính tự động của một tour được tính
 cho, nhập dạng `1, 2, 3, 4, 5-7, 8-10, 11+` (giá trị ban đầu: các bậc 2, 4, 5-7 và 8-10 của chủ doanh nghiệp, thêm bậc

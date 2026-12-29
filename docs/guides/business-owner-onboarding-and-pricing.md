@@ -681,9 +681,33 @@ TripPlanner (C16).
 approve their own season range (low, high, peak, festive) and holiday event, flagged. Stop-sale ranges and removals
 always need a second person.
 
-**Steps:** **New calendar** (no approval, changes no price) → add a range → **Propose**. **New holiday event**: one
-per country, code and year. **Remove** → **Approve removal** or **Keep it**. A tour's calendar is requested from its
-**Versions** tab with **Ask for the change**.
+**Steps:** **New calendar** (no approval, changes no price) → add a range → **Propose**. **Propose a holiday
+event**: one per country, code and year. **Remove** → **Approve removal** or **Keep it**. A tour's calendar is
+requested from its **Versions** tab with **Ask for the change**.
+
+**Read the year on Seasons.** The band **Seasons over the year** shows one bar per calendar, grouped by country, then
+**Supplier contracts**, then **Country not known**. It lists only calendars with a season other than low, a stop-sale
+or a holiday event to follow.
+
+- Choose the year at the top right: last year, this year or the next two.
+- The same ranges stand in words under each bar. A stop-sale shows also while it waits for approval.
+- **Festive dates missing for** a year names a holiday event without approved dates in that year. Its link opens
+  **Holiday events** for that country and year.
+- Click a calendar's name to open it. The calendar opens on the current year.
+- The list below the band keeps the calendars with a range, a waiting change or a default season other than low. The
+  others are in the closed group **Calendars with no ranges**, the ones with the most tours first.
+
+**Copy last year's holiday events.** On **Holiday events**:
+
+1. Click **Copy last year**. Choose **Copy to year** (next year at the start) and a country, or keep **All countries**.
+   The drawer lists the events approved for the year before.
+2. Check the days of each event. The days are filled in only when the event had the same days in the last two years.
+   For the others, enter **First day** and **Last day**, or tick **Same days as last year**.
+3. Untick the events you do not want. An event marked **Already in** the year is not sent again.
+4. Enter one reason for all events and submit. Each event becomes its own proposal, and nothing changes until a second
+   person approves it.
+
+If an event is not sent, read the reason on its row and submit again: only the events not sent yet go out.
 
 **Downstream:** peak uplift and season cuts in prices, quotes and agency prices. Festive dates shorten quote validity.
 Until a tour's calendar is set, every date is priced as low season.
@@ -698,15 +722,28 @@ although the rules allow it. Ask the tech lead to approve those.
 **Approval:** always two people. Never self-approved, so nobody changes the approval rules alone. Approver groups:
 "Pricing lead" (Admin, Product & operations), "Finance" (Admin, Finance), "Administrator" (Admin only).
 
+**Find a parameter.** The **Parameters** tab shows one section at a time.
+
+- Choose the section in the list on the left. On a narrow screen the list is the **Section** field.
+- The sections are **Quotes**, **Prices**, **Surcharges after confirmation**, **Payments and currency**, **B2B holds**,
+  **On-request desk**, **Traveller ages**, **Departures**, **Operations reminders**, **Agency invoices**, **Rounding**,
+  **Data retention**, **Staff sign-in**, **Job checks** and **Hotel contracting**.
+- A section with drafts or waiting changes shows their number, for example "2 waiting".
+- **Search parameters** looks through every section by name, key, explanation or approver. Choosing a section ends the
+  search.
+- **Details** on a row shows the key, the approver, the full explanation and **History**.
+
 **Steps:** **Change** → new value → takes effect on (today or later) → reason (required, up to 300 characters) →
-**Submit for approval**. The other person opens the row and clicks **Approve** or **Reject**.
+**Submit for approval**. The other person clicks **Approve** or **Reject** in the band **Waiting for approval**, which
+stays above the sections whichever one is open.
 
 **Downstream:** a change applies from its day, never backwards, and only to new quotes, versions and agency price
 lists. An approval after the day has passed is refused.
 
 Key parameters: quote validity, hold hours, child and infant ages, rounding by currency, sale-exception days (14 by
-default, 30 at most). Section **Staff sign-in** holds the authenticator switch and the two business-owner switches. A
-badge "Not enforced yet" marks values that are stored but not used.
+default, 30 at most). Section **Staff sign-in** holds the authenticator switch and the two business-owner switches.
+Values that are stored but not used yet are marked "Not enforced yet" and sit in the closed group **Planned** at the
+end of their section.
 
 **Group size bands** (section **Prices**): the group sizes a tour's computed price table is priced for, typed as
 `1, 2, 3, 4, 5-7, 8-10, 11+` (the starting value: the business owner's 2, 4, 5-7 and 8-10, with 3 on its own and an
