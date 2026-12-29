@@ -1,4 +1,4 @@
-# Nháp Jira S327 (29/12/2026) — chờ duyệt
+# Nháp Jira S327 (29/12/2026) — ĐÃ ĐĂNG 19:55, tech lead duyệt 29/12
 
 Quét Jira 29/12 18:50: hai việc mới của chị Thư (KAN-101, KAN-102), chưa có comment nào. Không tag ai.
 
@@ -79,3 +79,14 @@ Dạ chị, cập nhật TripPlanner ngày 29/12 (bản Dev):
 | CRM trang Hôm nay, tên, giờ | Partner #641, #648, #650, #651; live 244–298 ms |
 | Trợ lý đang tắt | Partner #640; live |
 | Logo, lời giới thiệu, trang tour của đại lý | CIS #2037, #2039, TripPlanner #399, Partner #643, #647; live |
+
+## Đã đăng
+
+| Issue | Comment |
+|---|---|
+| KAN-102 | 10920 |
+| KAN-101 | 10921 |
+| PR-36 | 10922 |
+| PR-25 | 10923 |
+| PR-26 | 10924 |
+| PR-24 | 10925 |
