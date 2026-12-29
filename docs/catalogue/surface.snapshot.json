@@ -455,6 +455,7 @@
    "route:staff",
    "route:staff_assistant",
    "route:staff_ops",
+   "route:staff_today",
    "route:studio_aa_prices",
    "route:studio_tripplanner",
    "route:support_access",

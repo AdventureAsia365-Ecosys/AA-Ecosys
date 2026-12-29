@@ -1423,7 +1423,7 @@ features:
     summary: AA staff open an agency the owner granted access to, and ground operations read the trips released to them.
     roles: [aa-staff]
     status: live
-    surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops"]
+    surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops", "route:staff_today"]
     depends_on: [INF-F001]
     conditions:
       settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes]
