@@ -1,0 +1,31 @@
+{
+  "contract": "catalog.http.v1",
+  "schema": "TenantTourText",
+  "expect": "invalid",
+  "why": "v1.8 (AA-1486): no status, score or check result crosses",
+  "payload": {
+    "tenant_id": "00000000-0000-4000-8000-0000000011a1",
+    "source_id": "la-mekong-slow-boat-3d",
+    "tour_id": "5b0c7d1e-2f3a-4b5c-8d6e-7f8091a2b3c4",
+    "title": "Slow Boat Days on the Mekong",
+    "subtitle": null,
+    "summary": "Three unhurried days on the river.",
+    "highlights": [
+      "Sunset over Pakbeng"
+    ],
+    "itinerary_text": "Day 1 — Houay Xai to Pakbeng\nBoard the boat after breakfast.",
+    "seo_title": null,
+    "seo_meta": null,
+    "country": "Laos",
+    "duration": "3 days",
+    "text_updated_at": "2026-12-20T03:00:00+00:00",
+    "ai": {
+      "ai_generated": true,
+      "generator": "Adventure Asia Content studio",
+      "model": null,
+      "generated_at": null,
+      "human_edited": true
+    },
+    "quality_score": 92
+  }
+}
