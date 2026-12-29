@@ -48,6 +48,7 @@ An amendment is a separate file `<nnnn>a-<slug>.md` and the amended ADR carries 
 | [0024](0024-contract-driven-b2b-policies.md) | Contract-driven B2B policies per DMC and per agency with Pricing > Policy as defaults; terms snapshot on each hold; DMC price hold with no gap for AA; traveller vouchers as the single data filter exception; amends 0023 (AA-1355) | Accepted 05/12/2026 (S305, tech lead) |
 | [0025](0025-role-based-today-inbox.md) | Role-based Today inbox across the apps (D5 IA by task): concept A with grafts from B and C, `open_items.v1` per app, cross-app counts only through `workqueue.counts.v1` (own WORKFORCE token, receiver re-checks, Phase B resource binding), business owner home in Booking, `content` role scope, agency stays content-first with tours and AA prices for every member; amends 0006 §8 rule 6, Note on 0019 d7 (AA-1234, AA-1202) | Accepted 08/12/2026 (S308, tech lead) |
 | [0026](0026-agency-qa-assistant.md) | Agency Q&A assistant v1: stage `crm_assistant` on the CRM gateway, two calls with closed-set checks, ten read-only tools run by the agency web as the person, one answer per turn, caps before spend, guide text copied from this repo without staff sections, off by default (AA-704) | Accepted 28/12/2026 (S326, tech lead) |
+| [0027](0027-staff-qa-assistant.md) | Staff Q&A assistant in CIS and Booking: read only, one stage `staff_assistant` on the CIS gateway, Booking asks through its own API with the person's own token (one new CIS route class), every look-up bound by capability and visible tab, marked guide pages only, caps and retention as settings, off by default (AA-1487) | Proposed 29/12/2026 (S327) |
 
 ## Numbering
 
@@ -60,7 +61,7 @@ already cite it.
 |---|---|---|
 | 0013 | Reserved | HTTP API conventions, before any `/booking/v1` prefix (AA-899; cited by the engineering handbook) |
 
-Next free root numbers: **0027**.
+Next free root numbers: **0028**.
 
 AA-901 took 0011 (agent and bot identity, merge rights) and 0014 (repo visibility and GitHub plan), the next free
 numbers when its ADRs were written (S247).
