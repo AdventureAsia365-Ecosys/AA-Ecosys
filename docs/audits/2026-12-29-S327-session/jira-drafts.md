@@ -1,28 +1,30 @@
 # Nháp Jira S327 (29/12/2026) — chờ duyệt
 
-Quét Jira 29/12 18:16: hai việc mới của chị Thư (KAN-101, KAN-102), chưa có comment nào. Không tag ai.
+Quét Jira 29/12 18:50: hai việc mới của chị Thư (KAN-101, KAN-102), chưa có comment nào. Không tag ai.
 
 ## 1. KAN-102 — Nội dung tour mới
 
 Dạ chị, em đã đọc hết file và so từng tour với toàn bộ tour đang có trong CIS. *Chưa đưa tour nào vào hệ thống.*
 
-| Kết quả | Số tour |
+| Kết quả | Số dòng |
 |---|---|
-| Tổng số tour trong file (18 nước) | 1.222 |
-| Mới hoàn toàn | 1.168 |
-| Trùng với tour đang có (đều ở Lào) | 47 |
-| Biến thể của tour đang có (cần người xem) | 6 |
-| Có thể trùng (cần người xem) | 1 |
+| Tổng số dòng trong file (18 nước) | 1.222 |
+| Trùng với tour đang có (đều của một nhà cung cấp Lào) | 47 |
+| Trùng với tour đã xoá khỏi CIS | 4 |
+| Lặp lại một dòng khác trong chính file | 20 |
+| Không phải tour (khách sạn, vé, thông báo lễ hội) | 32 |
+| Còn lại, xem là sản phẩm mới | khoảng 1.119 |
 
-* *Tour trùng:* 42 tour lấy nội dung mới thay nội dung cũ như chị dặn. 5 tour em tạm giữ bản cũ, vì lịch trình mới ngắn hơn nhiều: TH-CEI-26029, TH-CNX-26066, LA-PKZ-26072, LA-LPQ-26081, LA-LPQ-26087.
+* *Tour trùng:* 42 tour sẽ lấy nội dung mới thay nội dung cũ như chị dặn. 5 tour em tạm giữ bản cũ, vì lịch trình mới ngắn hơn nhiều: TH-CEI-26029, TH-CNX-26066, LA-PKZ-26072, LA-LPQ-26081, LA-LPQ-26087.
 * *Thiếu lịch trình:* khoảng 200 tour có ô lịch trình trống hoặc chỉ ghi "xem link", riêng Lào 93 tour. Các tour này chưa viết lại được.
 * *Giá nội bộ và thông tin liên hệ:* một số ô có ghi giá net, giá đại lý, email hoặc số điện thoại. Em sẽ lọc ra trước khi nhập, không để lộ ra trang cho khách và đại lý.
 
-*Bước tiếp theo:* bổ sung phần kiểm tra tự động khi nhập file, rồi làm thử nước Lào trước. Lào ổn thì làm tiếp 17 nước còn lại.
+*Bước tiếp theo:* bổ sung phần kiểm tra tự động khi nhập file, rồi nhập thử nước Lào trước. Lào ổn thì làm tiếp 17 nước còn lại.
 
 *Nhờ chị giúp:*
 # Xin nhà cung cấp lịch trình của các tour đang thiếu, ưu tiên Lào.
 # Xem 5 tour ở trên: chị có bản đầy đủ hơn không, hay giữ bản cũ?
+# 4 tour trùng với tour đã xoá (LA-LPQ-26050, LA-LPQ-26051, LA-LPQ-26055, LA-VTE-26028): chị có muốn bán lại không?
 
 ## 2. KAN-101 — Danh sách nhà cung cấp
 
@@ -46,7 +48,8 @@ Dạ chị, cập nhật CIS ngày 29/12 (bản Dev):
 Dạ chị, cập nhật Booking ngày 29/12 (bản Dev):
 
 * *Trang chính sách giá dễ đọc hơn:* chia theo từng phần, mỗi quy định có ô nhập riêng và ghi bằng lời.
-* *Mùa cao điểm có trang riêng:* xem theo dòng thời gian trong năm, và chép được từ năm trước sang.
+* *Mùa giá có trang riêng:* xem theo dòng thời gian trong năm.
+* *Ngày lễ chép được từ năm trước:* không phải nhập lại từng ngày.
 
 ## 5. PR-26 — CRM cho đại lý
 
@@ -63,3 +66,16 @@ Dạ chị, cập nhật TripPlanner ngày 29/12 (bản Dev):
 
 * *Trang lên lịch trình mang thương hiệu của đại lý:* đại lý tự thêm logo và lời giới thiệu.
 * *Trang tour hiện tên tour và phần viết riêng của đại lý,* nếu đại lý đã viết.
+
+## Câu → bằng chứng (nội bộ, không đăng)
+
+| Câu | Bằng chứng |
+|---|---|
+| Số liệu KAN-102 | hai cách so độc lập + một lượt phản biện 29/12; 1.222 dòng với 1.127 tour CIS (65 đã xoá) |
+| KAN-101: 49 mới, 1 lỗi | đếm thử trên Booking Dev, không ghi |
+| Trang Hôm nay | CIS #2038; live |
+| Chọn tour bằng tên, chọn tất cả, sắp xếp | CIS #2040, #2042, #2045; live 1440/390 (thao tác chọn: trang chạy đánh giá) |
+| Chính sách giá, mùa cao điểm | Booking #562, #564, #569, #570, #571, #574; live EN/VI |
+| CRM trang Hôm nay, tên, giờ | Partner #641, #648, #650, #651; live 244–298 ms |
+| Trợ lý đang tắt | Partner #640; live |
+| Logo, lời giới thiệu, trang tour của đại lý | CIS #2037, #2039, TripPlanner #399, Partner #643, #647; live |
