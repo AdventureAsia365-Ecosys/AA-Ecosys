@@ -603,6 +603,9 @@ def main(argv: list[str] | None = None, runner: Runner | None = None) -> int:
         if res.get("ready") is False and not a.allow_not_ready:
             raise ShipError(f"the lane result is not ready: {res.get('blocked_reason') or 'no reason given'} "
                             f"(--allow-not-ready to open anyway)", 4)
+        unreviewed = (res.get("review_plan") or {}).get("needs_review") or []  # a lane detail file only (S327)
+        for x in unreviewed:
+            log(f"WARN fixed with no review of the fix, review it before the merge: {x}")
         extra, refs = id_list(a.extra_refs, "--extra-refs"), id_list(a.refs, "--refs")
         chosen = [p for p in prs if a.only.lower() in str(p.get("repo", "")).lower()]
         if not chosen:

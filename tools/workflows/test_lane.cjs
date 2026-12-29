@@ -807,6 +807,24 @@ test('a red prepush on HEAD gets one pre-push fix pass and a second recheck; its
   assert.equal(out.review_plan.recheck.fixed, true)
 })
 
+test('a fixed major finding that nobody reviewed again is named in needs_review (S327)', async () => {
+  let r = await runLane({ ...BASE }, { implResult: IMPL })
+  assert.equal(r.out.needs_review, undefined)
+  r = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [MAJOR] })
+  assert.equal(r.calls.filter(c => c.phase === 'Re-review').length, 0)
+  assert.equal(r.out.ready, true)
+  assert.ok(r.out.needs_review.length >= 1)
+  assert.match(r.out.needs_review[0], /^major /)
+  assert.ok(r.logs.some(l => /no review of the fix/.test(l)))
+  // a clean re-review of the fix clears it; its own fix pass is unreviewed again
+  const impl = { ...IMPL, prs: [pr('AA-Booking', ['migrations/093_erase_closed_trip.sql'])] }
+  const fixResult = { ...impl, fix_touched: [touched('migrations/093_erase_closed_trip.sql', true, 'AA-Booking')] }
+  r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult })
+  assert.equal(r.out.needs_review, undefined)
+  r = await runLane(BASE, { implResult: impl, reviewFindings: [MAJOR], fixResult, rereviewFindings: [MAJOR] })
+  assert.ok(r.out.needs_review.length >= 1)
+})
+
 test('a prepush still red after the pre-push fix pass returns ready false with the failing lines', async () => {
   const { out, logs } = await runLane({ ...BASE }, { implResult: IMPL, reviewFindings: [RFINDING], recheckResults: [failOn('/w'), failOn('/w', 'ruff format')] })
   assert.equal(out.ready, false)
