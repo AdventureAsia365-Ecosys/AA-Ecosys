@@ -97,7 +97,6 @@
    "route:workqueue_settings"
   ],
   "cis": [
-   "page:/",
    "page:/admin/aa-content",
    "page:/admin/ai-gateway",
    "page:/admin/api-docs",
@@ -398,6 +397,7 @@
    "page:/settings/travel",
    "page:/signed-out",
    "page:/staff",
+   "page:/staff/assistant",
    "page:/staff/ops",
    "page:/staff/ops/[tenantId]/[tripId]",
    "page:/staff/signed-out",
@@ -453,6 +453,7 @@
    "route:reports",
    "route:search",
    "route:staff",
+   "route:staff_assistant",
    "route:staff_ops",
    "route:studio_aa_prices",
    "route:studio_tripplanner",
@@ -3570,6 +3571,10 @@
    "area": "reports"
   },
   "crm.retention.accounting_years": {
+   "app": "crm",
+   "area": "retention"
+  },
+  "crm.retention.assistant_dry_run": {
    "app": "crm",
    "area": "retention"
   },

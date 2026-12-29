@@ -173,12 +173,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `576` |
+| CIS | `NNN` | `580` |
 | TripPlanner | `tp-NNN` | `tp-037` |
 | Booking | `bk-NNN` | `bk-112` |
-| CRM | `crm-NNN` | `crm-110` |
+| CRM | `crm-NNN` | `crm-113` |
 
-From the live schema dump of 2026-12-28 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2026-12-29 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 

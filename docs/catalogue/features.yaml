@@ -88,7 +88,7 @@ features:
     summary: Staff sign in with the company account, move around with the sidebar and the command palette, and search across tours, tenants and pages; a read-only session sees no write buttons.
     roles: [admin, content, content_lead, tenant_qa, customer_success, support, finance, ai_ops, viewer]
     status: live
-    surface: ["page:/", "page:/login", "page:/security", "page:/admin/platform", "page:/admin/notifications", "route:admin_search", "route:admin_session", "route:auth_staff_security"]
+    surface: ["page:/login", "page:/security", "page:/admin/platform", "page:/admin/notifications", "route:admin_search", "route:admin_session", "route:auth_staff_security"]
     owner: tech_lead
   - id: CIS-F002
     app: cis
@@ -1936,14 +1936,14 @@ features:
     module: ai
     name: Assistant (questions and answers)
     name_vi: Trợ lý hỏi đáp
-    summary_vi: "Thành viên hỏi ứng dụng hoạt động thế nào hoặc việc của mình đang ở đâu; trợ lý AI trả lời từ tài liệu hướng dẫn và các thông tin thành viên được phép xem, kèm nguồn và đường dẫn, và không bao giờ thay đổi dữ liệu. Đang xây dựng: đã có phần máy chủ và khung hỏi trên thanh đầu trang; tắt cho tới khi quản trị viên bật cho đại lý."
-    summary: A member asks how the app works or where their own work stands; the AI assistant answers from the guides and from what the member may see, with sources and links, and never changes anything. The server side and the Ask panel in the top bar are built; off until an administrator switches it on for the agency.
+    summary_vi: "Thành viên hỏi ứng dụng hoạt động thế nào hoặc việc của mình đang ở đâu; trợ lý AI trả lời từ tài liệu hướng dẫn và các thông tin thành viên được phép xem, kèm nguồn và đường dẫn, và không bao giờ thay đổi dữ liệu. Đang xây dựng: đã có phần máy chủ và khung hỏi trên thanh đầu trang; tắt cho tới khi quản trị viên bật cho đại lý. Nhân viên vận hành AA xem được số câu hỏi và chi phí theo từng đại lý, không bao giờ thấy câu hỏi hay câu trả lời; một job hằng ngày xoá câu hỏi cũ (chỉ đếm cho tới khi tắt công tắc chạy thử)."
+    summary: A member asks how the app works or where their own work stands; the AI assistant answers from the guides and from what the member may see, with sources and links, and never changes anything. The server side and the Ask panel in the top bar are built; off until an administrator switches it on for the agency. AA operations staff see per agency how many questions were asked and what they cost, never a question or an answer; a daily job deletes old questions (it only counts until its switch is turned off).
     roles: [owner, agent, assistant]
     status: beta
-    surface: ["route:assistant"]
+    surface: ["route:assistant", "route:staff_assistant", "page:/staff/assistant"]
     conditions:
       entitlements: [crm.core]
-      settings: [crm.assistant.enabled, crm.assistant.month_cap_usd, crm.assistant.turn_reserve_usd, crm.assistant.turns_per_member_day, crm.assistant.max_question_chars, crm.assistant.max_tools_per_turn, crm.assistant.tool_timeout_ms, crm.assistant.retrieval_top_k, crm.assistant.retrieval_min_score, crm.assistant.plan_max_tokens, crm.assistant.answer_max_tokens, crm.assistant.turn_retention_days]
+      settings: [crm.assistant.enabled, crm.assistant.month_cap_usd, crm.assistant.turn_reserve_usd, crm.assistant.turns_per_member_day, crm.assistant.max_question_chars, crm.assistant.max_tools_per_turn, crm.assistant.tool_timeout_ms, crm.assistant.retrieval_top_k, crm.assistant.retrieval_min_score, crm.assistant.plan_max_tokens, crm.assistant.answer_max_tokens, crm.assistant.turn_retention_days, crm.retention.assistant_dry_run]
     owner: ai_ops
   - id: INF-F007
     app: infra
