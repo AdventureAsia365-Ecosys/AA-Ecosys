@@ -667,6 +667,7 @@ function compactResult({ lane, final, reviewPlan, reviews, rereviews, prText, de
     detail_file: detailFile,
   }
   if (final.blocked_reason) out.blocked_reason = oneLine(final.blocked_reason)
+  if (reviewPlan && (reviewPlan.needs_review || []).length) out.needs_review = reviewPlan.needs_review
   return out
 }
 // --- compact:end ---
@@ -908,6 +909,17 @@ if (fix && Array.isArray(fix.prs) && reviewerCount === 1 && !L.reviewers) {
     reviewPlan.escalate_reasons = after.reasons.slice(0, 12)
     log(`lane ${L.key}: the fix pass made the diff ${after.level} risk; get a second review before merging`)
   }
+}
+// S327: a blocking / major review finding that a fix pass handled and nobody read again is named in needs_review. The
+// lane stays ready (its checks are green), but the orchestrator reviews that fix before the merge: AA-1486 4.2 came back
+// ready with one fixed major, and the review done by hand found three more in the fix. Findings about the PR text only
+// are checked by code (prTextProblems) and do not count; when the re-review ran, its own last fix pass counts.
+const unreviewed = rereviewHits.length
+  ? (fix2 ? mustFix(rereviews.flatMap(r => r.findings || []), authRisk) : [])
+  : (fix ? must.filter(f => !textFindings.includes(f)) : [])
+if (unreviewed.length) {
+  reviewPlan.needs_review = unreviewed.map(f => oneLine(`${f.severity} ${f.file || ''}${f.line ? `:${f.line}` : ''} ${f.issue}`)).slice(0, 12)
+  log(`lane ${L.key}: ${unreviewed.length} blocking/major finding(s) fixed with no review of the fix; send an independent reviewer before merging`)
 }
 // S310 C3 item 1: the PR text of the final prs[] is checked again; what is left goes back to the orchestrator, which
 // rewrites it before opening the PR (pr-title.yml would refuse it).

@@ -76,6 +76,8 @@ chạy lane; luật hook subagent ở `SKILL.md` mục "Điều phối và subag
    `pr-title.yml` của repo gốc sẽ từ chối (tiêu đề không `<type>: ...` hoặc có mã issue, từ khoá đóng issue, mã issue
    không nằm trên dòng `Refs`, thiếu dòng `Refs`) là finding major của cùng lượt sửa (S310 C3 mục 1, AA-1420); còn
    sót sau lượt sửa → `pr_text` trong kết quả, điều phối sửa trước khi mở PR.
+   Kết quả có `needs_review` (S327) = lỗi nặng đã sửa mà chưa ai xem lại bản sửa: điều phối gửi một reviewer độc lập
+   đọc bản sửa **trước khi merge**, dù `ready` là true.
 5. **Kết quả ngắn (AA-1425 B):** workflow trả JSON gọn: `prs[]` (repo, branch, worktree, title, `changed_files_count`,
    risk, `live_steps` ≤ 8 dòng), `notes_vi` ≤ 6 dòng, `followups`, số finding, `review_plan`, `pr_text`, và
    `detail_file` = `.tmp-session/<phiên>/lane-<key>-detail.json` (thân PR, test, `changed_files` đủ, finding, trace;
