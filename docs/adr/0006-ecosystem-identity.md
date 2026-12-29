@@ -26,6 +26,9 @@
   paid tenant: the narrow token is requested with exactly `scope=workqueue/counts.read`, and every full staff route
   class first refuses tokens with an `aud` claim (`forbid_aud` per issuer config, live in all four apps before Infra
   adds the resource server; ADR 0025 §6.3).
+- **Amended by:** [ADR 0027](0027-staff-qa-assistant.md) (Accepted 30/12/2026, S328, AA-1487): §8 rule 6 gains one route
+  class of the CIS API, `/staff-assistant/v1/*`, that accepts the WORKFORCE client `booking-staff` only (config, ask,
+  answer, feedback); resource binding is required for it before the first prod environment. Not built yet.
 - **Amended by:** [ADR 0006f](0006f-agency-member-own-password-change.md) (Proposed 08/12/2026, S308, AA-1276): the
   PARTNER pool's `partner-web` client may hand out `aws.cognito.signin.user.admin`, requested only on the CRM web's
   Your password step-up sign-in (agency members change their own password); decision 2's "never this scope" no longer

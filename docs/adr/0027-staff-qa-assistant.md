@@ -1,10 +1,11 @@
 # ADR 0027: Staff Q&A assistant in CIS and Booking
 
-- **Status:** **Proposed** (29/12/2026, S327). Waits for the tech lead; see "Open for the tech lead".
+- **Status:** **Accepted** 30/12/2026 (S328, tech lead: all five points as proposed; see "Decided by the tech lead").
+  Proposed 29/12/2026 (S327). Built after the tour import work, switched off by default.
 - **Origin:** AA-1487. Tech lead decision 28/12/2026 (S326): we build our own assistants and do not use AWS Quick.
 - **Scope:** AA-CIS-App (API, admin web, UI kit), AA-Booking (API relay, admin web), AA-CIS-Infra (one
   API Gateway path), this repo (contract, guides).
-- **Amends on acceptance:** [ADR 0006](0006-ecosystem-identity.md) §8 rule 6 (one more route class, decision 3) and
+- **Amends:** [ADR 0006](0006-ecosystem-identity.md) §8 rule 6 (one more route class, decision 3) and
   [ADR 0009](0009-ai-platform-and-provider-gateway.md) decision 13 (Booking may ask a CIS API that calls the model).
 - **Builds on, unchanged:** [ADR 0026](0026-agency-qa-assistant.md) (answer pattern),
   [ADR 0025](0025-role-based-today-inbox.md) decision 6 (person's token between apps), ADR 0016, ADR 0017, ADR 0019.
@@ -156,11 +157,13 @@ Three facts shape the design:
 - **One assistant that reads both apps, or SQL access.** The first needs wide tokens; the second skips every check.
 - **Extending the ops assistant** (one incident, admin only), or **all docs as source** (engineer pages mislead staff).
 
-## Open for the tech lead
+## Decided by the tech lead (30/12/2026)
+
+Accepted as proposed:
 
 1. Spend: 10 USD a month hard stop, plus one paid scoring and red-team run per switch-on (DM-10.7).
 2. Storing staff questions for 90 days, scrubbed, with the limited view of decision 11 (DM-7.5), and the 30-day raw reply
-   in the gateway cassette (decision 10): accept it or build an opt-out.
+   in the gateway cassette (decision 10): accepted, no opt-out.
 3. The Booking token on one new CIS route class (decision 3), and resource binding before prod.
-4. Provider: the Anthropic API may serve this stage, as for `ops_assist` (proposed), or AWS only.
+4. Provider: the Anthropic API may serve this stage, as for `ops_assist`.
 5. Money: keep prices, margins, bills and profit out of answers for every role, administrators and owner included.

@@ -120,7 +120,7 @@ Calendar version 1, updated 2026-12-15: **89 lines** (16 recurring, 54 deadline,
 | OC-052 | deadline | Vietnam AI Law: systems running before 01/03/2026 must comply (transparency, AI labels) | due 2027-03-01 | business owner | — | none | 2026-12-11 |
 | OC-053 | trigger | Vietnam cross-border transfer impact assessment filed after the first real Vietnamese personal data | 60 days after: first real Vietnamese personal data lands | business owner | — | none | 2026-12-11 |
 | OC-122 | trigger | Record AA's legal entity and its law, then map that law's duties into the legal pages and calendar | 30 days after: prod goes live | business owner | — | session | — |
-| OC-115 | deadline | Tenant API usage retention: the live run is expected to be held (rows over the safety floor) | due 2026-12-31 | tech lead | — | session | — |
+| OC-115 | deadline | Tenant API usage retention: the live run is expected to be held (rows over the safety floor) | due 2026-12-31 | tech lead | — | session | 2026-12-30 |
 | OC-116 | deadline | First live retention of the LLM call log and the decision log: approve a DRY RUN first | from 2027-03-01, due 2027-03-16 | tech lead | — | session | — |
 | OC-117 | deadline | Apply the ElastiCache service update elasticache-dec-patch-update-202612 to the CIS Dev cache | from 2026-12-07, due 2027-01-03 | tech lead | — | session | 2026-12-07 |
 | OC-118 | deadline | Read the first weekly DR copy of the Dev database in the second region, then run the restore drill | from 2026-12-13, due 2026-12-18 | agent | `docs/audits/2026-12-15-S313-dr-copy-restore-drill/README.md` | session | 2026-12-15 |

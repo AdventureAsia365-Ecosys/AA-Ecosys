@@ -601,7 +601,8 @@ items:
     date: 2026-12-31
     warn_days: 7
     reminder: session
-    note: "Approve the held run or change the floor in Platform settings, then confirm the next run deletes the rows past the window."
+    done: 2026-12-30
+    note: "Approve the held run or change the floor in Platform settings, then confirm the next run deletes the rows past the window. Closed: the scheduled run of 28/12/2026 21:00 UTC ran live inside the limit and was not held (719 rows archived, then deleted), so nothing waited for an approval."
 
   - id: OC-116
     kind: deadline
