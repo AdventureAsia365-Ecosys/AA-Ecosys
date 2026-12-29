@@ -14,6 +14,7 @@
 - **Notes:** S278 on decisions 5 and 14 (Bedrock chat models on acc1 first, acc3 behind it; route control versions 10
   and 11; root ADR 0001a Note S278).
 - **Amended by:** [ADR 0020](0020-content-quality-architecture.md#gateway-amendments-adr-0009) (S271): d5 same-model truncation retry owned by the gateway and single-family writer routes; d8 degraded marks for every role and a raw-reply cassette; d10 data-scope exception for the pinned claim instrument; d12 instrument identity and gated route changes.
+- **Amended by:** [ADR 0027](0027-staff-qa-assistant.md) (Accepted 30/12/2026, S328): d13, Booking may ask a CIS API that calls the model; Booking still holds no prompt, model route or budget.
 - **Scope:** every paid AI or data API called by AA-CIS-App, AA-TripPlanner-Web, AA-Partner (CRM) and AA-Booking (when
   it needs one), on every environment; the AA-CIS-Infra roots that hold their roles, secrets and alarms.
 - **Implements:** root ADR 0001 decision 4 (cost guard).

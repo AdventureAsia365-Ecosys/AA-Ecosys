@@ -674,20 +674,16 @@ UID:oc-115@ops-calendar.aa-ecosys
 DTSTAMP:20261215T000000Z
 DTSTART;VALUE=DATE:20261231
 DTEND;VALUE=DATE:20270101
-SUMMARY:OC-115 Tenant API usage retention: the live run is expected to be h
- eld (rows over the safety floor)
+SUMMARY:(done) OC-115 Tenant API usage retention: the live run is expected 
+ to be held (rows over the safety floor)
 DESCRIPTION:OC-115 (deadline) · owner: tech lead · source: S300 capacity 
  review §2.4 and ecosystem audit N5 (first row past 90 days on 16/12\, fir
  st hold expected 31/12\; AA-1184 scope)\nApprove the held run or change th
  e floor in Platform settings\, then confirm the next run deletes the rows 
- past the window.
+ past the window. Closed: the scheduled run of 28/12/2026 21:00 UTC ran liv
+ e inside the limit and was not held (719 rows archived\, then deleted)\, s
+ o nothing waited for an approval.
 TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:OC-115 Tenant API usage retention: the live run is expected to 
- be held (rows over the safety floor)
-TRIGGER:-P7D
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:oc-116@ops-calendar.aa-ecosys

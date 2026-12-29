@@ -307,10 +307,11 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 
 <!-- gen:job-kinds-crm -->
 
-36 kinds in `api/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
+37 kinds in `api/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`, `DEPLOY_GATE_EXEMPT`, `TEST_KINDS`).
 
 | Kind | Expected (s) | Blocks deploys | Gate exempt | Test only |
 |---|---|---|---|---|
+| `crm_assistant_purge` | 300 | no | no | no |
 | `crm_audit_export` | 300 | no | no | no |
 | `crm_audit_retention` | 900 | no | no | no |
 | `crm_booking_sync` | 60 | no | **yes** | no |
@@ -348,7 +349,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `cbca18fb` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `1cc84adf` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
@@ -370,20 +371,22 @@ Worker: the jobs Lambda (AA-TripPlanner-Web `backend/jobs/handler.py`), woken da
 
 <!-- gen:job-kinds-tripplanner -->
 
-8 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
+10 kinds in `HANDLERS` of `backend/jobs/handler.py`; `DAILY` = queued by the daily tick.
 
 | Kind | Daily | Max attempts |
 |---|---|---|
 | `tp_lead_deliver` | **yes** | 3 |
+| `tp_retention_accounts` | **yes** | 1 |
 | `tp_retention_ai_rate_counter` | **yes** | 1 |
 | `tp_retention_outbox_redact` | **yes** | 1 |
+| `tp_retention_trips` | **yes** | 1 |
 | `tp_synthetic_traveller_seed` | no | 1 |
 | `tp_tenant_backup` | **yes** | 2 |
 | `tp_tenant_erase` | **yes** | 1 |
 | `tp_tenant_restore_drill` | no | 1 |
 | `tp_traveller_erase` | no | 1 |
 
-Read statically from AA-TripPlanner-Web main at `b6a45952` (tools/docs/repo_facts.py).
+Read statically from AA-TripPlanner-Web main at `ce8e76cb` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 

@@ -133,7 +133,7 @@
   "as_of": "2026-12-29",
   "owners": [
    {
-    "latest": "580",
+    "latest": "583",
     "owner": "CIS"
    },
    {
@@ -141,11 +141,11 @@
     "owner": "TripPlanner"
    },
    {
-    "latest": "bk-112",
+    "latest": "bk-113",
     "owner": "Booking"
    },
    {
-    "latest": "crm-113",
+    "latest": "crm-116",
     "owner": "CRM"
    }
   ]
@@ -161,8 +161,8 @@
    "AA-Booking": "df4747be",
    "AA-CIS-App": "a6fd8b12",
    "AA-CIS-Infra": "9e7f9ee8",
-   "AA-Partner": "cbca18fb",
-   "AA-TripPlanner-Web": "b6a45952"
+   "AA-Partner": "1cc84adf",
+   "AA-TripPlanner-Web": "ce8e76cb"
   },
   "job_kinds": {
    "AA-Booking": [
@@ -1239,6 +1239,14 @@
      "deploy_blocking": false,
      "deploy_gate_exempt": false,
      "expected_seconds": 300,
+     "kind": "crm_assistant_purge",
+     "test_only": false
+    },
+    {
+     "code": "api/app/jobs/kinds.py",
+     "deploy_blocking": false,
+     "deploy_gate_exempt": false,
+     "expected_seconds": 300,
      "kind": "crm_audit_export",
      "test_only": false
     },
@@ -1533,6 +1541,12 @@
     {
      "code": "backend/jobs/handler.py",
      "daily": true,
+     "kind": "tp_retention_accounts",
+     "max_attempts": 1
+    },
+    {
+     "code": "backend/jobs/handler.py",
+     "daily": true,
      "kind": "tp_retention_ai_rate_counter",
      "max_attempts": 1
     },
@@ -1540,6 +1554,12 @@
      "code": "backend/jobs/handler.py",
      "daily": true,
      "kind": "tp_retention_outbox_redact",
+     "max_attempts": 1
+    },
+    {
+     "code": "backend/jobs/handler.py",
+     "daily": true,
+     "kind": "tp_retention_trips",
      "max_attempts": 1
     },
     {
