@@ -137,8 +137,8 @@ Three facts shape the design:
 4. **Kit panel and CIS web.** Then scoring set and red team part 1; switch on `cis` on Dev.
 5. **Booking:** Infra API Gateway path, new CIS route class, Booking relay, `assistant.use`, panel. Auth review first;
    then switch on `booking`.
-6. **CIS tools**, then **7. Booking tools** (two PRs). Then red team part 2; switch on live data.
-8. **Admin view** (before 6 when many questions are "not found").
+6. **CIS tools**, then **Booking tools** (two PRs). Then red team part 2; switch on live data.
+7. **Admin view** (before 6 when many questions are "not found").
 
 ## Consequences
 
