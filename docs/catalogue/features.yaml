@@ -123,6 +123,8 @@ features:
       settings: [cis.content.trash_retention_days, cis.content.upload.header_scan_rows,
                  cis.content.upload.llm_column_map_min_pct, cis.content.upload.max_file_mb,
                  cis.content.upload.default_tours, cis.content.upload.max_tours,
+                 cis.content.upload.near_duplicate_itinerary_min, cis.content.upload.near_duplicate_name_min,
+                 cis.content.upload.variant_name_min,
                  cis.content.sheet_backfill.min_match_score,
                  cis.content.sheet_backfill.max_items, cis.content.sheet_reconcile.min_score]
     owner: content_lead
