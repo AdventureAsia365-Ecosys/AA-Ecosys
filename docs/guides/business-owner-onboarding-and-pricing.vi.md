@@ -398,7 +398,7 @@ Nếu lỗi:
 | Chuyển ứng dụng | Đầu trang ứng dụng đại lý | Content studio và CRM (và TripPlanner nếu đã thêm) |
 | Tiếng Việt | Menu tài khoản › **Language and dates** | Ứng dụng chuyển sang tiếng Việt |
 | Tour AA có giá | Content studio › Marketplace (`/portal/tours`), cả hai chế độ xem (**All tours**, **In my catalog**) | Tour có giá hiện "From $X per person" (Từ $X mỗi khách) và "Suggested retail (RRP) for 2 travellers, not your agency's price" (giá bán lẻ gợi ý cho 2 khách, không phải giá dành cho đại lý). Tour chưa có giá hiện **Price on request** (Giá theo yêu cầu): bình thường với phần lớn tour trên Dev |
-| Giá AA cho đại lý | Thanh bên CRM › Money › **AA prices** (cả Settings › **AA prices for your agency**, `/aa-tariff`) | Bảng giá theo tour, mùa và cỡ nhóm: giá mỗi người ở chung phòng đôi, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm của đại lý và giá bán lẻ gợi ý. Đoàn AA báo giá theo yêu cầu (8-10 và 11+ với giá trị ban đầu 9) hiện **On request** (Theo yêu cầu). Có dòng "Priced tours: N of M" (số tour có giá trên tổng số tour), chọn tiền tệ, **Download CSV**, **Print**, và **Booking conditions with AA** (Điều kiện đặt tour với AA) dưới bảng: đặt cọc, phần còn lại, phí huỷ, hạn báo giá, cỡ đoàn, tuổi trẻ em và em bé, điều khoản của AA. Hôm nay ít hoặc không có dòng nào. Trong 5 phút đầu: "Your agency is not linked to AA's agency prices…" |
+| Giá AA cho đại lý | Thanh bên CRM › Money › **AA prices** (cả Settings › **AA prices for your agency**, `/aa-tariff`) | Bảng giá theo tour, mùa và cỡ nhóm: giá mỗi người ở chung phòng đôi, phụ thu phòng đơn, giá trẻ em và em bé, mức giảm của đại lý và giá bán lẻ gợi ý. Dòng mà AA còn phải xác nhận giá bằng tay hiện **On request** (Theo yêu cầu); cỡ đoàn không bao giờ làm một dòng thành theo yêu cầu. Có dòng "Priced tours: N of M" (số tour có giá trên tổng số tour), chọn tiền tệ, **Download CSV**, **Print**, và **Booking conditions with AA** (Điều kiện đặt tour với AA) dưới bảng: đặt cọc, phần còn lại, phí huỷ, hạn báo giá, cỡ đoàn, tuổi trẻ em và em bé, điều khoản của AA. Hôm nay ít hoặc không có dòng nào. Trong 5 phút đầu: "Your agency is not linked to AA's agency prices…" |
 | Quy tắc bán của đại lý | CRM › Settings › **Pricing** (Giá bán, `/settings/pricing`) | Nhóm tuổi, mức giảm tối đa của nhân viên, mức cộng trên sản phẩm AA |
 | Một khách hàng thử | CRM | Chỉ tên bịa và địa chỉ `example.invalid` |
 
@@ -664,7 +664,7 @@ lại).
 
 **Lưu ý:** mở bán chưa có nghĩa là đại lý mua được. Báo giá cho đại lý vẫn kiểm **Can operate** (C13).
 
-**Lưu ý:** giá tính tự động dùng **Group size bands** (Bậc cỡ đoàn) của chính sách giá (C10). Sau khi đổi bậc, các
+**Lưu ý:** giá tính tự động dùng các bậc cỡ đoàn của chính sách giá (C10). Sau khi đổi bậc, các
 dòng tính tự động chỉ đổi ở lần tính lại kế tiếp: **Recompute prices** ở đây, **Recompute from rates** (Tính lại từ
 giá) trên một kế hoạch chuyến đi, hoặc lần tính lại tự động sau khi duyệt (hoặc vào ngày hiệu lực của thay đổi). Tới
 lúc đó các dòng của bậc cũ vẫn giữ nguyên.
@@ -748,7 +748,7 @@ cho phép. Nhờ tech lead duyệt những việc này.
 "Pricing lead" (Trưởng sản phẩm/giá: Admin, Product & operations), "Finance" (Kế toán: Admin, Finance),
 "Administrator" (Quản trị viên: chỉ Admin).
 
-**Tìm một tham số.** Tab **Parameters** hiện mỗi lần một phần.
+**Tìm một tham số.** Tab **Parameters** (Tham số) hiện mỗi lần một phần.
 
 - Chọn phần trong danh sách bên trái. Trên màn hình hẹp, danh sách này là ô **Section** (Phần).
 - Các phần gồm **Quotes** (Báo giá), **Prices** (Giá), **Surcharges after confirmation** (Phụ thu sau xác nhận),
@@ -770,10 +770,11 @@ giá đại lý mới. Duyệt sau khi ngày đó đã qua sẽ bị từ chối
 
 Các tham số chính: hiệu lực báo giá, số giờ giữ chỗ, tuổi trẻ em và em bé, làm tròn theo tiền tệ, số ngày ngoại lệ bán
 (mặc định 14, tối đa 30). Mục **Staff sign-in** chứa công tắc ứng dụng xác thực và hai công tắc chủ doanh nghiệp. Các
-giá trị đã lưu nhưng chưa được dùng có ghi "Not enforced yet" và nằm trong nhóm đang đóng **Planned** (Dự kiến) ở cuối
+giá trị đã lưu nhưng chưa được dùng có ghi "Not enforced yet" (Chưa áp dụng) và nằm trong nhóm đang đóng **Planned** (Dự kiến) ở cuối
 phần của chúng.
 
-**Group size bands** (Bậc cỡ đoàn, mục **Prices** (Giá)): các cỡ đoàn mà bảng giá tính tự động của một tour được tính
+**Per-person price for N travellers (private tour)** (Giá mỗi khách theo số khách (tour riêng), mục **Prices** (Giá);
+tức các bậc cỡ đoàn): các cỡ đoàn mà bảng giá tính tự động của một tour được tính
 cho, nhập dạng `1, 2, 3, 4, 5-7, 8-10, 11+` (giá trị ban đầu: các bậc 2, 4, 5-7 và 8-10 của chủ doanh nghiệp, thêm bậc
 3 riêng và một bậc mở từ 11). Mỗi bậc được tính giá cho đoàn nhỏ nhất của bậc, nên 4 khách đứng riêng trả mỗi người ít
 hơn so với trong bậc 3-4. Quy tắc: bắt đầu từ 1, không hở, không chồng, chỉ bậc cuối được kết thúc bằng `+`, tối đa 8
@@ -793,9 +794,8 @@ bậc.
   tay (C8) hiện đúng như đã nhập, nên hãy nhập giá tay theo mỗi người ở chung phòng đôi. Báo giá
   cho đại lý không dùng các bậc: nó tính giá cho đúng số khách của đoàn từ chi phí của tour, nên đoàn 6 khách có thể
   được báo thấp hơn dòng biểu giá bậc 5-7 (tính cho 5 khách).
-- Đoàn từ cỡ **Group quoted on request from** (Đoàn báo giá theo yêu cầu từ, giá trị ban đầu 9) trở lên vẫn được báo
-  giá theo yêu cầu, dù thuộc bậc nào. Biểu giá đại lý hiện mọi bậc chạm tới cỡ này là **On request** (8-10 và 11+ với
-  giá trị ban đầu), và **Booking conditions with AA** của đại lý cũng hiện cùng giá trị.
+- Không cỡ đoàn nào phải báo giá theo yêu cầu: tour AA là tour riêng, nên đoàn từ 9 khách trở lên có giá như mọi đoàn
+  khác. Một dòng biểu giá chỉ hiện **On request** khi giá nhập tay của nó là giá tạm.
 
 ### C11. Hạng đại lý, mức giảm và thẻ giá
 

@@ -390,7 +390,7 @@ If it fails:
 | App switcher | Top of the agency app | Content studio and CRM (and TripPlanner if added) |
 | Vietnamese | Account menu › **Language and dates** | The app switches to Vietnamese |
 | AA tours with a price | Content studio › Marketplace (`/portal/tours`), both views (**All tours**, **In my catalog**) | A priced tour shows "From $X per person" and "Suggested retail (RRP) for 2 travellers, not your agency's price". A tour without a price shows **Price on request**: expected for most Dev tours |
-| AA prices for the agency | CRM sidebar › Money › **AA prices** (also Settings › **AA prices for your agency**, `/aa-tariff`) | A price list per tour, season and group size: price per person sharing a twin room, single supplement, child and infant prices, the agency's discount and the suggested retail price. Groups that AA quotes on request (8-10 and 11+ with the starting value 9) read **On request**. "Priced tours: N of M", currency, **Download CSV**, **Print**, and **Booking conditions with AA** under the table (deposit, balance, cancellation fees, quote validity, group size, child and infant ages, AA's terms). Few or no rows today. "Your agency is not linked to AA's agency prices…" during the first 5 minutes |
+| AA prices for the agency | CRM sidebar › Money › **AA prices** (also Settings › **AA prices for your agency**, `/aa-tariff`) | A price list per tour, season and group size: price per person sharing a twin room, single supplement, child and infant prices, the agency's discount and the suggested retail price. A row whose price AA still confirms by hand reads **On request**; the size of the group never makes a row on request. "Priced tours: N of M", currency, **Download CSV**, **Print**, and **Booking conditions with AA** under the table (deposit, balance, cancellation fees, quote validity, group size, child and infant ages, AA's terms). Few or no rows today. "Your agency is not linked to AA's agency prices…" during the first 5 minutes |
 | The agency's own selling rules | CRM › Settings › **Pricing** (`/settings/pricing`) | Age bands, staff discount limit, markup on AA products |
 | A test client | CRM | Only invented names and `example.invalid` addresses |
 
@@ -644,7 +644,7 @@ Expire, then recompute).
 
 **Gotcha:** sellable does not mean an agency can buy. The agency quote still checks **Can operate** (C13).
 
-**Gotcha:** computed prices use the **Group size bands** of the pricing policy (C10). After a band change, the computed
+**Gotcha:** computed prices use the group size bands of the pricing policy (C10). After a band change, the computed
 rows move only at the next recompute: **Recompute prices** here, **Recompute from rates** on a trip plan, or the
 automatic recompute after the approval (or on the change's effective day). Until then the rows of the old bands stay.
 
@@ -745,7 +745,7 @@ default, 30 at most). Section **Staff sign-in** holds the authenticator switch a
 Values that are stored but not used yet are marked "Not enforced yet" and sit in the closed group **Planned** at the
 end of their section.
 
-**Group size bands** (section **Prices**): the group sizes a tour's computed price table is priced for, typed as
+**Per-person price for N travellers (private tour)** (section **Prices**; the group size bands): the group sizes a tour's computed price table is priced for, typed as
 `1, 2, 3, 4, 5-7, 8-10, 11+` (the starting value: the business owner's 2, 4, 5-7 and 8-10, with 3 on its own and an
 open band from 11). Each band is priced for its smallest group, so 4 travellers on their own pay less per person than
 in a 3-4 band. Rules: start at 1, no gap or overlap, only the last band may end with `+`, at most 8 bands.
@@ -764,9 +764,8 @@ in a 3-4 band. Rules: start at 1, no gap or overlap, only the last band may end 
   share; a hand price (C8) is shown as entered, so enter hand prices per person sharing a twin room. An agency quote
   does not use the bands: it prices the real group from the tour's costs, so a group of 6 can be
   quoted below the 5-7 tariff row (priced for 5).
-- A group at or above **Group quoted on request from** (starting value 9) is still quoted on request, whatever band
-  holds it. The agency tariff shows every band that reaches this size as **On request** (8-10 and 11+ with the
-  starting value), and the agency's **Booking conditions with AA** show the same value.
+- No group size is quoted on request: AA tours are private, so a party of 9 or more gets a price like any other. A
+  tariff row reads **On request** only when its hand price is provisional.
 
 ### C11. Agency tiers, discounts and rate cards
 
