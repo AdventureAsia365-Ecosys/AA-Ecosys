@@ -350,8 +350,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:partner,db] **Thêm đường xoá cho một bảng thì mọi chỗ ghi cũ vào bảng đó phải kiểm `deleted_at` lúc ghi, không chỉ lúc đọc** — thư mới tới cùng lúc với lệnh xoá rơi vào thùng rác và mất (S327, AA-1336). Guard: none: judgement test hai kết nối `test_aa1336_unmatched_trash.py` chỉ giữ cho bảng này
 - [area:partner] **Ẩn sự kiện nhật ký phải xét cả trường dữ liệu, không chỉ mã hành động** — một mã "view" có thể là lượt xem số visa dạng rõ (S327, AA-1336). Guard: none: judgement đọc nơi ghi sự kiện, không tin danh sách mã trong đề bài
 - [area:process,db] **So trùng hai bộ văn bản: cắt cùng độ dài, đo cả độ chứa nhau, và đếm số từ trước khi coi ô là có nội dung** — so 2.500 ký tự với toàn văn làm sót 22 trên 47 tour trùng; 88 ô lịch trình chỉ ghi "xem link" (S327, KAN-102). Guard: none: judgement xem phân phối điểm trước khi báo số
-- [area:cis,db] **Dòng đang chờ quyết định vẫn là ứng viên để so với các dòng khác cùng tệp; kiểm cả hai thứ tự dòng** — bản đổi tên của một dòng bị giữ lọt qua như tour mới khi nó đứng sau (S327, AA-1488). Guard: test tests/unit/test_aa1415_upload_preview.py.
-- [area:cis,db] **So danh sách mới với CIS phải gồm cả tour đã xoá** — lần so đầu bỏ tour đã xoá nên báo thừa tour mới (S327, AA-1488). Guard: none: judgement đọc điều kiện lọc của truy vấn trước khi báo số.
+- [area:cis-api,db] **Dòng đang chờ quyết định vẫn là ứng viên để so với các dòng khác cùng tệp; kiểm cả hai thứ tự dòng** — bản đổi tên của một dòng bị giữ lọt qua như tour mới khi nó đứng sau (S327, AA-1488). Guard: test apps/AA-CIS-App/tests/unit/test_aa1415_upload_preview.py.
+- [area:cis-api,db] **So danh sách mới với CIS phải gồm cả tour đã xoá** — lần so đầu bỏ tour đã xoá nên báo thừa tour mới (S327, AA-1488). Guard: none: judgement đọc điều kiện lọc của truy vấn trước khi báo số.
 
 ## Frontend
 
