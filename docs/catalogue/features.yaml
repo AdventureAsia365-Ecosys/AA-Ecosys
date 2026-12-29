@@ -101,7 +101,7 @@ features:
     status: live
     surface: ["page:/admin/overview", "route:admin_overview", "route:admin_dashboard", "route:admin_pipeline/metrics"]
     conditions:
-      settings: [cis.ops.status_ack_hours, cis.ops.status_ack_reason_min_chars, cis.ops.status_snooze_choices_hours, cis.ops.status_snooze_tomorrow_hour, cis.ops.status_mute_max_days, cis.ops.status_cost_anomaly_baseline_days, cis.ops.status_cost_anomaly_factor, cis.ops.status_cost_anomaly_floor_usd_h, cis.ops.status_forecast_crit_days, cis.ops.status_forecast_warn_days, cis.ops.status_forecast_window_days, cis.ops.status_stale_factor, cis.ops.status_history_days]
+      settings: [cis.ops.status_ack_hours, cis.ops.status_ack_reason_min_chars, cis.ops.status_snooze_choices_hours, cis.ops.status_snooze_tomorrow_hour, cis.ops.status_mute_max_days, cis.ops.status_cost_anomaly_baseline_days, cis.ops.status_cost_anomaly_factor, cis.ops.status_cost_anomaly_floor_usd_h, cis.ops.status_forecast_crit_days, cis.ops.status_forecast_warn_days, cis.ops.status_forecast_window_days, cis.ops.status_stale_factor, cis.ops.status_history_days, cis.ops.status_now_items]
     proven:
       date: 2026-11-24
       evidence: docs/audits/2026-11-24-S291-session/live/s291-aa1141-status-1440-light.png
