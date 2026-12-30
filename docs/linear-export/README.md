@@ -94,6 +94,10 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1468](cis-core-pipeline-llm-platform/AA-1468.md) | [CIS Quality] Cheap publish gate: sample each auto-published wave and every pilot tour into Review Queue, hold a repeated meal promise, enforce day-oracle codes by human-read precision | Done | 2026-12-23 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1474](cis-core-pipeline-llm-platform/AA-1474.md) | [CIS Waves] Waves within a DB-time budget: parallel A3 atomize (2-4 with a per-tour lock) and a cap for AI waves | Done | 2026-12-27 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1478](cis-core-pipeline-llm-platform/AA-1478.md) | [CIS tests] Make two Nightly integration (random order) tests deterministic: aa1173 review check date, aa1410 parallel reservations | Done | 2026-12-25 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1490](cis-core-pipeline-llm-platform/AA-1490.md) | [CIS import] Hold rows that are not ready and show every problem before Save | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1491](cis-core-pipeline-llm-platform/AA-1491.md) | [CIS import] Duplicate Review finds the right old tour and replaces many at once | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1492](cis-core-pipeline-llm-platform/AA-1492.md) | [CIS content safety] Net prices, supplier names and contacts never leave CIS | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1493](cis-core-pipeline-llm-platform/AA-1493.md) | [CIS lifecycle] Replace carries everything that belongs to the tour, and agency copies are told | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
 | [AA-594](cis-core-pipeline-llm-platform/AA-594.md) | [EPIC] CIS Data Reset & Pipeline Rerun — giữ raw_tours, reset dẫn xuất, chạy lại S1/atom/social, verify UI | Done | 2026-10-12 | CIS Core — Pipeline, LLM & Platform |
 | [AA-628](cis-core-pipeline-llm-platform/AA-628.md) | [Future] Engagement feedback loop for T-series (rebuild on content_piece/publish_log) | Canceled | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
 | [AA-634](cis-core-pipeline-llm-platform/AA-634.md) | [RESEARCH] TypeSafe AI "Jev" (System One Model) — khảo sát toàn diện A/T-series + TripPlanner + AAA cho quyết định có cấu trúc | Done | 2026-10-15 | CIS Core — Pipeline, LLM & Platform |
@@ -254,6 +258,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1240](cis-portal-admin-tenant-ui/AA-1240.md) | [UI kit + Studio] Add RoleGate and read-only rendering; make the Content studio role-aware | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1241](cis-portal-admin-tenant-ui/AA-1241.md) | [UI kit] Add ProposeDrawer and PendingBand for one maker-checker style | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1242](cis-portal-admin-tenant-ui/AA-1242.md) | [UI kit] Add typed fields — DateField read-back and CountrySelect | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1243](cis-portal-admin-tenant-ui/AA-1243.md) | [UI kit] Add async Combobox, TourPicker and typed number fields | Done | 2026-12-30 | CIS Portal — Admin & Tenant UI |
 | [AA-1244](cis-portal-admin-tenant-ui/AA-1244.md) | [UI kit] Add FactList, the link family and CenteredCard | Done | 2026-12-26 | CIS Portal — Admin & Tenant UI |
 | [AA-1246](cis-portal-admin-tenant-ui/AA-1246.md) | [UI kit] Add RecordLayout (1/2) | Done | 2026-12-26 | CIS Portal — Admin & Tenant UI |
 | [AA-1248](cis-portal-admin-tenant-ui/AA-1248.md) | [UI kit] Add one money display rule and fold local formatters | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
@@ -263,6 +268,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1288](cis-portal-admin-tenant-ui/AA-1288.md) | [CIS] Codemod CIS admin to the type and space scales | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
 | [AA-1296](cis-portal-admin-tenant-ui/AA-1296.md) | [UI kit + Partner] Remember each person's landing area and navigation | Canceled | 2026-12-17 | CIS Portal — Admin & Tenant UI |
 | [AA-1299](cis-portal-admin-tenant-ui/AA-1299.md) | [CI] Build a UX measurement harness | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
+| [AA-1300](cis-portal-admin-tenant-ui/AA-1300.md) | [CIS] Split Ecosystem status into three tabs and open App health as a drawer | Done | 2026-12-30 | CIS Portal — Admin & Tenant UI |
 | [AA-1301](cis-portal-admin-tenant-ui/AA-1301.md) | [CIS] Keep the requested page through sign-in | Done | 2026-12-21 | CIS Portal — Admin & Tenant UI |
 | [AA-1302](cis-portal-admin-tenant-ui/AA-1302.md) | [CIS] Review Queue in three tabs (needs a fix, ready to approve, held by policy) with one Open button and a "updating TripPlanner / Booking / agencies" line | Done | 2026-12-18 | CIS Portal — Admin & Tenant UI |
 | [AA-1303](cis-portal-admin-tenant-ui/AA-1303.md) | [CIS] Move Compliance and Supply copy review onto the ReviewPanel (2/3) | Done | 2026-12-28 | CIS Portal — Admin & Tenant UI |
@@ -868,6 +874,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1335](partner-crm-aa-partner/AA-1335.md) | [CRM] Move settings to a two-pane layout and split Money settings | Done | 2026-12-25 | Partner CRM — AA-Partner |
 | [AA-1337](partner-crm-aa-partner/AA-1337.md) | [CRM] Rebuild the client directory and client record page | Done | 2026-12-25 | Partner CRM — AA-Partner |
 | [AA-1338](partner-crm-aa-partner/AA-1338.md) | [Studio] Put Create and Publish inside My Content | Done | 2026-12-25 | Partner CRM — AA-Partner |
+| [AA-1340](partner-crm-aa-partner/AA-1340.md) | [CRM] Give the staff console a Today page, named ops queue and local times | Done | 2026-12-30 | Partner CRM — AA-Partner |
 | [AA-1341](partner-crm-aa-partner/AA-1341.md) | [CRM] Move CRM thresholds and targets into settings | Done | 2026-12-08 | Partner CRM — AA-Partner |
 | [AA-1371](partner-crm-aa-partner/AA-1371.md) | [CRM] Per-user pricing: allow 1 or 2 seats (drop the 3-seat minimum) | Done | 2026-12-26 | Partner CRM — AA-Partner |
 | [AA-1385](partner-crm-aa-partner/AA-1385.md) | [Website] Accessibility check (axe) in CI for the commercial site, the sixth app | Done | 2026-12-07 | Partner CRM — AA-Partner |
@@ -1050,6 +1057,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1483](tripplanner-aa-booking/AA-1483.md) | [Booking] Agency tariff read keeps getting slower — find the cause and bring it back under 100 ms | Done | 2026-12-26 | TripPlanner & AA-Booking |
 | [AA-1485](tripplanner-aa-booking/AA-1485.md) | [TripPlanner] Limit the planning chat on an agency's planner to the tours that agency sells | Done | 2026-12-28 | TripPlanner & AA-Booking |
 | [AA-1486](tripplanner-aa-booking/AA-1486.md) | [Agency] Four gaps before the first agency — default price option, logo and intro, cancellation tiers, hosted tour page | Done | 2026-12-29 | TripPlanner & AA-Booking |
+| [AA-1489](tripplanner-aa-booking/AA-1489.md) | [Booking suppliers] Load the 2026 trade-fair supplier list — address and payment columns, safer checks, then the import | Done | 2026-12-30 | TripPlanner & AA-Booking |
 | [AA-589](tripplanner-aa-booking/AA-589.md) | [EPIC] TripPlanner — Ms.Thư tasks (data cleanup, upload raw, auto-edit, arrival/departure map, suggest next) | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-590](tripplanner-aa-booking/AA-590.md) | [#5][MAP] Suggest next place theo itinerary — kết hợp taste-similarity + geography | Done | 2026-09-16 | TripPlanner & AA-Booking |
 | [AA-591](tripplanner-aa-booking/AA-591.md) | [#4][MAP] Arrival/departure trên bản đồ — vẽ gateway airport + flight arc fly-in/fly-out | Done | 2026-09-16 | TripPlanner & AA-Booking |
