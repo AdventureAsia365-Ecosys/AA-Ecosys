@@ -1173,6 +1173,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.upload.low_likeness": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.upload.max_file_mb": {
    "app": "cis",
    "area": "content"
@@ -1181,11 +1185,23 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.upload.much_shorter_share": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.upload.near_duplicate_itinerary_min": {
    "app": "cis",
    "area": "content"
   },
   "cis.content.upload.near_duplicate_name_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.review_contained_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.review_itinerary_min": {
    "app": "cis",
    "area": "content"
   },
