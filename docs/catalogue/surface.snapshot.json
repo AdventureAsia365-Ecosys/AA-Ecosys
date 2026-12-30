@@ -1153,11 +1153,19 @@
    "app": "cis",
    "area": "retention"
   },
+  "cis.content.upload.blocking_checks": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.upload.default_tours": {
    "app": "cis",
    "area": "content"
   },
   "cis.content.upload.header_scan_rows": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.itinerary_min_words": {
    "app": "cis",
    "area": "content"
   },
