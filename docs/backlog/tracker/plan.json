@@ -801,7 +801,7 @@
   {
    "who": "Content staff",
    "issue": "AA-1488",
-   "text": "Mở 30/12. 78 dòng tour Lào cần nhân viên xem (tab \"Cần nhân viên kiểm\"); trong lúc chờ: 21 bản chưa bán, 18 dòng trùng giữ tour cũ"
+   "text": "Mở 30/12. 1 tour Lào (LA-VTE-26085) chờ hỏi nhà cung cấp, câu hỏi ghi trên Review Queue; 30 dòng chưa nạp cần hỏi nhà cung cấp (KAN-102); trong lúc chờ: tour này chưa bán"
   },
   {
    "who": "Content staff",
@@ -810,6 +810,26 @@
   }
  ],
  "log": [
+  {
+   "session": "S328",
+   "date": "30/12/2026",
+   "closed": [
+    "AA-1492",
+    "AA-1490",
+    "AA-1489",
+    "AA-1491",
+    "AA-1493",
+    "AA-1243",
+    "AA-1340",
+    "AA-1300"
+   ],
+   "canceled": [],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "S328: nhập tour an toàn xong bốn phần (AA-1490, 1491, 1492, 1493); Lào: 94 tour mới lên bán trên Dev, 39 tour giữ bài và đổi SKU, trong đó 27 tour nhận giá, mùa, phần gồm mới; 4 tour thay nội dung; 39 dòng chờ xử lý xong trong đêm, còn 1 tour chờ hỏi nhà cung cấp, 30 dòng chưa nạp (AA-1488); 48 nhà cung cấp và mã liền mạch SUP-000001..103 (AA-1489); AA-1243, AA-1300, AA-1340 xong; 41 PR (27 của agent), 8 issue Done"
+   ]
+  },
   {
    "session": "S327",
    "date": "29/12/2026",
@@ -3267,7 +3287,7 @@
    "milestone": "parked",
    "session": "S329",
    "size": "L",
-   "next": "S329: đọc lượt xoá thật đầu tiên (khoảng 02:00 ngày 31/12); trợ lý vẫn tắt",
+   "next": "đọc số của lượt xoá thật đầu tiên",
    "needs": ""
   },
   {
@@ -3591,7 +3611,7 @@
    "milestone": "later",
    "session": "S329",
    "size": "",
-   "next": "S329 việc 1: hàng chờ liên app, PR 2 (brief đã viết)",
+   "next": "PR 2 theo brief",
    "needs": "cần xếp slot"
   },
   {
@@ -3603,7 +3623,7 @@
    "milestone": "later",
    "session": "S329",
    "size": "XS",
-   "next": "S329: đọc lượt E2E 31/12 (đang 4/5), xanh thì đóng",
+   "next": "đọc lượt E2E 31/12, xanh thì đóng",
    "needs": ""
   },
   {
@@ -3639,7 +3659,7 @@
    "milestone": "later",
    "session": "S329",
    "size": "M",
-   "next": "S329: câu trả lời của nhân viên cho 78 dòng Lào, rồi đếm thử nước kế tiếp",
+   "next": "đếm thử nước kế tiếp trong 17 nước còn lại, gửi tech lead số và chi phí; Lào chỉ còn LA-VTE-26085 và 30 dòng chờ nhà cung cấp (KAN-102)",
    "needs": "Tech lead: duyệt chi phí viết lại; chị Thư: lịch trình còn thiếu"
   },
   {
@@ -3651,7 +3671,7 @@
    "milestone": "later",
    "session": "S329",
    "size": "M",
-   "next": "S329 việc 2: báo cáo và hoàn tác một lần nhập",
+   "next": "báo cáo và hoàn tác một lần nhập",
    "needs": "cần xếp slot"
   }
  ]
