@@ -1,0 +1,52 @@
+app_tag,service,usd
+cis,Amazon Elastic Container Service,42.93
+shared,Amazon Relational Database Service,38.20
+shared,Amazon Elastic Load Balancing,37.24
+shared,AWS WAF,19.68
+booking,Amazon Elastic Container Service,12.50
+cis,Amazon ElastiCache,12.41
+(no tag),Amazon GuardDuty,12.09
+(no tag),AWS CloudTrail,12.04
+crm,Amazon Elastic Container Service,10.99
+(no tag),Amazon Virtual Private Cloud,10.59
+identity,AWS WAF,8.56
+crm,AWS Secrets Manager,5.72
+cis,AWS Secrets Manager,4.90
+tripplanner,Amazon Elastic Container Service,4.84
+(no tag),AWS Secrets Manager,4.64
+(no tag),AmazonCloudWatch,3.55
+shared,Amazon Elastic Compute Cloud - Compute,3.52
+cis,Amazon API Gateway,3.50
+shared,EC2 - Other,3.17
+crm,AWS Key Management Service,2.84
+(no tag),Amazon Cognito,2.79
+tripplanner,AWS Secrets Manager,2.40
+(no tag),AWS Cost Explorer,1.61
+cis,Amazon EC2 Container Registry (ECR),1.59
+(no tag),Amazon Relational Database Service,1.44
+cis,Amazon Simple Storage Service,1.41
+identity,AWS Secrets Manager,1.15
+booking,AWS Secrets Manager,1.15
+shared,AWS Secrets Manager,1.14
+booking,AWS Key Management Service,0.95
+shared,AWS Key Management Service,0.95
+crm,Amazon Bedrock,0.78
+crm,Amazon Simple Storage Service,0.76
+booking,Amazon API Gateway,0.50
+tripplanner,Amazon Simple Storage Service,0.46
+ecosystem,AWS Secrets Manager,0.41
+crm,Amazon CloudFront,0.24
+tripplanner,Amazon API Gateway,0.23
+shared,Amazon Simple Storage Service,0.21
+(no tag),Amazon Elastic Container Service,0.18
+shared,Amazon Simple Email Service,0.13
+shared,Amazon Route 53,0.11
+crm,Amazon EC2 Container Registry (ECR),0.10
+(no tag),Amazon Simple Email Service,0.07
+booking,Amazon EC2 Container Registry (ECR),0.07
+(no tag),Amazon Simple Storage Service,0.06
+tripplanner,Amazon EC2 Container Registry (ECR),0.04
+(no tag),Amazon Bedrock,0.03
+(no tag),Cohere Embed 4 Model (Amazon Bedrock Edition),0.01
+booking,Amazon Simple Storage Service,0.01
+tripplanner,Amazon CloudFront,0.01
