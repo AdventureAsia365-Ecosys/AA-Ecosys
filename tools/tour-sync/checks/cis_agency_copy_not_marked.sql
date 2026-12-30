@@ -15,16 +15,16 @@ WITH live AS (
       AND rt.source_status = 'active'
       AND rt.deleted_at IS NULL),
 newest AS (
-    SELECT DISTINCT ON (v.tenant_id, rt.source_key) v.id, rt.source_key, v.status, v.created_at
+    SELECT DISTINCT ON (v.tenant_id, rt.source_key) v.id, rt.source_key, v.created_at
     FROM gold_aa_internal.tenant_tour_versions v
     JOIN gold_aa_internal.published_tours pt ON pt.id = v.published_tour_id
     JOIN silver_aa_internal.raw_tours rt ON rt.tour_id = pt.tour_id
+    WHERE v.status NOT IN ('rejected', 'failed')
     ORDER BY v.tenant_id, rt.source_key, v.created_at DESC, v.version_number DESC)
 SELECT count(*) AS count, (array_agg(DISTINCT l.tour_id::text))[1:10] AS examples
 FROM newest c
 JOIN live l ON l.source_key = c.source_key
-WHERE c.status NOT IN ('rejected', 'failed')
-  AND l.text_at >= timestamptz '2026-12-15 00:00+00'
+WHERE l.text_at >= timestamptz '2026-12-15 00:00+00'
   AND c.created_at < l.text_at
   AND NOT EXISTS (
       SELECT 1 FROM shared.source_change_mark m
