@@ -4,7 +4,7 @@
 //   node tools/uat/b2b-fixture.cjs --plan    read only: candidate hand-priced tours, the synthetic DMCs, what is missing
 //   node tools/uat/b2b-fixture.cjs --apply   writes, as the Booking E2E pricing maker only (see below)
 //   [--hand-tour <id>] picks the tour (default: the hand-off's when it still qualifies, else the best candidate);
-//   [--contract-tour <id>] [--contract-dmc <SUP-code>] (default: the runbook's contract tour and its DMC SUP-000019)
+//   [--contract-tour <id>] [--contract-dmc <TEST-code>] (default: the runbook's contract tour and its DMC TEST-000019)
 //   node tools/uat/b2b-fixture.cjs --price-window [--dry-run] [--hand-tour <id>] [--from-days 15] [--to-days 60]
 //            the late run's prices (AA-1361, b2b-e2e --days-ahead 14..29), see below; --dry-run reads only
 //
@@ -29,7 +29,7 @@
 // date of the window must be priced. Run again: nothing is written when the window is covered (idempotent); another
 // person's version waiting on those dates stops it (exit 5). The newer version wins only on its own dates (Booking's
 // overlap rule), so the --apply version keeps pricing the later dates. The checker signs in only when it approves.
-// --cancel-tiers [--dry-run] [--contract-dmc SUP-000019] [--tiers 60:0,20:40,0:100] (AA-1416 live walk: the agency
+// --cancel-tiers [--dry-run] [--contract-dmc TEST-000019] [--tiers 60:0,20:40,0:100] (AA-1416 live walk: the agency
 // cancel passes each DMC's contract fee on): makes the contract DMC's newest published contract in force on every date
 // of today+15 .. today+180 days (ICT) carry the cancellation tiers (min_days:fee_pct), the pick Booking's TIERS_SQL
 // (app/b2b/cancel_costs.py) and the DMC commercial rules make. A published contract is fixed, so it adds a contract:
