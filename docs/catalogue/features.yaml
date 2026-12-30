@@ -148,13 +148,13 @@ features:
     module: catalogue-pipeline
     name: Review queue (A2)
     name_vi: Hàng chờ duyệt (A2)
-    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế. Mỗi tour bị giữ có người duyệt và hạn duyệt (giao từng tour hoặc cả danh sách đang lọc); mỗi ngày hệ thống giao phần còn lại cho người duyệt mặc định và nhắc từng người trên chuông."
-    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell.
+    summary_vi: "Tour bị cổng chất lượng giữ lại chờ ở đây; một người mở từng tour trên trang riêng, xem các ngày cần sửa (chỗ lỗi được tô) cạnh ngày trong nguồn, sửa từng ngày, xem lại trước và sau rồi đưa lên Master chỉ với bước kiểm cấu trúc, hoặc duyệt, từ chối, thay thế. Mỗi tour bị giữ có người duyệt và hạn duyệt (giao từng tour hoặc cả danh sách đang lọc); mỗi ngày hệ thống giao phần còn lại cho người duyệt mặc định và nhắc từng người trên chuông. Khi bật chế độ giữ, tour để lộ tên, liên hệ hoặc giá net của nhà cung cấp cũng chờ ở đây."
+    summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell. In hold mode, a tour that shows the supplier's name, contacts or net price wording waits here too.
     roles: [admin, content, content_lead, viewer]
     status: live
     surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:admin_pipeline/review_sentences", "route:admin_pipeline/review_sync", "route:v1_pipeline"]
     conditions:
-      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled]
+      settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled, cis.content.internal_data.publish_check_mode, cis.content.internal_data.supplier_short_name_min_chars]
     owner: content_lead
   - id: CIS-F006
     app: cis
@@ -265,8 +265,8 @@ features:
     module: catalogue
     name: Reference prices
     name_vi: Giá tham chiếu
-    summary_vi: "Giá tham khảo có cấu trúc của từng tour AA, do bộ phận chăm sóc khách hàng giữ, Booking đọc làm điểm xuất phát."
-    summary: The structured reference price of each AA tour, kept by customer service and read by Booking as a starting point.
+    summary_vi: "Giá tham khảo có cấu trúc của từng tour AA, do bộ phận chăm sóc khách hàng giữ, Booking đọc làm điểm xuất phát. Giá net của nhà cung cấp không bao giờ tới Booking: nhân viên nhập giá bán tham khảo."
+    summary: The structured reference price of each AA tour, kept by customer service and read by Booking as a starting point. A supplier's net price never reaches Booking - staff enter the selling reference.
     roles: [admin, content_lead, content, customer_success, finance]
     status: live
     surface: ["page:/admin/reference-prices", "route:admin_reference_prices"]
