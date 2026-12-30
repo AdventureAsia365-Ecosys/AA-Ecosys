@@ -171,7 +171,7 @@ The left menu has eight groups. Each group folds on its own, and you see only th
 
 | Group | Pages |
 |---|---|
-| **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
+| **Home** | **Today**, **Overview**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
 | **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
@@ -429,8 +429,9 @@ member while two-person approval is on.
 
 - **Overview**: one screen with the state of the system. **Data coverage**: tours counted from upload to TripPlanner,
   Booking and the CRM.
-- **App health**: is each app up, which commit it runs (**Same commit** or **Mismatch**), and the **Deploy gate**
-  (**Safe to deploy** or **Deploy waits**).
+- **App health**: open an app's row on **Overview** (tab **Now**, table **Apps**): is the app up and why, which commit it
+  runs; for CIS also the workers (**Same commit** or **Mismatch**) and the **Deploy gate** (**Safe to deploy** or
+  **Deploy waits**).
 - **Jobs** (Platform): background work, queued, running and failed, with a drawer per job.
 - **Notifications** (the bell's **View all**): every notification your role may read, newest first, 50 a page, with
   **Unread only** and **Mark all read**.
@@ -441,7 +442,7 @@ member while two-person approval is on.
 | You see | Look at | Then |
 |---|---|---|
 | A red dot on the bell (top bar) | The bell list: the newest notifications, each a sentence | Choose it to open the page that handles it; **View all** lists every notification |
-| A page shows an error or stays empty | **App health**: is CIS up and is the commit the same on API and workers? | Take a screenshot and send it with the time |
+| A page shows an error or stays empty | **Overview**, row **CIS** of **Apps**: is CIS up and is the commit the same on API and workers? | Take a screenshot and send it with the time |
 | Rewrites or reviews do not move | **Jobs** (failed jobs) and **AI gateway** (a provider not OK) | If a provider refuses calls, tell the engineer on duty; refused jobs are put back in the queue once it answers again |
 | The sign-in code does not arrive or the code page refuses you | Spam folder; wait two minutes, then ask for a new code | Still failing: the engineer on duty follows the [staff sign-in playbook](../ops/playbooks/cognito-login.md) |
 | The sign-in page says administrators must use their password and authenticator code | You have no authenticator yet, or you used the e-mail code | Choose **No authenticator yet? Set one up**, or sign in again with the password option |

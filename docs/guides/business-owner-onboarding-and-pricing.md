@@ -286,8 +286,8 @@ enrolment or stay off until prod).
 
 > [!WARNING]
 > If the CRM switch is on, then until A7 is done the CIS pages that call the CRM (the CRM tab of **Platform ›
-> Settings**, the CRM jobs card on **Home › App health** (`/admin/platform/apps`), **Tenants › CRM agencies**
-> (`/admin/tenants/agencies`)) can refuse the business owner with "Administrators must sign in with their password
+> Settings**, the CRM jobs in the **Partner CRM** row of **Home › Overview** (`/admin/overview`), **Tenants › CRM
+> agencies** (`/admin/tenants/agencies`)) can refuse the business owner with "Administrators must sign in with their password
 > and the 6-digit code…". This follows from the code; it was not tried live.
 
 ### A8. Check that Part A worked
