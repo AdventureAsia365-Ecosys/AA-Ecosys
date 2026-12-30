@@ -293,8 +293,8 @@ một quyết định riêng của tech lead (**cần xác nhận với tech lea
 hay giữ tắt tới khi lên prod).
 
 > [!WARNING]
-> Nếu công tắc CRM đang bật, thì tới khi xong A7, các trang CIS gọi sang CRM (tab CRM của **Platform › Settings**, thẻ
-> jobs CRM trên **Home › App health** (`/admin/platform/apps`), **Tenants › CRM agencies** (`/admin/tenants/agencies`))
+> Nếu công tắc CRM đang bật, thì tới khi xong A7, các trang CIS gọi sang CRM (tab CRM của **Platform › Settings**, phần
+> jobs CRM khi mở dòng **Partner CRM** ở **Home › Overview** (`/admin/overview`), **Tenants › CRM agencies** (`/admin/tenants/agencies`))
 > có thể từ chối chủ doanh nghiệp với thông báo "Administrators must sign in with their password and the 6-digit
 > code…". Điều này suy ra từ mã nguồn; chưa thử thật.
 

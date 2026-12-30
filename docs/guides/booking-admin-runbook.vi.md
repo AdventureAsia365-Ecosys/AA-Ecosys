@@ -309,7 +309,7 @@ sang thu tiền, lần chạy kế tiếp thay các dòng đó bằng dòng theo
 | **Possible double dinner** trên một dòng | Hỏi nhà cung cấp xem khách được bữa tối nào |
 | Gói của DMC không tính giá cho tour | Kiểm xem hợp đồng đã được publish và dịch vụ gói đang hoạt động chưa |
 | **Agency not found** trên bảng Commercial | Liên kết không trỏ tới đại lý nào; bấm **Back to agencies** và mở đại lý từ danh sách |
-| Một trang không tải được dữ liệu | Kiểm `https://api-booking.lumiguides.it.com/booking/health`, hoặc CIS admin › **App health** (thẻ Booking); gửi ảnh chụp màn hình kèm thời điểm |
+| Một trang không tải được dữ liệu | Kiểm `https://api-booking.lumiguides.it.com/booking/health`, hoặc CIS admin › **Overview**, dòng **Booking** của bảng **Apps**; gửi ảnh chụp màn hình kèm thời điểm |
 | Một thông báo quyền | Vai trò của bạn không bao gồm việc đó; hãy hỏi chủ nền tảng |
 
 Trong giai đoạn dev, tech lead là kỹ sư trực: Jira cho lỗi thông thường, nhắn trực tiếp khi khẩn. Rollback dành cho kỹ

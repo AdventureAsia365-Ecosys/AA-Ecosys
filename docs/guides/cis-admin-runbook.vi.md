@@ -172,7 +172,7 @@ Menu bên trái có tám nhóm. Mỗi nhóm tự thu gọn được, và bạn c
 
 | Nhóm | Các trang |
 |---|---|
-| **Home** | **Today**, **Overview**, **App health**, **Reports**, **Data coverage** |
+| **Home** | **Today**, **Overview**, **Reports**, **Data coverage** |
 | **Tenants** | **Directory**, **Assignments**, **CRM agencies**, **Data erasure**, **Plans & add-ons** |
 | **AA Catalogue** | **Import tours**, **Content workspace**, **Rewrite (S1)**, **Review Queue**, **Master Content**, **Tours missing data**, **Atoms & routes**, **Places**, **Place cards**, **Photos**, **Facts**, **Reference prices**, **Supply copy**, **AA content**, **SEO Intelligence**, **Catalogue settings** |
 | **Tenant content QA** | **Content quality**, **Review log**, **Slate**, **Compliance** |
@@ -432,8 +432,9 @@ duyệt khi chế độ duyệt hai người đang bật.
 
 - **Overview**: một màn hình cho trạng thái hệ thống. **Data coverage**: số tour đếm từ lúc upload tới TripPlanner,
   Booking và CRM.
-- **App health**: từng ứng dụng có chạy không, đang chạy commit nào (**Same commit** hay **Mismatch**), và
-  **Deploy gate** (**Safe to deploy** hay **Deploy waits**).
+- **App health**: mở dòng của một ứng dụng ở **Overview** (tab **Now**, bảng **Apps**): ứng dụng có chạy không và vì sao,
+  đang chạy commit nào; với CIS còn có worker (**Same commit** hay **Mismatch**) và **Deploy gate** (**Safe to deploy** hay
+  **Deploy waits**).
 - **Jobs** (Platform): việc chạy nền, đang chờ, đang chạy và lỗi, mỗi job có một ngăn chi tiết.
 - **Notifications** (**View all** của chuông): mọi thông báo vai trò của bạn được đọc, mới nhất trước, 50 thông báo một
   trang, có **Unread only** và **Mark all read**.
@@ -444,7 +445,7 @@ duyệt khi chế độ duyệt hai người đang bật.
 | Bạn thấy | Xem ở | Sau đó |
 |---|---|---|
 | Chấm đỏ trên chuông (thanh trên cùng) | Danh sách chuông: các thông báo mới nhất, mỗi thông báo là một câu | Chọn thông báo để mở trang xử lý nó; **View all** liệt kê mọi thông báo |
-| Một trang báo lỗi hoặc trống | **App health**: CIS có chạy không, commit của API và worker có giống nhau không? | Chụp màn hình và gửi kèm thời điểm |
+| Một trang báo lỗi hoặc trống | **Overview**, dòng **CIS** của bảng **Apps**: CIS có chạy không, commit của API và worker có giống nhau không? | Chụp màn hình và gửi kèm thời điểm |
 | Viết lại hoặc duyệt không tiến triển | **Jobs** (job lỗi) và **AI gateway** (một nhà cung cấp không OK) | Nếu một nhà cung cấp từ chối lời gọi, báo kỹ sư trực; các job bị từ chối được đưa lại vào hàng đợi khi nhà cung cấp trả lời lại |
 | Mã đăng nhập không tới hoặc trang mã từ chối bạn | Thư mục spam; chờ hai phút rồi xin mã mới | Vẫn lỗi: kỹ sư trực làm theo [playbook đăng nhập nhân sự](../ops/playbooks/cognito-login.md) |
 | Trang đăng nhập báo quản trị viên phải dùng mật khẩu và mã từ ứng dụng xác thực | Bạn chưa có ứng dụng xác thực, hoặc bạn đã dùng mã e-mail | Chọn **No authenticator yet? Set one up**, hoặc đăng nhập lại bằng cách dùng mật khẩu |
