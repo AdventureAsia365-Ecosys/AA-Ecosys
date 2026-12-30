@@ -31,7 +31,8 @@ So từng dòng của [registry](../../architecture/dead-table-registry.md) vớ
    schema `retired`, tức ít nhất 30 ngày. Từ 30/11 tới 30/12: 0 ghi, index scan không đổi (0 và 1.960), seq scan mỗi bảng tăng đúng 1
    (chưa rõ nguồn). Bước tiếp theo: DRY RUN, tech lead duyệt, rồi một migration CIS.
 2. **`content_embedding`:** giữ là candidate. Còn hai nơi nhắc tới cột phải gỡ trước khi xoá: `api/services/data_coverage/`
-   (`queries.py:124`, `registry.py:276`) và danh sách cột ở `api/routers/_tenant_projection.py:50`. [CHỜ DB: `10`] số dòng khác NULL.
+   (`queries.py:124`, `registry.py:276`) và danh sách cột ở `api/routers/_tenant_projection.py:50`. Đọc 31/12: 0 trên
+   1.127 dòng có giá trị.
 3. **Không thêm candidate mới.** 56 bảng có bộ đếm ghi bằng 0. Bản này không kiểm code đọc của từng bảng trong
    số đó. Bốn bảng của wave 2 trong điều tra AA-850 vẫn 0 ghi và vẫn chờ gỡ guard hoặc code đọc: `shared.tenant_export_config`,
    `gold_aa_internal.content_exports`, `gold_aa_internal.webhook_deliveries`, `public.checkpoint_migrations`.

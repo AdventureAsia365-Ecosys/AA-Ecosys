@@ -16,8 +16,8 @@ related: [OPS-08, FIN-02, OPS-08-s300-capacity-review-2026-11, ARCH-09, AA-838, 
 
 > [!NOTE]
 > Bản **nháp, chờ tech lead duyệt**. Số đo lấy tới khoảng 30/12 23:40 UTC, nên ngày 31/12 (UTC) chưa có. Cost Explorer trễ
-> khoảng một ngày: số tháng 12 là **tạm tính**, đọc lại sau 03/01. Các chỗ ghi **[CHỜ DB: tên file]** cần phiên điều phối
-> chạy SQL chỉ đọc (mục 6). Mọi số là môi trường **Dev**.
+> khoảng một ngày: số tháng 12 là **tạm tính**, đọc lại sau 03/01. Số từ database do phiên điều phối đọc 31/12 khoảng
+> 06:50 (+07) bằng SQL chỉ đọc (mục 6). Mọi số là môi trường **Dev**.
 
 Ngày: 31/12/2026 (S329). Tác nhân: Claude Code (subagent; không vào database). Chi phí: 3 request Cost Explorer (0,03 USD),
 CloudWatch `GetMetricData` và Logs Insights dưới 0,05 USD (ước tính). Không gọi LLM.
@@ -79,6 +79,9 @@ RDS khởi động lại một lần, 06/12 05:34 UTC. `crm_app` bị từ chố
 - **Kết nối mới ngày 30/12:** `cis-direct` (kết nối mở một lần rồi đóng) 5.553 lượt, so với 260–1.445 lượt mỗi ngày trong
   20–29/12; `cis-job` 944.
 
+- **Phiên đang mở 31/12 06:50 (+07):** 14 kết nối rảnh của `cis-worker`, kết nối cũ nhất rảnh gần 27 phút. Pool chưa trả kết nối về
+  khi hết việc, đúng chỗ D2 (a) nhắm tới.
+
 Suy luận, chưa chứng minh: bộ nhớ riêng của các phiên PostgreSQL chiếm phần page cache mất đi, và CIS (worker, job, `cis-direct`)
 đóng góp nhiều nhất. Tương quan không tách được "nhiều kết nối" khỏi "nhiều việc cùng lúc"; các chỉ số đã đọc không cho bộ
 nhớ theo từng phiên. Phần nào do 66 lượt đăng tour, E2E của CRM hay deploy thì chưa tách được.
@@ -88,9 +91,25 @@ tuần ISO đầy đủ; nếu trigger vẫn bật thì resize lên `db.t4g.medi
 
 ### 2.2 `pg_stat_statements` / SLI C1.2
 
-[CHỜ DB: `01`, `02`, `03`] tỷ lệ theo role, top 20 và câu lệnh mean > 200 ms. Số gần nhất là W53 (26/12): 8 câu lệnh có
-≥ 20 lần gọi và mean > 200 ms (cộng dồn), nhưng chỉ 2 câu vượt 200 ms trên lượt gọi mới. SLI W53 đạt, trừ TripPlanner browse
-(p95 cộng dồn khoảng 724 ms, trượt tuần thứ năm). Kết nối: p95 32 / 181 = 17,7 %, đạt.
+Số **cộng dồn từ 07/10/2026**, không phải riêng tháng 12. Bộ đếm đã loại 45.489 câu lệnh ít dùng, nên câu hiếm có thể thiếu.
+Thời gian thực thi theo login: `cis_app` 29,8 %, `crm_app` 27,1 %, `aa_app_user` 23,4 %, `rdsadmin` 9,2 %, `booking` 6,0 %,
+`tripplanner` 4,3 %.
+
+| Login | Câu nặng nhất theo tổng thời gian | Lượt gọi | Tổng (s) | Mean (ms) | Max (ms) |
+|---|---|---:|---:|---:|---:|
+| `crm_app` | Đọc đề xuất đang giữ chỗ | 1.921.640 | 2.544 | 1,3 | 2.219 |
+| `crm_app` | Dọn `crm.job` đã xong | 586.896 | 1.630 | 2,8 | 679 |
+| `crm_app` | Câu cohort của báo cáo (2.3) | 14.087 | 662 | 47,0 | 4.814 |
+| `cis_app` | Đọc atom của một tour | 50.890 | 1.595 | 31,3 | 228 |
+| `cis_app` | Mẫu mới nhất của `ops_sample` | 24.291 | 1.141 | 47,0 | 438 |
+| `cis_app` | Nhãn mới nhất của `decision_log` | 2.770 | 821 | 296,2 | 3.254 |
+| `booking` | Tìm tour theo mã nguồn trong catalog | 32.938 | 344 | 10,4 | 58 |
+
+Câu lệnh có ≥ 20 lần gọi và mean > 200 ms: **13** (CIS 7, Booking 4, CRM 2). W53 (26/12) ghi 8, và chỉ 2 câu vượt 200 ms trên
+lượt gọi mới; bản này không tách lượt gọi mới. Hai câu của CRM là hai câu AA-1460 đã sửa, còn mang số cũ. Hai chỗ cần xem ở
+check C4.3 kế tiếp: câu `ops_sample` ghi 5,3 triệu block tạm ra đĩa, và `pg_advisory_xact_lock` của CIS có một lượt chờ 45 s.
+
+SLI W53 đạt, trừ TripPlanner browse (p95 cộng dồn khoảng 724 ms, trượt tuần thứ năm). Kết nối: p95 32 / 181 = 17,7 %, đạt.
 
 Log PostgreSQL chỉ ghi câu lệnh trên 0,5 s. Cả tháng, tổng thời gian theo login: `cis_app` 2.736 s, `crm_app` 2.546 s,
 `booking` 562 s. Hai nhóm lớn của CRM (đọc dòng đề xuất và nhả giữ chỗ, `proposal_lines.py`, `holds.py`) **không còn lượt
@@ -143,15 +162,21 @@ SELECT c.stage, c.owner_member_id, c.lead_source, c.has_budget,
 
 - Tham số và cột trả về giữ nguyên, nên `service.py:115-127` không đổi; không cần migration hay index.
 - Test: theo mẫu `api/tests/integration/test_aa1460_report_first_booked.py`, giữ câu cũ làm đối chứng (trip lost sau
-  proposal, bước bị undo, đại lý khác, lọc theo owner), kèm `EXPLAIN (ANALYZE, BUFFERS)` trước và sau. SQL trên **chưa chạy thử**.
+  proposal, bước bị undo, đại lý khác, lọc theo owner), kèm `EXPLAIN (ANALYZE, BUFFERS)` trước và sau.
 - Không tăng `command_timeout`: pool chỉ có 3 kết nối, giữ lâu hơn sẽ làm nghẽn các trang khác.
-- Kiểm sau deploy: [CHỜ DB: `09`], mean và buffer mỗi lần gọi trước và sau; log không còn lượt cohort nào trên 0,5 s.
+- **Trước khi sửa, đọc trên Dev 31/12** (`09`, cộng dồn): 14.087 lượt, mean 47,0 ms, max 4.814 ms, 10.460 buffer mỗi lượt;
+  `crm.trip` 1.307 dòng, lịch sử 5.510 dòng, 617 triệu dòng lịch sử đã đọc bằng seq scan.
+- **Đã viết bản sửa** (AA-Partner PR 655). Khi đo trên dữ liệu tổng hợp (1.300 trip, 5.200 bước), SQL đề xuất ở trên vẫn chậm khi
+  bảng chưa có thống kê, nên bản sửa đọc các bước bị undo bằng `NOT IN` thay cho `_NOT_UNDONE`: khoảng 280–750 ms còn 7–10 ms khi
+  có thống kê, khoảng 3,5 s còn 0,9 s khi chưa có.
+- Sau deploy: SAU_DEPLOY
 
 ### 2.4 Bảng và index
 
 Theo bản dump 30/12 12:25 UTC: DB **3,1 GB** (30/11: 2,3 GB), 617 bảng và view, 1.713 index, 169 index chưa dùng (lớn nhất
 4,8 MB). Theo schema: `shared` 1,3 GB, `acp_contract` 825 MB, `geo` 401 MB, `crm` 302 MB, `acp_shared` 173 MB.
-[CHỜ DB: `04`, `05`] cache hit, file tạm, bloat, top 20 bảng lúc này.
+Đọc lại 31/12: DB 3.209 MB, cache hit 99,72 %, 0 deadlock, 0 bảng bloat. **File tạm: 15.434 file, 106,8 GB** từ lần khởi động
+lại 06/12, với `work_mem` 4 MB; câu `ops_sample` ở 2.2 góp nhiều nhất trong các câu đã thấy. Thứ tự các bảng lớn không đổi:
 
 | Bảng | ~dòng 30/12 | Kích thước | 30/11 |
 |---|---:|---:|---:|
@@ -166,10 +191,18 @@ Theo bản dump 30/12 12:25 UTC: DB **3,1 GB** (30/11: 2,3 GB), 617 bảng và v
 
 ### 2.5 Ledger so với retention
 
-[CHỜ DB: `06`, `07`] số dòng chính xác, dòng cũ nhất, chế độ và lần chạy cuối của từng retention. Từ bản dump: không ledger nào
-tới 1 triệu dòng. Bộ đếm xoá của `shared.tenant_api_usage` tăng 200 → 8.854 trong tháng; khớp với việc retention của nó đã
-chạy thật (S300 D7), `07` xác nhận. `decision_log` tăng khoảng 125 nghìn dòng: ở nhịp này qua 1 triệu khoảng cuối tháng 2; bảng
-đã có retention nên dòng Retention của C3 không bật.
+| Ledger | Số dòng | Thêm trong tháng 12 | 7 ngày | Dòng cũ nhất | Retention |
+|---|---:|---:|---:|---|---|
+| `shared.decision_log` | 812.161 | 141.545 | 34.147 | 29/09 | chạy thử |
+| `shared.llm_call_log` | 620.852 | 81.233 | 20.823 | 17/09 | chạy thử |
+| `shared.tenant_api_usage` | 383.622 | 146.448 | 58.841 | 01/10 | **chạy thật** |
+| `acp_shared.ops_sample` | 120.753 | 117.009 | 27.306 | 30/11 | **chạy thật** |
+| `shared.job` | 24.297 | 22.952 | 5.630 | 01/10 | **chạy thật** |
+
+Mười retention của CIS đều chạy xong lúc 30/12 21:00 UTC: bảy chạy thật, ba chạy thử (`decision_log`, `llm_call_log`,
+`web_vital_sample`). Không ledger nào tới 1 triệu dòng. `decision_log` thêm khoảng 142 nghìn dòng một tháng, nên qua 1 triệu vào
+khoảng đầu tháng 2. Hạn giữ của `decision_log` và `llm_call_log` là 180 ngày, mà dòng cũ nhất mới từ tháng 9, nên bật chạy thật
+lúc này chưa xoá dòng nào trước khoảng giữa tháng 3. Bảng đã có retention nên dòng Retention của C3 không bật.
 
 ### 2.6 Lambda (TripPlanner)
 
@@ -183,7 +216,23 @@ Throttle của `browse` nằm trong 6 giờ riêng lẻ, nhiều nhất 03/12 06
 
 ### 2.7 Job tồn đọng và thời gian chạy
 
-[CHỜ DB: `08` cho cis, booking, crm] số job, lỗi, p50 và p95 theo kind.
+Tháng 12, đọc 31/12. Các kind dài nhất hoặc có lỗi:
+
+| App | Kind | Job | Lỗi | p50 (s) | p95 (s) |
+|---|---|---:|---:|---:|---:|
+| CIS | `recompute` | 48 | 3 | 700 | **5.227** |
+| CIS | `writing_memory_r2` | 8 | 0 | 2.847 | 3.445 |
+| CIS | `place_shape` | 13 | 0 | 116 | 2.603 |
+| CIS | `place_dedupe` | 36 | 1 | 435 | 899 |
+| CIS | `s1_rewrite` | 295 | 0 | 94 | 231 |
+| CIS | `a3_atomize` | 566 | 0 | 51 | 182 |
+| CIS | `photo_sync` | 335 | 3 | 7 | 66 |
+| CRM | `crm_audit_retention` | 30 | 0 | 190 | 211 |
+| CRM | `crm_calendar_push` | 175 | 6 | 0,8 | 1,0 |
+| Booking | mọi kind đã liệt kê | | 0 | ≤ 1,9 | ≤ 2,7 |
+
+Không kind nào trong bảng còn job đang mở lúc đọc. Deploy backend CIS phải chờ job xong, nên một `recompute` dài có thể giữ một
+lần deploy hơn một giờ.
 
 ### 2.8 Ngân sách kết nối C2.2
 
@@ -195,14 +244,14 @@ Throttle của `browse` nằm trong 6 giờ riêng lẻ, nhiều nhất 03/12 06
 | Dòng C3 | Đo được | Kết quả |
 |---|---|---|
 | t4g.small → t4g.medium | CPU 0 giờ > 20 %; credit 0; C2.2 121/135; bộ nhớ < 300 MB quá 1 giờ ở ≥ 3 ngày trong 4 tuần | **BẬT (bộ nhớ)** |
-| t4g.medium → m7g.large | W53: 8 câu cộng dồn, 2 câu trên lượt gọi mới; [CHỜ DB: `03`] | Không áp dụng khi còn ở t4g.small |
+| t4g.medium → m7g.large | W53: 8 câu cộng dồn, 2 câu trên lượt gọi mới; 31/12: 13 câu cộng dồn | Không áp dụng khi còn ở t4g.small |
 | m7g → r7g | Cache hit W53 99,73 %; bộ nhớ dưới 10 % RAM từng đợt | Không áp dụng (chưa ở m7g) |
 | Lưu trữ | khoảng 6 % của 100 GB; 0,026 GB/ngày | Không |
 | Retention | Ledger lớn nhất 791 nghìn dòng, có retention; trống 13,9 GB | Không |
 | RDS Proxy | TripPlanner tổng 21 (> 20 vì có thêm `jobs`); kết nối p95 17,7 % | Không (ghi nhận 21, như S300) |
 | Read model catalog | W53: đọc địa điểm theo nước p95 cộng dồn khoảng 724 ms (> 500) | **BẬT** (như các tháng trước) |
 | Read replica | CPU 5,9 % | Không |
-| Partitioning | Lớn nhất 664 MB, < 1 triệu dòng; bloat [CHỜ DB: `04`] | Không theo kích thước |
+| Partitioning | Lớn nhất 664 MB, < 1 triệu dòng; 0 bảng bloat | Không theo kích thước |
 | Tách app | 3,1 GB; kết nối p95 17,7 % | Không |
 
 ### 2.10 Chi phí và ngân sách
@@ -278,7 +327,7 @@ các lượt chậm đã tới trần 5 s, nên cần sửa ngay thay vì chờ 
 - CloudWatch: `scripts/gen_cw_queries.py` → `aws cloudwatch get-metric-data --cli-input-json file://q1.json` (tương tự `q2.json`) →
   `scripts/analyze_cw.py`. Bộ nhớ: cùng lệnh với `scripts/mem-query.json`, ghi ra `mem.out` → `scripts/analyze_mem.py`.
 - Log: `scripts/logs-queries.txt`. Cost Explorer: `scripts/fetch_ce.sh <thư mục>` (3 request).
-- SQL chỉ đọc, chờ phiên điều phối chạy, trong `.tmp-session/S329/capacity/sql/` (không commit):
+- SQL chỉ đọc, phiên điều phối đã chạy 31/12, trong `.tmp-session/S329/capacity/sql/` (không commit):
 
 | File | Service | Điền vào |
 |---|---|---|
@@ -293,7 +342,7 @@ các lượt chậm đã tới trần 5 s, nên cần sửa ngay thay vì chờ 
 
 ## 7. Chưa kiểm được
 
-- Mọi chỗ [CHỜ DB]; kế hoạch thực thi thật của câu cohort; câu SQL đề xuất chưa chạy.
+- Kế hoạch thực thi thật của câu cohort trên Dev; tháng 12 tách riêng trong `pg_stat_statements` (bộ đếm cộng dồn từ 07/10).
 - Bộ nhớ theo từng kết nối, và phần đóng góp của từng việc chạy chồng ngày 30/12.
 - Hoá đơn acc1, acc3, Anthropic, OpenAI; Cost Explorer không trả số tháng 11 của acc2 trong lần đọc này.
 - Ngày 31/12 (UTC) và số chốt tháng 12.
