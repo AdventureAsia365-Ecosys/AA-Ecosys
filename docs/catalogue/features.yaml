@@ -1431,7 +1431,7 @@ features:
     surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops", "route:staff_today"]
     depends_on: [INF-F001]
     conditions:
-      settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes]
+      settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes, crm.staff_console.breakglass_max_minutes]
     owner: customer_success
   - id: CRM-F028
     app: crm

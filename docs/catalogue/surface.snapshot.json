@@ -3700,6 +3700,10 @@
    "app": "crm",
    "area": "staff_console"
   },
+  "crm.staff_console.breakglass_max_minutes": {
+   "app": "crm",
+   "area": "staff_console"
+  },
   "crm.staff_console.purge_warning_days": {
    "app": "crm",
    "area": "staff_console"

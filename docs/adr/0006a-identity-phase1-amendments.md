@@ -1108,8 +1108,8 @@ mailbox or Google account". That is too strong.
     synthetic supply (created by the maker, marked name): its deactivate at cleanup (maker) and its activation
     (checker) follow the A10e-3 rule unchanged; the draft's publish or expire (checker) is checked as below.
   - POST `/booking/suppliers/{supplier_ref}/package-price`, `?dry_run=true` included (a rolled-back savepoint).
-    Body: the route's fields with no `notes` (else 403 `e2e_read_only`). Record: the DMC of the path (UUID or `SUP-`
-    code) is the maker's synthetic supply AND the body's `tour_key` is a synthetic trip plan by canonical UUID (the
+    Body: the route's fields with no `notes` (else 403 `e2e_read_only`). Record: the DMC of the path (UUID or a
+    `SUP-` / `TEST-` code) is the maker's synthetic supply AND the body's `tour_key` is a synthetic trip plan by canonical UUID (the
     A10e-2 rule: no agency CIS does not mark synthetic has a quote line, hold line, allotment or departure fee on it)
     AND that plan has no component other than a package of the maker's synthetic supply (no other DMC's package, no
     hotel line, no non-package service). A CIS SKU, any other UUID spelling, an unknown plan, a plan another supplier
