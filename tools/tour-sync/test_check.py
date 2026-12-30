@@ -109,6 +109,21 @@ class Record(Case):
         self.assertEqual(self.last()["result"], "FAIL")
         self.assertEqual(len(ts.owed(self.state)), 1)
 
+    def test_an_unmarked_agency_copy_of_a_replaced_tour_fails_until_it_is_marked(self):
+        self.change()
+        self.planned()
+        self.outputs(cis_agency_copy_not_marked=GOOD.format(1))
+        rc, text = self.record()
+        self.assertEqual(rc, check.FAILED, text)
+        self.assertIn("cis_agency_copy_not_marked", text)
+        self.assertIn("/recheck", text)
+        self.assertTrue(ts.owed(self.state))
+        for old in self.out.glob("*.out"):
+            old.unlink()
+        self.outputs()
+        self.assertEqual(self.record()[0], check.OK)
+        self.assertEqual(ts.owed(self.state), [])
+
     def test_unusable_outputs_are_refused_and_write_nothing(self):
         self.change()
         self.planned()

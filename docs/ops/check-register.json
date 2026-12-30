@@ -28,6 +28,15 @@
       "what": "no tour is live while its source tour is trashed, deleted or gone"
     },
     {
+      "id": "cis_agency_copy_not_marked",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-cis",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "source": "tools/tour-sync/checks/cis_agency_copy_not_marked.sql",
+      "what": "an agency copy older than its tour's text is marked, also after the tour was replaced"
+    },
+    {
       "id": "cis_live_tour_without_atoms",
       "owner_role": "tech lead",
       "runner": "tour-sync-cis",
@@ -108,6 +117,15 @@
       "gate": true,
       "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_place_merged_away.sql",
       "what": "no Booking hotel, service, add-on offer or supplier points at a place CIS merged into another"
+    },
+    {
+      "id": "booking_provisional_price_before_replace",
+      "owner_role": "staff",
+      "runner": "booking-job",
+      "schedule": "every 15 minutes (booking.job kind bk_tour_sync_check)",
+      "gate": false,
+      "source": "AA-Booking backend/app/ops/tour_sync_checks/booking_provisional_price_before_replace.sql",
+      "what": "plans of replaced tours whose provisional price was set before the replacement and is not the reference price now"
     },
     {
       "id": "booking_reference_price_differs",
