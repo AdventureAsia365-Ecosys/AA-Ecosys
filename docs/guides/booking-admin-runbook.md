@@ -306,7 +306,7 @@ charging in CIS, the next run replaces those lines with list-price lines.
 | **Possible double dinner** on a line | Check with the supplier which dinner the travellers get |
 | A DMC package does not price the tour | Check that the contract is published and the package service is active |
 | **Agency not found** on the Commercial panel | The link names no agency; go **Back to agencies** and open the agency from the list |
-| A page cannot load data | Check `https://api-booking.lumiguides.it.com/booking/health`, or CIS admin › **App health** (Booking card); send a screenshot with the time |
+| A page cannot load data | Check `https://api-booking.lumiguides.it.com/booking/health`, or CIS admin › **Overview**, row **Booking** of **Apps**; send a screenshot with the time |
 | A permission message | Your role does not include it; ask the owner |
 
 During the dev phase the tech lead is the engineer on duty: Jira for normal issues, a direct message when urgent.

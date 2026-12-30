@@ -544,11 +544,11 @@ features:
     module: platform-ops
     name: App health and audit log
     name_vi: Sức khoẻ ứng dụng và nhật ký kiểm toán
-    summary_vi: "Thẻ tình trạng và phiên bản của từng ứng dụng (CIS, Booking, CRM, TripPlanner) kèm job, và nhật ký thao tác nhân viên không sửa được."
-    summary: A health and version card per app (CIS, Booking, CRM, TripPlanner) with its jobs, and the tamper-evident audit log of staff actions.
+    summary_vi: "Tình trạng và phiên bản của từng ứng dụng (CIS, Booking, CRM, TripPlanner) kèm job, mở trong ngăn chi tiết của trang Trạng thái hệ sinh thái, và nhật ký thao tác nhân viên không sửa được."
+    summary: Health and version of each app (CIS, Booking, CRM, TripPlanner) with its jobs, in a drawer of the Ecosystem status page, and the tamper-evident audit log of staff actions.
     roles: [admin]
     status: live
-    surface: ["page:/admin/platform/apps", "page:/admin/platform/audit", "route:admin_platform_ops"]
+    surface: ["page:/admin/platform/audit", "route:admin_platform_ops"]
     owner: tech_lead
   - id: CIS-F036
     app: cis
