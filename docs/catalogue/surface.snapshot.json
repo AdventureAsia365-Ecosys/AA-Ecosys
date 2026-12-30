@@ -953,6 +953,14 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.content.internal_data.publish_check_mode": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.internal_data.supplier_short_name_min_chars": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.content.manual_tour.cover_required": {
    "app": "cis",
    "area": "content"
