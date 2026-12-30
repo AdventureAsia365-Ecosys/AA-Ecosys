@@ -670,8 +670,9 @@ const GOOD_BODY = { contact_email: 'dmc-sup42@e2e-mail.lumiguides.it.com' };
 
 test('dmcE2eEmail: one e2e-mail address per supplier code, none without a code', () => {
   assert.equal(L.dmcE2eEmail('SUP-000042'), 'dmc-sup42@e2e-mail.lumiguides.it.com');
+  assert.equal(L.dmcE2eEmail('TEST-000042'), 'dmc-sup42@e2e-mail.lumiguides.it.com'); // AA-1489: the digits stayed, so the address did
   assert.equal(L.dmcE2eEmail('SUP-1234567'), 'dmc-sup1234567@e2e-mail.lumiguides.it.com');
-  for (const bad of [null, '', 'HTL-000042', 'SUP-42', 'sup-000042', 'SUP-000042x']) assert.equal(L.dmcE2eEmail(bad), null);
+  for (const bad of [null, '', 'HTL-000042', 'SUP-42', 'TEST-42', 'sup-000042', 'SUP-000042x']) assert.equal(L.dmcE2eEmail(bad), null);
 });
 
 test('decideWrite dmc_email: allowed for a synthetic supplier, one key, an e2e-mail address', () => {

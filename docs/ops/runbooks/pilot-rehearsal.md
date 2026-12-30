@@ -343,7 +343,7 @@ Fixtures (once): two FIT tours the agency can quote (no fixed departures), on tw
 names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
 
 - a **contract-priced** tour: priced from supplier rates (hotel / service components of synthetic supply, or a DMC
-  package rate). On Dev, `0323168d-ad63-4003-aff7-57d7b9f7c70d` (DMC package of `SUP-000019`, sellable since S304);
+  package rate). On Dev, `0323168d-ad63-4003-aff7-57d7b9f7c70d` (DMC package of `TEST-000019`, sellable since S304);
 - a **hand-priced** tour: an approved price list version that covers the trip dates, sellable, with its operating DMC
   (the trip plan's supplier) set to another synthetic DMC.
 
@@ -384,7 +384,7 @@ names start with `SYNTHETIC`, the mark Booking's E2E staff rules read):
    --dry-run` (read only), then `node tools/uat/b2b-fixture.cjs --cancel-tiers`. Booking reads a DMC's cancellation
    fee from the tiers of its newest published contract in force on the service day. This mode makes that contract
    carry the tiers on every date of today + 15 to today + 180 for the contract DMC (`--contract-dmc`, default
-   `SUP-000019`). The default tiers are `--tiers 60:0,20:40,0:100` (`min_days:fee_pct`: 60 days or more 0 %, 20 to 59
+   `TEST-000019`). The default tiers are `--tiers 60:0,20:40,0:100` (`min_days:fee_pct`: 60 days or more 0 %, 20 to 59
    days 40 %, under 20 days 100 %). A published contract cannot change, so the mode adds one:
    - the Dev-only E2E administrator (`e2e-owner@`, A10h; the E2E pricing maker may not create a contract or write its
      terms) creates a draft copy of the contract in force on today + 55: the same title with " (cancellation tiers)",
@@ -425,7 +425,7 @@ Then, from a root checkout with the UAT tools set up (`bash tools/uat/setup.sh`)
    (`dmc-sup<n>@e2e-mail.lumiguides.it.com`, skipped when it already has it), so Booking mails its supplier requests
    (to the staff notify inbox on Dev) with the DMC's answer link; a DMC with no address gets `mail_status` `no_email`
    and no link. It is the only write a preflight may make. The write guard lets
-   `PATCH /api/booking/suppliers/<SUP-code>` through only after its own read of that supplier shows a company name
+   `PATCH /api/booking/suppliers/<TEST-code>` through only after its own read of that supplier shows a company name
    starting with `SYNTHETIC`, and only for a body of exactly `{ "contact_email": "<address on the E2E mail domain>" }`;
    any other key, domain, method or path, a supplier it cannot read, or a request from a context without that read,
    is refused (fail closed).
@@ -514,9 +514,11 @@ The business owner's add and lock right (AA-1110) has its own script with the sa
 | Add and lock staff (AA-1110) | `people` adds a SYNTHETIC Content Team person without an invitation, then locks, unlocks and locks that person | None. The person stays in the directory, locked |
 | Lock an administrator (AA-1110) | `admin-lock` locks `e2e-cis-admin@`; its own unlock is refused | At once: the E2E owner (`cis-owner`) enables `e2e-cis-admin@` on Platform > Staff. Until then every check that signs in as `cis-admin` fails |
 
-The default supplier is `SUP-000018`, not `SUP-000019`. The E2E owner changed the contact e-mail of `SUP-000019` on
-15/12/2026, so Booking refuses the approval of an account that identity enters for 30 days. An account of `SUP-000019`
-that is pending or locked would also fail step 10 of X5, because the bank lock is checked before the agency payment.
+Test suppliers have `TEST-` codes. Before AA-1489 (30/12/2026) the same digits followed `SUP-`; a `SUP-` code now names
+a real supplier. The default supplier is `TEST-000018`, not `TEST-000019`. The E2E owner changed the contact e-mail of
+`TEST-000019` on 15/12/2026, so Booking refuses the approval of an account that identity enters for 30 days. An account
+of `TEST-000019` that is pending or locked would also fail step 10 of X5, because the bank lock is checked before the
+agency payment.
 While two-person publishing is on, it applies to every tour and supply text on Dev, not only to the synthetic tour.
 
 - **Paid job on publish.** Publishing the synthetic tour queues a paid atomize job. `publish-second --run` therefore needs

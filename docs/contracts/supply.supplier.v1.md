@@ -18,7 +18,7 @@ chosen id.
 | Column | Type | Meaning |
 |---|---|---|
 | `id` | uuid | the supplier |
-| `code` | text | Booking's code (`SUP-000123`), for search |
+| `code` | text | Booking's code, for search: `SUP-000123`, or `TEST-000123` for a supplier of a test run (bk-115; leave it out of a picker for people) |
 | `company_name` | text | the company name AA uses (a business name, never a contact person) |
 | `categories` | text[] | 1 to 7 of `hotel`, `transport`, `guide`, `entrance`, `activity`, `meal`, `dmc` (bk-073: a destination management company that runs whole programs) |
 | `country_code` | text, null | ISO 3166-1 alpha-2 of the supplier |

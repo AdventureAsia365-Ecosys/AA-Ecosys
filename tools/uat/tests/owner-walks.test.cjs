@@ -54,6 +54,7 @@ test('parseArgs: a step, a dry run by default, codes and UUIDs checked', () => {
   assert.throws(() => W.parseArgs(['price-self']), /needs --tour/);
   assert.throws(() => W.parseArgs(['price-verify', '--version', VER, '--run']), /only reads/);
   assert.throws(() => W.parseArgs(['bank-enter', '--supplier', 'HTL-1']), /supplier code/);
+  for (const code of ['SUP-000777', 'TEST-000777']) assert.equal(W.parseArgs(['bank-enter', '--supplier', code]).supplier, code);
   assert.throws(() => W.parseArgs(['bank-enter', '--bill', '--run']), /needs a value/);
   assert.throws(() => W.parseArgs(['bank-enter', '--force']), /unknown argument/);
 });
