@@ -16,7 +16,7 @@ const MARK = E2E.SYNTHETIC_SUPPLY_MARK;
 const DEFAULTS = Object.freeze({
   // The contract-priced tour of runbook X5 (DMC package of the synthetic DMC below, sellable since S304).
   contractTour: '0323168d-ad63-4003-aff7-57d7b9f7c70d',
-  contractDmc: 'SUP-000019',
+  contractDmc: 'TEST-000019',
   // The Booking E2E pricing maker (root ADR 0006a A10e-2/-3: drafts, imports, submits; never approves).
   identity: 'booking-pricing-maker',
   // The Booking E2E pricing checker (root ADR 0006a A10e-2: approves the maker's versions on synthetic plans only).
@@ -57,7 +57,7 @@ const DEFAULTS = Object.freeze({
 });
 const MODES = ['--plan', '--apply', '--price-window', '--cancel-tiers'];
 const USAGE = [
-  'usage: node tools/uat/b2b-fixture.cjs --plan|--apply [--hand-tour <id>] [--contract-tour <id>] [--contract-dmc <SUP-code>]',
+  'usage: node tools/uat/b2b-fixture.cjs --plan|--apply [--hand-tour <id>] [--contract-tour <id>] [--contract-dmc <TEST-code>]',
   '       node tools/uat/b2b-fixture.cjs --price-window [--dry-run] [--hand-tour <id>] [--from-days <n>] [--to-days <n>]',
   '       [--skip-egress-check]',
   '  --plan          read only: candidate hand-priced tours, the synthetic DMCs, what is missing',
@@ -67,7 +67,7 @@ const USAGE = [
   '                  published price, the maker imports and submits a hand price version for that window and the E2E',
   '                  pricing checker approves it (root ADR 0006a A10e-2); the hand tour is the hand-off\'s by default.',
   '                  --dry-run: reads only and prints what it would write',
-  '       node tools/uat/b2b-fixture.cjs --cancel-tiers [--dry-run] [--contract-dmc SUP-000019] [--tiers 60:0,20:40,0:100]',
+  '       node tools/uat/b2b-fixture.cjs --cancel-tiers [--dry-run] [--contract-dmc TEST-000019] [--tiers 60:0,20:40,0:100]',
   '  --cancel-tiers  the contract DMC\'s newest published contract in force on every date of today+15 .. today+180 days',
   '                  carries the tiers (min_days:fee_pct): the E2E owner drafts a copy of the in-force contract (same',
   '                  validity, terms and commercial rules) with the tiers, and the E2E pricing checker publishes it; only',
@@ -123,7 +123,7 @@ function parseArgs(argv, env = process.env, handoff = {}) {
   if (!UUID.test(out.contractTour)) throw new Error('--contract-tour is not a tour key (a UUID)');
   if (out.handTour !== null && !UUID.test(out.handTour)) throw new Error('--hand-tour is not a tour key (a UUID)');
   if (out.handTour && out.handTour === out.contractTour) throw new Error('--hand-tour must differ from the contract tour');
-  if (!/^SUP-\d+$/.test(out.contractDmc)) throw new Error('--contract-dmc is not a supplier code (SUP-<digits>)');
+  if (!/^(?:SUP|TEST)-\d+$/.test(out.contractDmc)) throw new Error('--contract-dmc is not a supplier code (TEST-<digits> or SUP-<digits>)');
   return out;
 }
 
@@ -378,7 +378,7 @@ function judge(row, { components, departures, versions, today, makerId }) {
  */
 function workbookSheets({ tourKey, dmcCode, today, withPrices = true, window = null }) {
   if (!UUID.test(String(tourKey || ''))) throw new Error('the tour key is not a UUID');
-  if (!/^SUP-\d+$/.test(String(dmcCode || ''))) throw new Error('the DMC code is not a supplier code');
+  if (!/^(?:SUP|TEST)-\d+$/.test(String(dmcCode || ''))) throw new Error('the DMC code is not a supplier code');
   const w = window || windows(today).write;
   if (!ISO.test(w.from) || !ISO.test(w.to) || w.from > w.to) throw new Error('the price window is not two ISO dates in order');
   const a = DEFAULTS.amounts;
@@ -634,7 +634,7 @@ function tiersPlan({ contracts, termsOf, tiers, window, walkDay, ownerId = null 
 // the pinned draft only). `pin` = the captured id must be in the caller's pins (the supplier or the contracts that
 // passed the cancel-tiers guard); no pins, no such write.
 const VERSION_ID = UUID.source.slice(1, -1);
-const SUPPLIER_REF = `(SUP-\\d{1,12}|${VERSION_ID})`;
+const SUPPLIER_REF = `((?:SUP|TEST)-\\d{1,12}|${VERSION_ID})`;
 const isPublishBody = (b) => !!b && typeof b === 'object' && !Array.isArray(b) && Object.keys(b).length === 1 && b.status === 'published';
 const WRITES = Object.freeze([
   { name: 'supplier-create', who: 'maker', modes: ['apply'], method: 'POST', re: /^suppliers$/ },

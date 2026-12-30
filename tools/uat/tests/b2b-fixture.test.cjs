@@ -53,12 +53,13 @@ test('parseArgs: one mode, UUID tours, the runbook defaults and the hand-off', (
   const a = F.parseArgs(['--plan'], {});
   assert.equal(a.mode, 'plan');
   assert.equal(a.contractTour, F.DEFAULTS.contractTour);
-  assert.equal(a.contractDmc, 'SUP-000019');
+  assert.equal(a.contractDmc, 'TEST-000019');
   assert.equal(a.handTour, null);
   assert.equal(F.parseArgs(['--apply', '--hand-tour', T_FIT], {}).handTour, T_FIT);
   assert.equal(F.parseArgs(['--plan'], { UAT_B2B_CONTRACT_TOUR: T_COMP }).contractTour, T_COMP);
   assert.equal(F.parseArgs(['--plan'], {}, { contract_tour: T_DEP }).contractTour, T_DEP);
   assert.equal(F.parseArgs(['--plan', '--contract-dmc', 'sup-000777'], {}).contractDmc, 'SUP-000777');
+  assert.equal(F.parseArgs(['--plan', '--contract-dmc', 'test-000777'], {}).contractDmc, 'TEST-000777'); // AA-1489
   assert.throws(() => F.parseArgs([], {}), /usage/);
   assert.throws(() => F.parseArgs(['--plan', '--apply'], {}), /one mode/);
   assert.throws(() => F.parseArgs(['--plan', '--hand-tour', 'tour-x'], {}), /not a tour key/);
@@ -70,9 +71,9 @@ test('parseArgs: one mode, UUID tours, the runbook defaults and the hand-off', (
 const supplier = (id, code, name, status, by = MAKER, categories = ['dmc']) => ({ id, code, company_name: name, status, created_by: by, categories });
 
 test('synthetic DMCs: marked, made by the maker, not the contract tour\'s; active first; pick keeps, uses, waits or creates', () => {
-  const excluded = F.excludedDmcs({ contractDmc: 'SUP-000019', contractPlan: { supplier: { id: SUP_C, code: 'SUP-000901', company_name: 'SYNTHETIC Lantern DMC' } },
+  const excluded = F.excludedDmcs({ contractDmc: 'TEST-000019', contractPlan: { supplier: { id: SUP_C, code: 'SUP-000901', company_name: 'SYNTHETIC Lantern DMC' } },
     contractPackages: [{ supplier_id: SUP_C, supplier_code: 'SUP-000901' }] });
-  assert.ok(excluded.codes.has('SUP-000019') && excluded.codes.has('SUP-000901') && excluded.ids.has(SUP_C));
+  assert.ok(excluded.codes.has('TEST-000019') && excluded.codes.has('SUP-000901') && excluded.ids.has(SUP_C));
   const rows = [
     supplier(SUP_C, 'SUP-000901', 'SYNTHETIC Lantern DMC', 'active'),
     supplier(SUP_A, 'SUP-000903', 'SYNTHETIC Ember DMC', 'active'),
@@ -96,7 +97,7 @@ test('synthetic DMCs: marked, made by the maker, not the contract tour\'s; activ
 const planRow = (id, extra = {}) => ({ source_id: id, plan_id: `plan-${id.slice(0, 4)}`, duration_days: 3, sellable: false, supplier: null, ...extra });
 
 test('prefilter: a plan row, days, never the contract tour, never a real or the contract DMC; ranked', () => {
-  const excluded = F.excludedDmcs({ contractDmc: 'SUP-000019' });
+  const excluded = F.excludedDmcs({ contractDmc: 'TEST-000019' });
   const rows = [
     planRow(T_COMP, { duration_days: 2, sellable: true }),
     planRow(T_FIT, { duration_days: 5 }),
@@ -105,7 +106,7 @@ test('prefilter: a plan row, days, never the contract tour, never a real or the 
     planRow(CONTRACT),
     planRow('c2f3a4b5-6d7e-4f8a-9b9c-b3c4d5e6f7a8', { plan_id: null }),
     planRow('d3a4b5c6-7e8f-4a9b-8cad-c4d5e6f7a8b9', { duration_days: null }),
-    planRow('e4b5c6d7-8f9a-4bab-9cbe-d5e6f7a8b9ca', { supplier: { code: 'SUP-000019', company_name: 'SYNTHETIC Contract DMC' } }),
+    planRow('e4b5c6d7-8f9a-4bab-9cbe-d5e6f7a8b9ca', { supplier: { code: 'TEST-000019', company_name: 'SYNTHETIC Contract DMC' } }),
   ];
   assert.deepEqual(F.prefilter(rows, { contractTour: CONTRACT, excluded }).map((r) => r.source_id), [T_DEP, T_FIT, T_COMP]);
 });
@@ -195,7 +196,7 @@ function fakeBooking({ suppliers = [], plans = {}, components = {}, departures =
     const q = new URLSearchParams(query);
     let m;
     if (method === 'GET' && route === 'staff/me') return ok({ cis_user_id: MAKER, email: 'pricing-maker@example.invalid' });
-    if (method === 'GET' && route === 'services') return ok({ items: [{ service_type: 'package', source_id: CONTRACT, status: 'active', supplier_id: SUP_C, supplier_code: 'SUP-000019', supplier_name: 'SYNTHETIC Lantern DMC' }] });
+    if (method === 'GET' && route === 'services') return ok({ items: [{ service_type: 'package', source_id: CONTRACT, status: 'active', supplier_id: SUP_C, supplier_code: 'TEST-000019', supplier_name: 'SYNTHETIC Lantern DMC' }] });
     if (method === 'GET' && route === 'suppliers') {
       const items = state.suppliers.filter((s) => s.company_name.toUpperCase().includes(String(q.get('q') || '').toUpperCase()));
       return ok({ items: items.slice(Number(q.get('offset')), Number(q.get('offset')) + Number(q.get('limit'))), total: items.length });
@@ -257,7 +258,7 @@ function fakeBooking({ suppliers = [], plans = {}, components = {}, departures =
 }
 
 const contractPlan = { source_id: CONTRACT, plan_id: 'plan-c', duration_days: 5, sellable: true, supplier: null };
-const run = (opts, fake, log = [], extra = {}) => new Fixture({ mode: opts.mode, contractTour: CONTRACT, contractDmc: 'SUP-000019', handTour: opts.handTour || null,
+const run = (opts, fake, log = [], extra = {}) => new Fixture({ mode: opts.mode, contractTour: CONTRACT, contractDmc: 'TEST-000019', handTour: opts.handTour || null,
   dryRun: !!opts.dryRun, fromDays: opts.fromDays || 15, toDays: opts.toDays || 60 },
   { api: fake.api, booking: B, now: NOW, log: (l) => log.push(l), handoffFile: process.env.UAT_B2B_HANDOFF_FILE, ...extra });
 
@@ -299,7 +300,7 @@ test('--apply with no usable DMC creates one (pending) and waits for the second 
 test('--apply with an active DMC: dry run, import (DMC + draft prices), submit, read back, hand-off; never approves', async () => {
   fs.rmSync(process.env.UAT_B2B_HANDOFF_FILE, { force: true });
   const fake = fakeBooking({
-    suppliers: [supplier(SUP_A, 'SUP-000903', 'SYNTHETIC Ember DMC', 'active'), supplier(SUP_C, 'SUP-000019', 'SYNTHETIC Lantern DMC', 'active')],
+    suppliers: [supplier(SUP_A, 'SUP-000903', 'SYNTHETIC Ember DMC', 'active'), supplier(SUP_C, 'TEST-000019', 'SYNTHETIC Lantern DMC', 'active')],
     plans: { [CONTRACT]: contractPlan, [T_FIT]: planRow(T_FIT) },
   });
   const log = [];
@@ -309,7 +310,7 @@ test('--apply with an active DMC: dry run, import (DMC + draft prices), submit, 
   assert.deepEqual(writes, ['catalog/price-import?dry_run=true', 'catalog/price-import?dry_run=false', `catalog/price-versions/${V_NEW}/submit`]);
   assert.ok(!fake.calls.some((c) => /approve|reject|sellable|commercial|workbench|activate/.test(c.p)));
   const sent = fake.state.imports[1].bytes.toString('latin1');
-  assert.ok(sent.includes(T_FIT) && sent.includes('SUP-000903') && sent.includes('1200.00') && !sent.includes('SUP-000019'));
+  assert.ok(sent.includes(T_FIT) && sent.includes('SUP-000903') && sent.includes('1200.00') && !sent.includes('TEST-000019'));
   assert.equal(fake.calls.find((c) => c.p.endsWith('/submit')).body.reason, F.DEFAULTS.reason);
   assert.deepEqual(JSON.parse(fs.readFileSync(process.env.UAT_B2B_HANDOFF_FILE, 'utf8')), { contract_tour: CONTRACT, hand_tour: T_FIT });
   assert.equal(r.report.version.status, 'pending');

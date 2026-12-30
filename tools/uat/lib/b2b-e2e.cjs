@@ -15,7 +15,8 @@ const SYNTHETIC_SUPPLY_MARK = 'SYNTHETIC';
 // the request mail and its DMC link (a DMC with no address gets mail_status no_email and no link; AA-1411).
 const E2E_MAIL_DOMAIN = 'e2e-mail.lumiguides.it.com';
 const E2E_MAIL = /^[a-z0-9][a-z0-9._+-]{0,63}@e2e-mail\.lumiguides\.it\.com$/;
-const SUPPLIER_CODE_SRC = 'SUP-\\d{3,12}';
+// Booking gives a test supplier a TEST- code and a real one SUP- (AA-1489, bk-115).
+const SUPPLIER_CODE_SRC = '(?:SUP|TEST)-\\d{3,12}';
 // The synthetic rehearsal agency (root docs/ops/runbooks/pilot-rehearsal.md, Fixtures; lib/rehearsal-admin.cjs).
 const AGENCY = Object.freeze({ slug: 'pilot-rehearsal-01', name: 'E2E Pilot Rehearsal Travel', id: '41ea21ee-77ee-5474-bd6d-aa738d2da990' });
 // The run's test parameters (not product settings: what this rehearsal records, never what the app enforces).
@@ -1007,9 +1008,10 @@ function rulesFor(rules, phase) {
   return rules.filter((r) => names.includes(r.name));
 }
 
-/** The e2e-mail address of a synthetic DMC: "SUP-000015" -> "dmc-sup15@e2e-mail.lumiguides.it.com"; null for no code. */
+/** The e2e-mail address of a synthetic DMC: "TEST-000015" (once "SUP-000015": the digits stayed, so the address did
+ *  too) -> "dmc-sup15@e2e-mail.lumiguides.it.com"; null for no code. */
 function dmcE2eEmail(code) {
-  const m = /^SUP-(\d{3,12})$/.exec(String(code || ''));
+  const m = /^(?:SUP|TEST)-(\d{3,12})$/.exec(String(code || ''));
   return m ? `dmc-sup${Number(m[1])}@${E2E_MAIL_DOMAIN}` : null;
 }
 

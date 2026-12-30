@@ -17,10 +17,10 @@ const WALK_BILL = `${MARK}-E2E-${WALK_RUN}`;
 const PENDING_NAME = `${MARK} AA-1158 pending check`;
 
 const DEFAULTS = Object.freeze({
-  // The SYNTHETIC hotel DMC of S290. Not SUP-000019 (the ground DMC AA-1158 names): the E2E owner changed its contact
+  // The SYNTHETIC hotel DMC of S290. Not TEST-000019 (the ground DMC AA-1158 names): the E2E owner changed its contact
   // e-mail on 15/12/2026 (AA-1411), so Booking refuses every approval of an account that identity enters until
   // 14/01/2027 (409 contacts_recently_changed), and its lock would also stop step 10 of tools/uat/b2b-e2e.cjs.
-  supplier: 'SUP-000018',
+  supplier: 'TEST-000018',
   tripCase: 'TC-000040', // the SYNTHETIC agency's S290 trip case (E2E Pilot Rehearsal Travel) with bookings of both DMCs
   contentTour: 'b5637dc0-343f-4b4c-a85a-8fbb174bd85e', // the SYNTHETIC hand-made tour of AA-1148 (S294)
   contactDays: 30, // Booking's seeded supplier_bank_contact_change_days; after the entry Booking's own answer decides
@@ -71,7 +71,7 @@ const EXIT = Object.freeze({ PASS: 0, ERROR: 1, FAIL: 2, REFUSED: 5, WAITING: 6 
 const USAGE = [
   'usage: node tools/uat/owner-walks.cjs <step> [--run] [options]   (no --run: dry run, reads only)',
   `steps: ${Object.keys(STEPS).join(', ')}`,
-  '  --supplier <SUP-code>    bank steps: the SYNTHETIC supplier (default SUP-000018; see DEFAULTS)',
+  '  --supplier <TEST-code>    bank steps: the SYNTHETIC supplier (default TEST-000018; see DEFAULTS)',
   '  --bill <BIL-code>        bank steps: the approved SYNTHETIC bill the refused payout is tried on (default: found)',
   '  --tour <id>              price-self: a tour not for sale; publish steps: the SYNTHETIC hand-made tour',
   '  --version <id>           price-verify: the version the business owner approved herself',
@@ -105,7 +105,7 @@ function parseArgs(argv) {
     else if (a === '--out') o.out = val();
     else throw new Error(`unknown argument ${a}\n${USAGE}`);
   }
-  if (!/^SUP-\d{3,12}$/.test(o.supplier)) throw new Error('--supplier is a supplier code (SUP-000019)');
+  if (!/^(?:SUP|TEST)-\d{3,12}$/.test(o.supplier)) throw new Error('--supplier is a supplier code (TEST-000019)');
   if (o.bill && !/^BIL-\d{3,12}$/.test(o.bill)) throw new Error('--bill is a bill code (BIL-000002)');
   for (const k of ['tour', 'version']) if (o[k] && !E2E.UUID.test(o[k])) throw new Error(`--${k} is a UUID`);
   for (const k of STEPS[step].needs) if (!o[k]) throw new Error(`${step} needs --${k} <id>`);
@@ -135,7 +135,7 @@ function contentSaveBody(b) {
 
 // Every write of the walks: the step, who sends it, the path below the app's BFF and, for a record, the pin its captured
 // id or code must be in. A step pins a record only after it read it and found it synthetic.
-const REF = `(${UUID_SRC}|[A-Z]{2,3}-\\d{3,12})`;
+const REF = `(${UUID_SRC}|(?:TEST|[A-Z]{2,3})-\\d{3,12})`;
 const w = (step, who, method, path, extra = {}) => ({ step, who, method, re: new RegExp(`^${path}$`, 'i'), ...extra });
 const WRITES = Object.freeze([
   w('bank-bill', 'owner', 'POST', `supplier-bookings/${REF}/request`, { pin: 'booking', body: noBody }),

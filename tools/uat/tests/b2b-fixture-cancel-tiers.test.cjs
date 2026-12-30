@@ -36,7 +36,7 @@ const EMPTY_RULES = { request_answer_hours: null, auto_accept_full_confirm: null
 const contract = (id, extra = {}) => ({ id, supplier_id: SUP_C, title: 'Lantern package rates 2027', reference: 'LDMC-27', valid_from: '2026-10-01',
   valid_to: '2027-09-30', currency: 'USD', payment_terms: 'Deposit then balance', cancellation_policy: 'See the tiers', notes: null, status: 'published',
   published_at: '2026-10-02T04:05:06.123456Z', created_by: MAKER, ...extra });
-const synthSupplier = (extra = {}) => ({ id: SUP_C, code: 'SUP-000019', company_name: 'SYNTHETIC Lantern DMC', status: 'active', created_by: MAKER, ...extra });
+const synthSupplier = (extra = {}) => ({ id: SUP_C, code: 'TEST-000019', company_name: 'SYNTHETIC Lantern DMC', status: 'active', created_by: MAKER, ...extra });
 
 test('parseTiers / --tiers: Booking\'s tier rules, sorted, two-decimal fees; the default is the walk\'s 20..59 days 40 %', () => {
   assert.deepEqual(F.parseTiers('60:0,20:40,0:100'), WANT);
@@ -50,7 +50,7 @@ test('parseTiers / --tiers: Booking\'s tier rules, sorted, two-decimal fees; the
   ]) assert.throws(() => F.parseTiers(text), re, text);
   const a = F.parseArgs(['--cancel-tiers'], {});
   assert.equal(a.mode, 'cancel-tiers');
-  assert.equal(a.contractDmc, 'SUP-000019');
+  assert.equal(a.contractDmc, 'TEST-000019');
   assert.equal(a.dryRun, false);
   assert.deepEqual(a.tiers, WANT);
   const b = F.parseArgs(['--cancel-tiers', '--dry-run', '--contract-dmc', 'sup-000777', '--tiers', '30:50,0:100'], {});
@@ -166,12 +166,12 @@ test('writes of --cancel-tiers: owner create / terms / rules and checker publish
   const ct = { mode: 'cancel-tiers' };
   const pub = { status: 'published' };
   // no pins yet: refused
-  assert.throws(() => F.assertWrite('POST', 'suppliers/SUP-000019/contracts', { who: 'owner', ...ct, pins }), /refused/);
+  assert.throws(() => F.assertWrite('POST', 'suppliers/TEST-000019/contracts', { who: 'owner', ...ct, pins }), /refused/);
   assert.throws(() => F.assertWrite('PUT', `contracts/${K_NEW}/terms`, { who: 'owner', ...ct }), /refused/);
-  pins.suppliers.add('SUP-000019');
+  pins.suppliers.add('TEST-000019');
   pins.suppliers.add(SUP_C);
   pins.contracts.add(K_NEW);
-  assert.equal(F.assertWrite('POST', 'suppliers/SUP-000019/contracts', { who: 'owner', ...ct, pins }), 'contract-create');
+  assert.equal(F.assertWrite('POST', 'suppliers/TEST-000019/contracts', { who: 'owner', ...ct, pins }), 'contract-create');
   assert.equal(F.assertWrite('POST', `suppliers/${SUP_C.toUpperCase()}/contracts`, { who: 'owner', ...ct, pins }), 'contract-create');
   assert.equal(F.assertWrite('PUT', `contracts/${K_NEW}/terms`, { who: 'owner', ...ct, pins }), 'contract-terms');
   assert.equal(F.assertWrite('PUT', `contracts/${K_NEW}/commercial-rules`, { who: 'owner', ...ct, pins }), 'contract-rules');
@@ -188,14 +188,14 @@ test('writes of --cancel-tiers: owner create / terms / rules and checker publish
     ['PATCH', `contracts/${K_NEW}`, 'checker', 'cancel-tiers', { title: 'x' }],
     ['PUT', `contracts/${K_NEW}/terms`, 'maker', 'cancel-tiers'],
     ['PUT', `contracts/${K_NEW}/terms`, 'checker', 'cancel-tiers'],
-    ['POST', 'suppliers/SUP-000019/contracts', 'maker', 'cancel-tiers'],
-    ['POST', 'suppliers/SUP-000019/contracts', 'owner', 'plan'], // a dry run writes nothing
+    ['POST', 'suppliers/TEST-000019/contracts', 'maker', 'cancel-tiers'],
+    ['POST', 'suppliers/TEST-000019/contracts', 'owner', 'plan'], // a dry run writes nothing
     ['PUT', `contracts/${K_NEW}/terms`, 'owner', 'price-window'],
     ['PATCH', `contracts/${K_NEW}`, 'checker', 'price-window', pub],
-    ['POST', 'suppliers/SUP-000019/activate', 'owner', 'cancel-tiers'],
+    ['POST', 'suppliers/TEST-000019/activate', 'owner', 'cancel-tiers'],
     ['POST', `contracts/${K_NEW}/restrictions`, 'owner', 'cancel-tiers'],
-    ['PATCH', 'suppliers/SUP-000019', 'owner', 'cancel-tiers'],
-    ['POST', 'suppliers/SUP-000019/rate-sheets', 'owner', 'cancel-tiers'],
+    ['PATCH', 'suppliers/TEST-000019', 'owner', 'cancel-tiers'],
+    ['POST', 'suppliers/TEST-000019/rate-sheets', 'owner', 'cancel-tiers'],
     ['POST', 'catalog/price-import?dry_run=false', 'owner', 'cancel-tiers'],
     ['POST', 'suppliers', 'owner', 'cancel-tiers'],
   ]) assert.throws(() => F.assertWrite(m, p, { who, mode, pins, body }), /refused/, `${who} ${mode} ${m} ${p}`);
@@ -242,7 +242,7 @@ function fakeBooking({ supplier = synthSupplier(), contracts = [contract(K_OLD)]
 }
 
 const tiersRun = (opts, fake, log = [], extra = {}) => new Fixture({ mode: 'cancel-tiers', contractTour: '0323168d-ad63-4003-aff7-57d7b9f7c70d',
-  contractDmc: 'SUP-000019', handTour: null, dryRun: !!opts.dryRun, tiers: opts.tiers || WANT },
+  contractDmc: 'TEST-000019', handTour: null, dryRun: !!opts.dryRun, tiers: opts.tiers || WANT },
   { api: fake.api, owner: fake.owner, checker: fake.checker, booking: B, now: NOW, log: (l) => log.push(l), handoffFile: process.env.UAT_B2B_HANDOFF_FILE, ...extra });
 
 test('--cancel-tiers --dry-run reads only (as the maker), never signs the owner or the checker in, and names the plan', async () => {
@@ -268,7 +268,7 @@ test('--cancel-tiers: owner drafts the copy (terms kept + tiers, rules copied), 
   const r = await tiersRun({}, fake, log).cancelTiers();
   assert.equal(r.code, EXIT.done, log.join('\n'));
   assert.deepEqual(fake.calls.filter((c) => c.method !== 'GET').map((c) => `${c.who} ${c.method} ${c.p}`), [
-    'owner POST suppliers/SUP-000019/contracts', `owner PUT contracts/${K_NEW}/terms`, `owner PUT contracts/${K_NEW}/commercial-rules`,
+    'owner POST suppliers/TEST-000019/contracts', `owner PUT contracts/${K_NEW}/terms`, `owner PUT contracts/${K_NEW}/commercial-rules`,
     `checker PATCH contracts/${K_NEW}`]);
   const create = fake.calls.find((c) => c.method === 'POST');
   assert.equal(create.body.title, 'Lantern package rates 2027 (cancellation tiers)');
@@ -283,7 +283,7 @@ test('--cancel-tiers: owner drafts the copy (terms kept + tiers, rules copied), 
   assert.deepEqual(r.report.read_back.tiers, WANT);
   assert.equal(r.report.state_after, 'covered');
   assert.equal(fake.state.contracts.find((k) => k.id === K_OLD).status, 'published'); // the older contract keeps its rates
-  assert.match(log.join('\n'), new RegExp(`read back: SUP-000019 on 2027-02-08: contract ${K_NEW}, tiers 60\\+ days 0\\.00 %, 20\\+ days 40\\.00 %, 0\\+ days 100\\.00 % \\(fee 40\\.00 %`));
+  assert.match(log.join('\n'), new RegExp(`read back: TEST-000019 on 2027-02-08: contract ${K_NEW}, tiers 60\\+ days 0\\.00 %, 20\\+ days 40\\.00 %, 0\\+ days 100\\.00 % \\(fee 40\\.00 %`));
   const n = fake.calls.length;
   const again = await tiersRun({}, fake, []).cancelTiers();
   assert.equal(again.code, EXIT.done);
