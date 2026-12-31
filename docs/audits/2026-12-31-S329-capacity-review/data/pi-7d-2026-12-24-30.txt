@@ -1,0 +1,47 @@
+Performance Insights db.load.avg, 24/12 00:00Z to 30/12 23:30Z, 3600 s; mean and max in average active sessions
+total                        mean 0.0352 max 0.184  TOTAL
+total                        mean 0.0352 max 0.184  TOTAL
+db.wait_event.name           mean 0.0213 max 0.087  CPU
+db.wait_event.name           mean 0.0100 max 0.046  Client:ClientRead
+db.wait_event.name           mean 0.0022 max 0.035  IO:DataFileRead
+db.wait_event.name           mean 0.0009 max 0.009  IO:WALSync
+db.wait_event.name           mean 0.0003 max 0.003  Timeout:VacuumDelay
+db.wait_event.name           mean 0.0002 max 0.001  IO:BufFileWrite
+db.wait_event.name           mean 0.0001 max 0.006  LWLock:WALWrite
+db.wait_event.name           mean 0.0001 max 0.001  Client:ClientWrite
+total                        mean 0.0352 max 0.184  TOTAL
+db.user.name                 mean 0.0167 max 0.126  cis_app
+db.user.name                 mean 0.0079 max 0.033  crm_app
+db.user.name                 mean 0.0042 max 0.041  booking
+db.user.name                 mean 0.0031 max 0.028  aa_app_user
+db.user.name                 mean 0.0013 max 0.007  tripplanner
+db.user.name                 mean 0.0009 max 0.008  Unknown
+db.user.name                 mean 0.0009 max 0.003  rdsadmin
+db.user.name                 mean 0.0001 max 0.001  db_migrator
+total                        mean 0.0352 max 0.184  TOTAL
+db.application.name          mean 0.0084 max 0.055  cis-worker
+db.application.name          mean 0.0079 max 0.033  crm-api
+db.application.name          mean 0.0060 max 0.040  cis-api
+db.application.name          mean 0.0042 max 0.041  booking-api
+db.application.name          mean 0.0028 max 0.027  cis-tenant
+db.application.name          mean 0.0019 max 0.011  Unknown
+db.application.name          mean 0.0013 max 0.043  cis-job
+db.application.name          mean 0.0007 max 0.022  cis-direct
+db.application.name          mean 0.0006 max 0.006  aa-tripplanner-dev-browse
+db.application.name          mean 0.0006 max 0.002  aa-tripplanner-dev-assembly
+total                        mean 0.0352 max 0.184  TOTAL
+db.sql_tokenized.statement   mean 0.0009 max 0.015  WITH cohort AS ( SELECT t.trip_id, t.stage, t.owner_member_id, coalesce(t.lead_source, ?) AS lead_source, (t.b
+db.sql_tokenized.statement   mean 0.0009 max 0.010  SELECT COUNT(*) FILTER (WHERE (NOT (rq.generated_content_id IS NOT NULL AND COALESCE(rq.escalate_detail @> ?::
+db.sql_tokenized.statement   mean 0.0008 max 0.001  -- id: booking_live_tour_without_days -- service: booking -- compares: every live tour longer than one day has
+db.sql_tokenized.statement   mean 0.0008 max 0.008  SELECT a.atom_id, a.tour_id::text AS tour_id, a.owner_scope, a.itinerary_day, btrim(a.place) AS place, a.activ
+db.sql_tokenized.statement   mean 0.0008 max 0.002  UPDATE crm.job SET status = ?, attempt = attempt + ?, locked_by = $1, locked_until = now() + make_interval(sec
+db.sql_tokenized.statement   mean 0.0006 max 0.008  WITH latest_versions AS ( SELECT DISTINCT ON (ttv.published_tour_id) ttv.published_tour_id FROM gold_aa_intern
+db.sql_tokenized.statement   mean 0.0006 max 0.008  SELECT rt.tour_id::text AS tour_id, tl.state, tl.reason, tl.changed_at FROM silver_aa_internal.raw_tours rt JO
+db.sql_tokenized.statement   mean 0.0006 max 0.002  SELECT sampled_at, kind, subject, app, state, value FROM acp_shared.ops_sample WHERE kind = ANY($1::text[]) AN
+db.sql_tokenized.statement   mean 0.0006 max 0.006  SELECT rq.id, rq.tour_id, rq.generated_content_id, rq.review_status, rq.score_overall, rq.failure_summary, rq.
+db.sql_tokenized.statement   mean 0.0005 max 0.002  SELECT tenant_id, slug, name, kind, served, in_service, crm_core, lead_channel, lead_webhook_url, lead_email, 
+db.sql_tokenized.statement   mean 0.0005 max 0.005  SELECT count(*) FILTER (WHERE state IN (?, ?) AND sampled_at >= $2) AS good_window, count(*) FILTER (WHERE sta
+db.sql_tokenized.statement   mean 0.0005 max 0.001  -- id: booking_page_days_differ_from_planner_days -- service: booking -- compares: the days on a tour page and
+db.sql_tokenized.statement   mean 0.0005 max 0.012  COMMIT
+db.sql_tokenized.statement   mean 0.0005 max 0.004  WITH RECURSIVE kinds AS ( SELECT DISTINCT k AS kind FROM unnest($1::text[]) AS k ), subjects AS ( SELECT f.kin
+db.sql_tokenized.statement   mean 0.0005 max 0.004  WITH cover_place AS MATERIALIZED ( SELECT d.id AS destination_id, d.lat, d.lng, lower(btrim(d.country)) AS cou
