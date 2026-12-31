@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2026-12-31 | S329 | [Sri Lanka lên Dev, nhập tour chạy nền và hoàn tác được, hộp thư chung của CRM, bảng lệnh và phím tắt ở các app](2026-12-31-S329-session.md) | Claude Code | Jira: đã đăng — KAN-102 #10930, PR-36 #10931, PR-25 #10932, PR-26 #10933 |
 | 2026-12-30 | S328 | [Nhập tour an toàn (giữ dòng chưa đủ, tour trùng, giá nội bộ), nước Lào lên Dev, 48 nhà cung cấp và mã mới, xong bốn phần màn hình CIS và CRM](2026-12-30-S328-session.md) | Claude Code | Jira: đã đăng — KAN-101 #10926, PR-36 #10927, PR-26 #10928, KAN-102 #10929 |
 | 2026-12-29 | S327 | [Chính sách giá và mùa giá ở Booking, thương hiệu đại lý trên trang lên lịch trình, trang Hôm nay ở CIS và CRM, nhập tour không mất dòng nào, rà file 1.222 tour của KAN-102](2026-12-29-S327-session.md) | Claude Code | Jira: đã đăng — KAN-102 #10920, KAN-101 #10921, PR-36 #10922, PR-25 #10923, PR-26 #10924, PR-24 #10925 |
 | 2026-12-28 | S326 | [Quyền nhân sự cho chủ doanh nghiệp, trợ lý AI cho đại lý (đang tắt), thời hạn lưu dữ liệu, hàng chờ ở CIS và Booking, Pipeline CRM không cần chuột](2026-12-28-S326-session.md) | Claude Code | Jira: đã đăng — PR-36 #10915, PR-25 #10916, PR-26 #10917, PR-24 #10918, PR-27 #10919 |

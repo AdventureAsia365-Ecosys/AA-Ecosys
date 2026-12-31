@@ -98,6 +98,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1491](cis-core-pipeline-llm-platform/AA-1491.md) | [CIS import] Duplicate Review finds the right old tour and replaces many at once | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1492](cis-core-pipeline-llm-platform/AA-1492.md) | [CIS content safety] Net prices, supplier names and contacts never leave CIS | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
 | [AA-1493](cis-core-pipeline-llm-platform/AA-1493.md) | [CIS lifecycle] Replace carries everything that belongs to the tour, and agency copies are told | Done | 2026-12-30 | CIS Core — Pipeline, LLM & Platform |
+| [AA-1494](cis-core-pipeline-llm-platform/AA-1494.md) | [CIS import] Import history: a report to download and undo of one import | Done | 2026-12-31 | CIS Core — Pipeline, LLM & Platform |
 | [AA-594](cis-core-pipeline-llm-platform/AA-594.md) | [EPIC] CIS Data Reset & Pipeline Rerun — giữ raw_tours, reset dẫn xuất, chạy lại S1/atom/social, verify UI | Done | 2026-10-12 | CIS Core — Pipeline, LLM & Platform |
 | [AA-628](cis-core-pipeline-llm-platform/AA-628.md) | [Future] Engagement feedback loop for T-series (rebuild on content_piece/publish_log) | Canceled | 2026-11-03 | CIS Core — Pipeline, LLM & Platform |
 | [AA-634](cis-core-pipeline-llm-platform/AA-634.md) | [RESEARCH] TypeSafe AI "Jev" (System One Model) — khảo sát toàn diện A/T-series + TripPlanner + AAA cho quyết định có cấu trúc | Done | 2026-10-15 | CIS Core — Pipeline, LLM & Platform |
@@ -266,7 +267,9 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1254](cis-portal-admin-tenant-ui/AA-1254.md) | [CIS] My work slice 2: one open-items source behind My work, the bell and Alerts | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1255](cis-portal-admin-tenant-ui/AA-1255.md) | [CIS] Move hard-coded page limits into Platform settings | Done | 2026-12-25 | CIS Portal — Admin & Tenant UI |
 | [AA-1288](cis-portal-admin-tenant-ui/AA-1288.md) | [CIS] Codemod CIS admin to the type and space scales | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
+| [AA-1294](cis-portal-admin-tenant-ui/AA-1294.md) | [UI kit] Add a keyboard shortcut registry and help overlay | Done | 2026-12-31 | CIS Portal — Admin & Tenant UI |
 | [AA-1296](cis-portal-admin-tenant-ui/AA-1296.md) | [UI kit + Partner] Remember each person's landing area and navigation | Canceled | 2026-12-17 | CIS Portal — Admin & Tenant UI |
+| [AA-1298](cis-portal-admin-tenant-ui/AA-1298.md) | [UI kit] Make DTCG tokens the source and export Figma variables | Done | 2026-12-31 | CIS Portal — Admin & Tenant UI |
 | [AA-1299](cis-portal-admin-tenant-ui/AA-1299.md) | [CI] Build a UX measurement harness | Done | 2026-12-10 | CIS Portal — Admin & Tenant UI |
 | [AA-1300](cis-portal-admin-tenant-ui/AA-1300.md) | [CIS] Split Ecosystem status into three tabs and open App health as a drawer | Done | 2026-12-30 | CIS Portal — Admin & Tenant UI |
 | [AA-1301](cis-portal-admin-tenant-ui/AA-1301.md) | [CIS] Keep the requested page through sign-in | Done | 2026-12-21 | CIS Portal — Admin & Tenant UI |

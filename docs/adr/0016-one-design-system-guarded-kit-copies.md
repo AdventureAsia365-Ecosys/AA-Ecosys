@@ -16,6 +16,8 @@
   brand-token layer, the AI-notice component (ADR 0019 d19) and one message catalogue, English and Vietnamese by
   default (d22), each built once in the CIS core and synced. After the AA-Partner `portal/` and `web/` merge (d6) there
   are four kit consumers, not five.
+- **Note S329 (2026-12-31):** decision 1 (the command palette is in the core now) and decision 4 (the values are defined in
+  design token files) are updated by the note at the end.
 - **Design and evidence:** `docs/audits/2026-10-27-S252-aa994-design-system/` (`adr-draft.md`, `plan.md`: inventory
   in section 0, slice plan S0–S6f in section 2, guards G1–G19 in section 3, visual job in section 4). Evidence was read
   on origin/main: AA-CIS-App `5cc5fb4d`, AA-Partner `5a6de8b`, AA-Booking `e84d8c1`, AA-TripPlanner-Web `4b08949`,
@@ -336,3 +338,17 @@ it becomes that package's `src/` without rework.
   a token (the reason Infra's contract-copy guard checks pins locally).
 - **Keep the status quo (copies + the live-compare Partner check).** Already failed: five diverging token sets, a
   check that cannot be required, and no check at all in Booking and TripPlanner.
+
+## Note S329 — 31/12/2026: the token values are defined in JSON files, and the command palette is in the core
+
+- **Decision 4.** The `--aa-*` values are defined in AA-CIS-App `frontend/design-tokens/*.json`, in the Design Tokens
+  (DTCG) format. `npm run kit:tokens` writes them into `core/tokens.css`, and a required CIS test fails when the two
+  differ. The apps still copy and read `tokens.css` only, and no other CSS file may define an `--aa-*` variable. Reason:
+  Figma and other design tools read this format, so a design file starts from the values the apps use. How to change a
+  value: AA-CIS-App `docs/context/kit-tokens-source.md`.
+- **Figma follows the code.** A value changed in Figma reaches the apps only through a CIS pull request that changes the
+  JSON files.
+- **Decision 1.** `CommandPalette`, listed there as local to CIS, is a core file with its commands passed as props, so
+  each app gives it its own pages and actions. CIS is the first app on it; Booking and the CRM follow.
+
+*Refs: AA-1298, AA-1293.*

@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-30",
- "synced_at": "2026-12-30T12:55Z",
- "session": "S328",
- "next_session": "S329",
+ "updated": "2026-12-31",
+ "synced_at": "2026-12-31T09:03Z",
+ "session": "S329",
+ "next_session": "S330",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -657,7 +657,7 @@
      "trigger": "15/12"
     }
    ],
-   "forecast": "2026-12-31",
+   "forecast": "2027-01-31",
    "superseded_criteria_S314": [
     {
      "text": "Master RDS xoay bằng tay 27/11 (N2): RDS + secret + bản GitHub, 3 app /health/ready 200",
@@ -807,9 +807,29 @@
    "who": "Content staff",
    "issue": "",
    "text": "Mở 30/12. 2 dòng nhà cung cấp chưa nhập (KAN-101) cần xác nhận nhóm; trong lúc chờ: không nhập"
+  },
+  {
+   "who": "Content staff",
+   "issue": "AA-1488",
+   "text": "Mở 31/12. 2 tour Sri Lanka (LK-CMB-26011, LK-CMB-26021) chờ đọc duyệt ở Review Queue; 53 dòng Indonesia cần bổ sung (KAN-102); trong lúc chờ: chưa bán, chưa nạp"
   }
  ],
  "log": [
+  {
+   "session": "S329",
+   "date": "31/12/2026",
+   "closed": [
+    "AA-1494",
+    "AA-1298",
+    "AA-1294"
+   ],
+   "canceled": [],
+   "created": [],
+   "reopened": [],
+   "notes": [
+    "S329: 26 tour Sri Lanka đã viết (24 lên catalogue, 2 chờ đọc duyệt, 1,96 USD), Ấn Độ 97 và Indonesia 344 đã kiểm trước (AA-1488); báo cáo và hoàn tác một lần nhập (AA-1494), token màu dùng chung với Figma (AA-1298), danh sách phím tắt ở 4 app (AA-1294) xong; hộp thư chung CRM live (AA-1333), bảng lệnh Ctrl K ở CIS và Booking (AA-1293); 55 PR (43 của agent), 3 issue Done"
+   ]
+  },
   {
    "session": "S328",
    "date": "30/12/2026",
@@ -3213,9 +3233,9 @@
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S327",
+   "session": "S330",
    "size": "M",
-   "next": "Còn việc của người: mail nhận cảnh báo của chủ doanh nghiệp, dòng access register",
+   "next": "chờ bước của chủ doanh nghiệp",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3285,9 +3305,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "parked",
-   "session": "S329",
+   "session": "S330",
    "size": "L",
-   "next": "đọc số của lượt xoá thật đầu tiên",
+   "next": "rà phần còn thiếu trước khi bật cho đại lý",
    "needs": ""
   },
   {
@@ -3473,25 +3493,13 @@
   {
    "id": "AA-1293",
    "title": "[UI kit] Build one CommandPalette with an action registry",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "",
-   "next": "S329 nếu còn giờ: làm cùng AA-1294",
-   "needs": ""
-  },
-  {
-   "id": "AA-1294",
-   "title": "[UI kit] Add a keyboard shortcut registry and help overlay",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S329",
-   "size": "",
-   "next": "S329 nếu còn giờ: làm cùng AA-1293",
+   "next": "PR 4 (CRM), PR 5 (Content studio)",
    "needs": ""
   },
   {
@@ -3513,21 +3521,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "",
-   "next": "S329: dời từ S328, ưu tiên nhập tour",
-   "needs": ""
-  },
-  {
-   "id": "AA-1298",
-   "title": "[UI kit] Make DTCG tokens the source and export Figma variables",
-   "status": "Backlog",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S329",
-   "size": "",
-   "next": "S329: dời từ S328, ưu tiên nhập tour",
+   "next": "sau khi CRM và Content studio có bảng lệnh chung",
    "needs": ""
   },
   {
@@ -3545,25 +3541,25 @@
   {
    "id": "AA-1333",
    "title": "[CRM] Build an inbox of all conversations with a reading pane",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "S329",
+   "session": "S330",
    "size": "",
-   "next": "S329: dời từ S328, ưu tiên nhập tour",
+   "next": "sửa chiều cao khung ở điện thoại trước, rồi S3",
    "needs": ""
   },
   {
    "id": "AA-1336",
    "title": "[CRM] Build a Data and privacy hub with quiet access log defaults",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "crm",
    "milestone": "CRM-after-R3",
-   "session": "S329",
+   "session": "S330",
    "size": "",
-   "next": "S329 nếu còn giờ: Dữ liệu và quyền riêng tư từ phần 3",
+   "next": "S330: P6 cùng AA-1333, rồi P7",
    "needs": ""
   },
   {
@@ -3605,13 +3601,13 @@
   {
    "id": "AA-1390",
    "title": "[UI kit + apps] Cross-app open-items counts, phase B: rows on each Today and an app switcher",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "",
-   "next": "PR 2 theo brief",
+   "next": "PR 3",
    "needs": "cần xếp slot"
   },
   {
@@ -3621,9 +3617,9 @@
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "XS",
-   "next": "đọc lượt E2E 31/12, xanh thì đóng",
+   "next": "đọc lượt E2E 31/12 khoảng 17:40, xanh thì đóng",
    "needs": ""
   },
   {
@@ -3641,13 +3637,13 @@
   {
    "id": "AA-1487",
    "title": "[ASSISTANT] Staff assistant in CIS and Booking",
-   "status": "In Progress",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "L",
-   "next": "S329: ADR 0027 đã duyệt 30/12; code sau phần nhập tour, tắt mặc định",
+   "next": "ADR 0027 đã duyệt; code sau phần nhập tour, tắt mặc định",
    "needs": ""
   },
   {
@@ -3657,22 +3653,10 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S329",
+   "session": "S330",
    "size": "M",
-   "next": "đếm thử nước kế tiếp trong 17 nước còn lại, gửi tech lead số và chi phí; Lào chỉ còn LA-VTE-26085 và 30 dòng chờ nhà cung cấp (KAN-102)",
+   "next": "Ấn Độ: 3 tour thử, đo giá, rồi viết hết 95 tour (trần 8 USD), kèm bảng lan truyền từng tour như Sri Lanka",
    "needs": "Tech lead: duyệt chi phí viết lại; chị Thư: lịch trình còn thiếu"
-  },
-  {
-   "id": "AA-1494",
-   "title": "[CIS import] Import history: a report to download and undo of one import",
-   "status": "Backlog",
-   "priority": "Medium",
-   "project": "core",
-   "milestone": "later",
-   "session": "S329",
-   "size": "M",
-   "next": "báo cáo và hoàn tác một lần nhập",
-   "needs": "cần xếp slot"
   }
  ]
 }
