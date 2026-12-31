@@ -231,6 +231,10 @@ Screenshot: the **Docs** page on Dev, captured 28 Oct 2026, before the menu chan
    most tours per file; an administrator changes them in **Platform › Settings**.
 3. The new tours appear on **Rewrite (S1)** under **Tours ready for rewrite**. **Trash** removes a wrong source tour;
    **Show the trash** lets you restore it.
+4. The import history on the same page lists every import with its tabs and the person. **Report** downloads one line per
+   row (CSV). **Undo** first counts, then removes the new tours nobody has worked on; it lists the tours that stay with
+   the reason. A tour that the import replaced is not brought back: open its old version from that list. An
+   administrator changes how many days an import can be undone in **Platform › Settings**.
 
 ### Make one tour by hand
 
