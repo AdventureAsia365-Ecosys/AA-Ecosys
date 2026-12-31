@@ -25,6 +25,13 @@ reports (`gate: no`, the orphan counts) shows as INFO and never fails the record
 schedule: the check register [`docs/ops/check-register.json`](../../docs/ops/check-register.json)
 (`python3 tools/checks/register.py list`).
 
+## The CRM reads the whole catalogue first (AA-1488)
+
+The CRM keeps its own copy of the tours, filled by its hourly job `crm_catalog_sync`. The CRM container cannot read the
+CIS catalogue, so a missing tour cannot be counted there. `checks/crm_catalog_full_pass.sql` (`reads: job`) reads when the
+newest complete pass began: `record` waits until one began after the last tour change (at most an hour). On 31/12/2026
+the other CRM check passed while 14 of 24 new tours were not in the CRM yet.
+
 ## The steps
 
 1. `python3 tools/tour-sync/check.py plan` prints two lines per query: build the script, run it. Run each line as its own
