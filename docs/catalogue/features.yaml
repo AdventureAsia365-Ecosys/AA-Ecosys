@@ -111,15 +111,16 @@ features:
     module: catalogue-pipeline
     name: Tour upload and intake (A0)
     name_vi: Tải tour lên và tiếp nhận (A0)
-    summary_vi: "Nhân viên tải lên bảng tính tour gốc; từng dòng được kiểm, đưa vào hàng chờ và thành tour thô. Lịch sử nhập có báo cáo CSV và hoàn tác được một lần nhập."
+    summary_vi: "Nhân viên tải lên bảng tính tour gốc; từng dòng được kiểm, đưa vào hàng chờ và thành tour thô. Lịch sử nhập có báo cáo CSV và hoàn tác được một lần nhập. Việc kiểm và lưu chạy nền: trang hiện bước đang làm, số dòng đã xong, và tìm lại lần nhập đang chạy sau khi tải lại trang."
     summary: >-
       Staff upload the source tour spreadsheets; each row is checked, staged and becomes a raw tour. The Sheet reconcile
       page compares the content team's sheets with the tours in CIS. The import history lists every import with its tabs
-      and person, gives a CSV report of its rows, and can undo one import while its new tours are still untouched.
+      and person, gives a CSV report of its rows, and can undo one import while its new tours are still untouched. The check and the save run in the background: the
+      page shows the step and the rows done, and finds a running import again after a reload.
     roles: [admin, content, content_lead]
     status: live
     surface: ["page:/admin/upload", "page:/admin/upload/reconcile", "route:admin_pipeline/uploads",
-              "route:admin_pipeline/import_history", "route:admin_pipeline/sheet_backfill", "route:admin_sheet_reconcile"]
+              "route:admin_pipeline/tour_imports", "route:admin_pipeline/import_history", "route:admin_pipeline/sheet_backfill", "route:admin_sheet_reconcile"]
     conditions:
       settings: [cis.content.trash_retention_days, cis.content.upload.header_scan_rows,
                  cis.content.upload.llm_column_map_min_pct, cis.content.upload.max_file_mb,
@@ -129,6 +130,7 @@ features:
                  cis.content.upload.review_itinerary_min, cis.content.upload.review_contained_min,
                  cis.content.upload.low_likeness, cis.content.upload.much_shorter_share,
                  cis.content.upload.blocking_checks, cis.content.upload.undo_days,
+                 cis.content.upload.preview_keep_hours,
                  cis.content.sheet_backfill.min_match_score,
                  cis.content.sheet_backfill.max_items, cis.content.sheet_reconcile.min_score]
     owner: content_lead
