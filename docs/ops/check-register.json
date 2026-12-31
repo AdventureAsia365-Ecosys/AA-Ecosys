@@ -55,6 +55,16 @@
       "what": "the stored places TripPlanner's country pages read match the catalogue places of each tour"
     },
     {
+      "id": "crm_catalog_full_pass",
+      "owner_role": "tech lead",
+      "runner": "tour-sync-crm",
+      "schedule": "on demand: python3 tools/tour-sync/check.py plan, after every tour change (hook tour-change-guard)",
+      "gate": true,
+      "moves_to": "a scheduled crm.job kind once the CRM command path into the services is closed (CRM check transport unchanged until then)",
+      "source": "tools/tour-sync/checks/crm_catalog_full_pass.sql",
+      "what": "the CRM read the whole AA catalogue after the last tour change, so no live tour is missing there"
+    },
+    {
       "id": "crm_tour_without_body",
       "owner_role": "tech lead",
       "runner": "tour-sync-crm",
