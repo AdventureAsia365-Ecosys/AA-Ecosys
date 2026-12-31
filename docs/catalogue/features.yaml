@@ -111,14 +111,15 @@ features:
     module: catalogue-pipeline
     name: Tour upload and intake (A0)
     name_vi: Tải tour lên và tiếp nhận (A0)
-    summary_vi: "Nhân viên tải lên bảng tính tour gốc; từng dòng được kiểm, đưa vào hàng chờ và thành tour thô."
+    summary_vi: "Nhân viên tải lên bảng tính tour gốc; từng dòng được kiểm, đưa vào hàng chờ và thành tour thô. Lịch sử nhập có báo cáo CSV và hoàn tác được một lần nhập."
     summary: >-
       Staff upload the source tour spreadsheets; each row is checked, staged and becomes a raw tour. The Sheet reconcile
-      page compares the content team's sheets with the tours in CIS.
+      page compares the content team's sheets with the tours in CIS. The import history lists every import with its tabs
+      and person, gives a CSV report of its rows, and can undo one import while its new tours are still untouched.
     roles: [admin, content, content_lead]
     status: live
     surface: ["page:/admin/upload", "page:/admin/upload/reconcile", "route:admin_pipeline/uploads",
-              "route:admin_pipeline/sheet_backfill", "route:admin_sheet_reconcile"]
+              "route:admin_pipeline/import_history", "route:admin_pipeline/sheet_backfill", "route:admin_sheet_reconcile"]
     conditions:
       settings: [cis.content.trash_retention_days, cis.content.upload.header_scan_rows,
                  cis.content.upload.llm_column_map_min_pct, cis.content.upload.max_file_mb,
@@ -127,7 +128,7 @@ features:
                  cis.content.upload.variant_name_min, cis.content.upload.itinerary_min_words,
                  cis.content.upload.review_itinerary_min, cis.content.upload.review_contained_min,
                  cis.content.upload.low_likeness, cis.content.upload.much_shorter_share,
-                 cis.content.upload.blocking_checks,
+                 cis.content.upload.blocking_checks, cis.content.upload.undo_days,
                  cis.content.sheet_backfill.min_match_score,
                  cis.content.sheet_backfill.max_items, cis.content.sheet_reconcile.min_score]
     owner: content_lead
@@ -155,7 +156,7 @@ features:
     summary: Tours the quality gate holds wait here for a person, who opens each one on its own page, sees the days to fix with each problem highlighted beside the source day, edits each day, checks the before and after and publishes to Master after structural checks only, or approves, rejects or supersedes them. Each held tour gets a reviewer and a due date (one by one or the whole filtered view at once); a daily pass assigns the rest to the default reviewer and reminds each reviewer in the bell. In hold mode, a tour that shows the supplier's name, contacts or net price wording waits here too.
     roles: [admin, content, content_lead, viewer]
     status: live
-    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:admin_pipeline/review_sentences", "route:admin_pipeline/review_sync", "route:v1_pipeline"]
+    surface: ["page:/admin/review", "page:/admin/review/[id]", "route:admin_pipeline/review", "route:admin_pipeline/review_assign", "route:admin_pipeline/review_batch", "route:admin_pipeline/review_days", "route:admin_pipeline/review_sentences", "route:admin_pipeline/review_sync", "route:admin_pipeline/staff_notes", "route:v1_pipeline"]
     conditions:
       settings: [cis.quality.review_score_band_low, cis.content.human_attest_publish, cis.content.human_attest_confirm_codes, cis.content.review.auto_assign, cis.content.review.default_reviewer, cis.content.review.due_days, cis.content.review.expire_live_days, cis.content.review.policy_assignee, cis.content.review.policy_reword_hint, cis.content.review.reminder_hour_ict, cis.content.review.reminders_enabled, cis.content.internal_data.publish_check_mode, cis.content.internal_data.supplier_short_name_min_chars]
     owner: content_lead

@@ -212,6 +212,7 @@
    "route:admin_pipeline/brands",
    "route:admin_pipeline/drafts",
    "route:admin_pipeline/fact_drafts",
+   "route:admin_pipeline/import_history",
    "route:admin_pipeline/metrics",
    "route:admin_pipeline/review",
    "route:admin_pipeline/review_assign",
@@ -222,6 +223,7 @@
    "route:admin_pipeline/rewrite_runs",
    "route:admin_pipeline/runs",
    "route:admin_pipeline/sheet_backfill",
+   "route:admin_pipeline/staff_notes",
    "route:admin_pipeline/tour_detail",
    "route:admin_pipeline/tours",
    "route:admin_pipeline/uploads",
@@ -1201,6 +1203,10 @@
    "area": "content"
   },
   "cis.content.upload.review_itinerary_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.undo_days": {
    "app": "cis",
    "area": "content"
   },
