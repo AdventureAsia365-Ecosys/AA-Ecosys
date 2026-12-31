@@ -90,7 +90,7 @@ Resuming the wave by hand does not help; raise the cap.
 
 <!-- gen:job-kinds-cis -->
 
-84 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
+85 kinds registered with `@job_kind` (`shared/jobs/registry.py`); a kind registered only when `JOB_TEST_KINDS` is on is not listed.
 
 | Kind | Code | Concurrency | Max attempts | Expected (s) | Background | Blocks deploys | Gate exempt |
 |---|---|---|---|---|---|---|---|
@@ -162,6 +162,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `tenant_erasure_saga` | `services/jobs/tenant_erasure_saga_job.py` | 1 | 3 | 120 | **yes** | no | no |
 | `tenant_provision` | `services/jobs/tenant_provision_job.py` | 1 | 3 | 60 | no | no | no |
 | `tour_graph_build` | `services/jobs/tour_graph_job.py` | 1 | 3 | 600 | **yes** | no | no |
+| `tour_import` | `services/jobs/tour_import_job.py` | 2 | 2 | 300 | no | no | no |
 | `tour_notice_email` | `services/jobs/tour_retirement_jobs.py` | 1 | 4 | 120 | no | no | no |
 | `tour_paa_backfill` | `services/jobs/tour_paa_job.py` | 1 | 2 | 1800 | no | no | no |
 | `tour_place_read_refresh` | `services/jobs/tour_place_read_job.py` | 1 | 3 | 300 | no | no | no |
@@ -179,7 +180,7 @@ Resuming the wave by hand does not help; raise the cap.
 | `writing_signal_backfill` | `services/jobs/writing_memory_job.py` | 1 | 2 | 900 | **yes** | no | no |
 | `writing_signal_fact_filter` | `services/jobs/writing_memory_job.py` | 1 | 3 | 600 | **yes** | no | no |
 
-Read statically from AA-CIS-App main at `a6fd8b12` (tools/docs/repo_facts.py).
+Read statically from AA-CIS-App main at `07669bca` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
