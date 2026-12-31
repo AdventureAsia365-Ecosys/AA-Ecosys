@@ -169,7 +169,10 @@ SELECT c.stage, c.owner_member_id, c.lead_source, c.has_budget,
 - **Đã viết bản sửa** (AA-Partner PR 655). Khi đo trên dữ liệu tổng hợp (1.300 trip, 5.200 bước), SQL đề xuất ở trên vẫn chậm khi
   bảng chưa có thống kê, nên bản sửa đọc các bước bị undo bằng `NOT IN` thay cho `_NOT_UNDONE`: khoảng 280–750 ms còn 7–10 ms khi
   có thống kê, khoảng 3,5 s còn 0,9 s khi chưa có.
-- Sau deploy: SAU_DEPLOY
+- Sau deploy PR 655 (31/12): lượt lâu nhất giảm từ 4.814 xuống 726 ms, buffer mỗi lượt từ khoảng 10.500 xuống 1.267, nhưng mean là
+  142 ms (115 lượt). Nguyên nhân: driver dùng lại câu lệnh nên Postgres lập kế hoạch chung, đoán 1 chuyến và dựng lại phần lịch sử cho
+  từng chuyến. Đo trên một đại lý 937 chuyến, cùng kết quả: kế hoạch thường 18 ms (câu cũ), 13 ms (PR 655); kế hoạch chung 19 ms (câu
+  cũ), **850 ms** (PR 655). Bản vá là AA-Partner PR 660: 13 và 14 ms. Trên Dev sau PR 660: 97 lượt, trung bình 8,5 ms, lớn nhất 96 ms.
 
 ### 2.4 Bảng và index
 
