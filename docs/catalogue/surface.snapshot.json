@@ -225,6 +225,7 @@
    "route:admin_pipeline/sheet_backfill",
    "route:admin_pipeline/staff_notes",
    "route:admin_pipeline/tour_detail",
+   "route:admin_pipeline/tour_imports",
    "route:admin_pipeline/tours",
    "route:admin_pipeline/uploads",
    "route:admin_pipeline/versions",
@@ -1195,6 +1196,10 @@
    "area": "content"
   },
   "cis.content.upload.near_duplicate_name_min": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.content.upload.preview_keep_hours": {
    "app": "cis",
    "area": "content"
   },
