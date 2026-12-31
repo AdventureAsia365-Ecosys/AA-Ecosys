@@ -231,6 +231,10 @@ giữa tiếng Anh và tiếng Việt khi trang có bản dịch.
    nhiều nhất mỗi file; quản trị viên đổi hai số này ở **Platform › Settings**.
 3. Tour mới hiện ở **Rewrite (S1)**, mục **Tours ready for rewrite**. **Trash** bỏ một tour nguồn sai; **Show the
    trash** cho phép khôi phục.
+4. Lịch sử nhập trên cùng trang liệt kê mọi lần nhập kèm các tab và người nhập. **Report** tải về mỗi dòng một hàng
+   (CSV). **Undo** đếm trước, rồi gỡ các tour mới chưa ai làm gì; trang liệt kê các tour được giữ lại kèm lý do. Tour mà
+   lần nhập đã thay thì không được đưa lại: mở bản cũ của nó từ danh sách đó. Quản trị viên đổi số ngày còn hoàn tác được
+   ở **Platform › Settings**.
 
 ### Tạo một tour bằng tay
 
