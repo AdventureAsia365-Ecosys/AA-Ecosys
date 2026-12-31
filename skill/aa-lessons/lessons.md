@@ -141,6 +141,10 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process] **Trước khi đóng issue, đọc lại từng gạch Done-when trong Linear, không dựa vào tóm tắt của lane** — lane báo xong nhưng còn gạch chưa có bằng chứng (S325). Guard: tool tools/linear/done_audit.py.
 - [area:frontend] **Kiểm live bản tiếng Việt phải xác nhận trang thật sự là tiếng Việt** — đặt sai tên cookie thì bài kiểm vẫn đạt trên trang tiếng Anh; cookie: CIS `cis_lang`, Booking `bk_lang`, Partner `aa_crm_locale` (S327, AA-1243, AA-1300). Guard: none: judgement kiểm `<html lang>` hoặc một từ tiếng Việt ở mỗi lượt VI
 - [area:frontend] **Kiểm cuộn ngang phải đo đúng phần tử cuộn, không đo khung bọc** — khung bọc luôn vừa màn hình nên bài kiểm luôn đạt (S327, AA-1243). Guard: none: judgement đo `scrollWidth` của phần tử có overflow
+- [area:test] **Kiểm đồng bộ phải đếm cả thứ còn thiếu, không chỉ thứ sai** — báo "7/7 bằng 0" khi CRM thiếu 14/24 tour mới, vì các phép kiểm chỉ tìm dòng sai hoặc cũ (S329, AA-1488). Guard: tool tools/tour-sync/check.py.
+- [area:test] **Test không so hai khoảng thời gian chạy** — máy CI chậm làm test trượt, hàng chờ trả PR không liên quan ra 2 lần; chứng minh bằng việc các lời gọi gặp nhau cùng lúc (S329, cis#2072). Guard: test apps/AA-CIS-App/tests/unit/test_aa1081_debate_speed.py.
+- [area:test] **Test "không chứa số X" bỏ UUID ra trước khi tìm** — 2 test nhập tour đỏ tình cờ vì 410/555 nằm trong tour_id (S329, AA-1494). Guard: none: judgement rà assert `"<số>" not in <text có uuid>`
+- [area:test] **Kiểm trang live chỉ sau khi rollout còn một deployment** — đo lúc hai bản web chạy song song thì file JS báo 404 và trang trống, nhìn như lỗi (S329, cis#2070). Guard: none: judgement chờ `length(deployments) = 1`
 
 ## Vận hành
 
@@ -255,6 +259,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ci,ship] **Hai lượt test tự động dùng chung một tài khoản không chạy cùng lúc** — smoke sau deploy CRM #625 chạy đè bước đo UX của lượt E2E trước, dính 429 và tự lui bản dù thay đổi vô hại (S325, AA-1470). Guard: none: judgement tới khi AA-1470 phần 2 tách tài khoản: chờ E2E Dev xong rồi mới deploy web CRM.
 - [area:ci] **Lượt chạy theo lịch dùng chung nhóm `concurrency` với lượt sau deploy có thể bị đẩy khỏi hàng chờ** — lượt E2E 27/12 bị huỷ khi chưa có job nào vì GitHub chỉ giữ một lượt chờ mỗi nhóm (S325, AA-1470). Guard: none: judgement xem số job trước khi coi một lượt huỷ là đỏ.
 - [area:infra,db,ship] **Migration contract trên Dev: đọc `shared.schema_versions` ngay trước khi gọi DB Migrate** — merge bản copy ở Infra đã tự áp file, wave gọi thêm DB Migrate, hai run chờ nhau 12–15 phút rồi probe đỏ (S327, cis/580 và crm-114). Guard: none: judgement ship_wave chưa bỏ qua key đã đăng ký
+- [area:infra] **Bước chỉ lưu bằng chứng không được quyết định rollback** — tải ảnh treo 11 phút rồi lỗi, deploy Booking admin tốt bị quay lui (S329). Guard: none: judgement `continue-on-error` + timeout ở bước upload của job smoke
 
 ## Pipeline và chất lượng
 
@@ -360,6 +365,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process,db] **So trùng hai bộ văn bản: cắt cùng độ dài, đo cả độ chứa nhau, và đếm số từ trước khi coi ô là có nội dung** — so 2.500 ký tự với toàn văn làm sót 22 trên 47 tour trùng; 88 ô lịch trình chỉ ghi "xem link" (S327, KAN-102). Guard: none: judgement xem phân phối điểm trước khi báo số
 - [area:cis-api,db] **Dòng đang chờ quyết định vẫn là ứng viên để so với các dòng khác cùng tệp; kiểm cả hai thứ tự dòng** — bản đổi tên của một dòng bị giữ lọt qua như tour mới khi nó đứng sau (S327, AA-1488). Guard: test apps/AA-CIS-App/tests/unit/test_aa1415_upload_preview.py.
 - [area:cis-api,db] **So danh sách mới với CIS phải gồm cả tour đã xoá** — lần so đầu bỏ tour đã xoá nên báo thừa tour mới (S327, AA-1488). Guard: none: judgement đọc điều kiện lọc của truy vấn trước khi báo số.
+- [area:db,cis-api] **Hỏi "có người sửa chưa" thì đọc bản ghi của lần sửa, không so giá trị hiện tại với file gốc** — giá trị giống nhau không chứng minh chưa ai sửa; 3 vòng review lộ 4 trường hợp (S329, AA-1494). Guard: test apps/AA-CIS-App/tests/integration/test_aa1494_import_history_pg.py.
+- [area:db] **Sửa SQL chậm thì đo cả kế hoạch chung (generic plan)** — đo riêng thì nhanh, lên Dev lại 850 ms vì asyncpg dùng lại câu lệnh và Postgres lập kế hoạch không có giá trị (S329, AA-1460). Guard: test apps/AA-Partner/api/tests/integration/test_report_cohort.py.
+- [area:jobs,partner] **Trần "chống chạy vô hạn" phải lớn hơn dữ liệu thật nhiều lần và báo khi chạm** — đồng bộ CRM dừng ở 500 tour khi danh mục có 1.070, tour mới trễ 3 giờ (S329, AA-1488). Guard: none: judgement test với số dòng lớn hơn thật; cảnh báo `crm_catalog_sync_partial`
 
 ## Frontend
 
@@ -405,3 +413,6 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:frontend,infra] **GET mang danh sách trong query string phải dưới 2.048 byte** — WAF trả 403, test trình duyệt dùng stub không thấy, mọi tên tour mất (S327, AA-1243). Guard: none: judgement `frontend/lib/tourIds.test.mjs` chỉ giữ cho danh sách tour
 - [area:frontend] **Hàm chuyển map không đổi hoa/thường của khoá mà nó không sở hữu** — viết hoa khoá làm API luôn từ chối giá trẻ em theo loại dịch vụ (S327, AA-1320). Guard: none: judgement test so đúng body gửi đi
 - [area:frontend,partner] **Route công khai do web server gọi: trần theo địa chỉ ở API phải cao hơn hẳn trần mỗi khách ở web, và web giữ chỗ trước khi gọi** — mọi khách chung một địa chỉ; đếm sau thì lượt song song lọt hết (S327, AA-1486). Guard: none: judgement test song song và nhiều khách
+- [area:frontend,partner] **Test trang có tham số dùng hàm gọi API thật, chỉ giả `fetch`** — test giả `crmCall` nên không qua danh sách cho phép của BFF, trang 2 thùng rác hỏng mà test xanh (S329, AA-1336). Guard: test apps/AA-Partner/web/tests/aa1336TrashPages.test.ts.
+- [area:frontend] **Dòng báo trong danh sách lấy khoá theo sự kiện, không theo mã bản ghi** — cùng một tin gửi lại sau Hoàn tác thì hiện trạng thái cũ (S329, AA-1333). Guard: test apps/AA-Partner/web/tests/inboxPage.test.ts.
+- [area:frontend] **Rời màn đang lưu hoặc đang gửi: lần mở sau chờ kết quả rồi mới đọc lại, và chỉ lần ghi mới nhất được báo kết quả** — đọc sớm thì hiện chữ cũ và ghi đè; thêm một bộ nhớ tạm để "giữ chữ" sinh ra 4 lỗi mới nên đã bỏ (S329, AA-1333, 3 lượt review). Guard: test apps/AA-Partner/web/tests/inboxPage.test.ts.
