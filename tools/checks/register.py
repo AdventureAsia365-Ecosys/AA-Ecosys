@@ -91,7 +91,10 @@ def coverage_problems(reg: dict, root: Path = ROOT, workspace: Path | None = Non
     by_id = {c.get("id"): c for c in reg["checks"]}
     out = []
     files = {p.stem: _header(p) for p in sorted((root / TOUR_SYNC).glob("*.sql"))}
-    runnable = {i for i, h in files.items() if h.get("reads", "count") == "count"}
+    # A `reads: job` file is a check of its own when its query names its own id; without that it only carries the
+    # checks of an app's job, and those are registered under their own ids.
+    runnable = {i for i, h in files.items() if h.get("reads", "count") == "count"
+                or f"'{i}' AS id" in (root / TOUR_SYNC / f"{i}.sql").read_text(encoding="utf-8")}
     for i in sorted(runnable - set(by_id)):
         out.append(f"{TOUR_SYNC}/{i}.sql: not in the register")
     for i, c in by_id.items():

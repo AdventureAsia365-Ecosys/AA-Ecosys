@@ -68,7 +68,14 @@ class Case(unittest.TestCase):
 
     def outputs(self, **texts) -> None:
         for n, c in enumerate(self.steps):
-            self.output(c, texts.get(c.id, job() if c.reads == "job" else GOOD.format(0)), -10 + n / 10)
+            self.output(c, texts.get(c.id, self.passing(c)), -10 + n / 10)
+
+    @staticmethod
+    def passing(c: check.Check) -> str:
+        """What a good run prints: a job check of one app never answers for another app's ids."""
+        if c.reads != "job":
+            return GOOD.format(0)
+        return job() if c.service == "booking" else job(rows=((c.id, 0, True),))
 
     def record(self) -> tuple[int, str]:
         out, err = io.StringIO(), io.StringIO()
@@ -201,7 +208,7 @@ class ScheduledJob(Case):
 
     def setUp(self):
         super().setUp()
-        self.job = next(c for c in self.steps if c.reads == "job")
+        self.job = next(c for c in self.steps if c.id == "booking_scheduled_job")
         self.change()
         self.planned()
 
@@ -222,6 +229,14 @@ class ScheduledJob(Case):
         rc, text = self.record()
         self.assertEqual(rc, check.FAILED, text)
         self.assertIn("tour_sync_checks/booking_live_tour_without_plan.sql", text)
+        self.assertEqual(len(ts.owed(self.state)), 1)
+
+    def test_a_crm_pass_that_began_before_the_change_means_wait(self):
+        """AA-1488: 20 of 24 new tours were in the CRM while every check said 0; its last full pass was older."""
+        crm = next(c for c in self.steps if c.id == "crm_catalog_full_pass")
+        self.outputs(**{crm.id: job(rows=((crm.id, 0, True),), minutes=-180)})
+        rc, text = self.record()
+        self.assertEqual(rc, check.WAIT, text)
         self.assertEqual(len(ts.owed(self.state)), 1)
 
     def test_a_run_older_than_the_probe_or_the_plan_means_wait(self):

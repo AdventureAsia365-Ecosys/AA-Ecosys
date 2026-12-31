@@ -1,0 +1,13 @@
+CloudWatch Logs Insights, log group of the shared RDS (postgresql export), read only. log_min_duration_statement = 500 ms,
+so only statements over 0.5 s are visible. Run with: aws logs start-query / get-query-results, profile aa365-sso, us-west-1.
+
+1. CRM cohort statement, every slow call:
+filter @message like /WITH cohort AS/ | parse @message "duration: * ms" as dur | sort @timestamp asc | limit 400 | display @timestamp, dur
+2. Cancelled statements (client timeout = "due to user request", server timeout = "due to statement timeout"):
+filter @message like /canceling statement/ | fields @timestamp, @message | sort @timestamp asc
+3. Slow statements by text:
+filter @message like /duration: / | parse @message "duration: * ms" as d | parse @message /execute [^:]*:\s*(?<txt>[\s\S]{0,90})/ | stats count() as n, sum(d)/1000 as secs, max(d) as mx by txt | sort secs desc | limit 25
+4. New connections by application name:
+filter @message like /connection authorized/ | parse @message /application_name=(?<app>[^ ]+)/ | stats count() as n by bin(1d) as day, app | sort day asc, n desc
+5. Restarts, refused connections, out of memory:
+filter @message like /out of memory|terminated by signal|database system is ready|database system was shut down|remaining connection slots|too many connections/ | fields @timestamp, @message | sort @timestamp asc

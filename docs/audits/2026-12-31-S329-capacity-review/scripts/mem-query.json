@@ -1,0 +1,9 @@
+{"MetricDataQueries":[
+{"Id":"mmin","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"FreeableMemory","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Minimum"}},
+{"Id":"mavg","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"FreeableMemory","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Average"}},
+{"Id":"conn","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"DatabaseConnections","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Maximum"}},
+{"Id":"swap","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"SwapUsage","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Maximum"}},
+{"Id":"cpu","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"CPUUtilization","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Maximum"}},
+{"Id":"riops","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"ReadIOPS","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Maximum"}},
+{"Id":"rlat","MetricStat":{"Metric":{"Namespace":"AWS/RDS","MetricName":"ReadLatency","Dimensions":[{"Name":"DBInstanceIdentifier","Value":"aa-cis-dev-db"}]},"Period":300,"Stat":"Maximum"}}],
+"StartTime":"2026-12-01T00:00:00Z","EndTime":"2026-12-31T00:00:00Z","ScanBy":"TimestampAscending"}
