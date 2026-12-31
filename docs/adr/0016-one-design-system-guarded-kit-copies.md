@@ -88,6 +88,10 @@ lockfile.
   `guideContent.ts`, `SessionKeepAlive.tsx`, `adminNav.tsx`, `useNavSections.ts`, `useAdminIdentity.ts`,
   `useReviewPendingCount.ts`, and the shell (`AdminShell`, `Sidebar`, `Topbar`, `BottomNav`, `CommandPalette`), which
   imports `@/lib/rbac`, `@/lib/apps`, `@/lib/staffLogout` and `adminUi` (`Sidebar.tsx:27-34`).
+  *(Update 2026-12-31, AA-1293 / AA-1294: the command palette and the keyboard shortcuts are now in the core.
+  `CommandPalette` takes its pages, its search sources and `onNavigate` from the app, and the `ShellFrame` holds the
+  registry of page actions and shortcuts, so core still knows no role, route or session. Each app deletes its local
+  palette when it adopts the core one: CIS, Booking, the CRM, then the Content studio.)*
 - **Kit scope grows in CIS first, then syncs.** Upstreamed from Booking: `PageFrame` (merged with `AdminMain`),
   `Section`, `KpiTile`, `FilterBar` + `useUrlFilters`, `RowMenu`, one `ConfirmModal` (replacing Booking
   `ConfirmDialog`), `Money` / `DateText` beside `formatDate*`. Built new: form controls `Field`, `Input`, `Select`,
