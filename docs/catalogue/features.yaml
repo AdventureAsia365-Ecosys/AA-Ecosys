@@ -657,14 +657,14 @@ features:
     module: platform-ops
     name: Cross-app counts for the other apps' Today
     name_vi: Số đếm liên ứng dụng cho trang Today của các ứng dụng khác
-    summary_vi: "CIS cho trang Today của Booking và CRM biết bao nhiêu việc trong CIS đang chờ một người, đếm đúng như trang Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập staff của Booking và CRM. Quản trị viên tắt ngay bằng một thao tác trong Cài đặt nền tảng."
-    summary: CIS tells the Booking and CRM Today pages how many CIS items wait for a person, counted exactly as on their My work. Counts only, never names, money, ids or text; only the Booking and CRM staff sign-in is accepted. An administrator turns it off at once with one change in Platform settings.
+    summary_vi: "CIS cho trang Today của Booking và CRM biết bao nhiêu việc trong CIS đang chờ một người, đếm đúng như trang Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập staff của Booking và CRM. Chiều ngược lại, trang Today của CIS hỏi Booking có việc gì đang chờ chính người đang đăng nhập, bằng đăng nhập của họ, và hiện thành các dòng của Today cùng một con số cạnh Booking trong danh sách ứng dụng; khi Booking không trả lời thì trang nói rõ, không bao giờ báo đã xong hết. Mỗi chiều có công tắc riêng, quản trị viên tắt ngay bằng một thao tác trong Cài đặt nền tảng."
+    summary: CIS tells the Booking and CRM Today pages how many CIS items wait for a person, counted exactly as on their My work. Counts only, never names, money, ids or text; only the Booking and CRM staff sign-in is accepted. The other way round, the CIS Today asks Booking what waits for the signed-in person there, with that person's own sign-in, and shows it as rows of Today and as a number beside Booking in the list of apps; when Booking does not answer the page says so and never says all clear. Each direction has its own switch, which an administrator turns off at once in Platform settings.
     roles: [admin]
     status: beta
-    surface: ["route:workqueue"]
+    surface: ["route:admin_today", "route:workqueue"]
     depends_on: [INF-F001, CIS-F051]
     conditions:
-      settings: [cis.platform.workqueue.serve_enabled, cis.platform.workqueue.serve_per_minute, cis.platform.workqueue.serve_per_client_per_minute]
+      settings: [cis.platform.workqueue.serve_enabled, cis.platform.workqueue.serve_per_minute, cis.platform.workqueue.serve_per_client_per_minute, cis.platform.workqueue.relay_enabled, cis.platform.workqueue.relay_fresh_s, cis.platform.workqueue.relay_stale_max_s, cis.platform.workqueue.relay_timeout_ms, cis.platform.workqueue.relay_max_parallel]
     owner: tech_lead
 
   # ── AA-CIS: Content studio API (the UI lives in AA-Partner) ───────────────────────────────────────────────────────
@@ -1073,8 +1073,8 @@ features:
     module: admin
     name: Cross-app counts for the other apps' Today
     name_vi: Số đếm liên ứng dụng cho trang Today của các ứng dụng khác
-    summary_vi: "Booking cho trang Today của CIS và CRM biết bao nhiêu việc trong Booking đang chờ một người, đếm đúng như dải Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập CIS admin và staff CRM. Quản trị viên bật, tắt và đặt giới hạn ở Cài đặt > Chung; mỗi thay đổi ghi vào nhật ký kiểm toán. Booking cũng hỏi được CIS xem ở đó có việc gì đang chờ chính người đang đăng nhập, bằng đăng nhập của họ; chưa trang nào hiển thị."
-    summary: Booking tells the CIS and CRM Today pages how many Booking items wait for a person, counted exactly as on their My work band. Counts only, never names, money, ids or text; only the CIS admin and CRM staff sign-in is accepted. An administrator switches it and sets its limits on Settings > General; every change is in the audit log. Booking can also ask CIS what waits for the signed-in person there, with that person's own sign-in; no page shows it yet.
+    summary_vi: "Booking cho trang Today của CIS và CRM biết bao nhiêu việc trong Booking đang chờ một người, đếm đúng như dải Việc của tôi của họ. Chỉ con số, không bao giờ tên, tiền, mã hay nội dung; chỉ chấp nhận đăng nhập CIS admin và staff CRM. Quản trị viên bật, tắt và đặt giới hạn ở Cài đặt > Chung; mỗi thay đổi ghi vào nhật ký kiểm toán. Booking cũng hỏi được CIS xem ở đó có việc gì đang chờ chính người đang đăng nhập, bằng đăng nhập của họ, và hiện trên trang Today của Booking."
+    summary: Booking tells the CIS and CRM Today pages how many Booking items wait for a person, counted exactly as on their My work band. Counts only, never names, money, ids or text; only the CIS admin and CRM staff sign-in is accepted. An administrator switches it and sets its limits on Settings > General; every change is in the audit log. Booking can also ask CIS what waits for the signed-in person there, with that person's own sign-in, and shows it on the Booking Today.
     roles: [booking-admin]
     status: beta
     surface: ["route:today_peers", "route:workqueue", "route:workqueue_settings"]
