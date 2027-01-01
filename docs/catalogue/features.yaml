@@ -1403,7 +1403,7 @@ features:
     summary: Portability exports, the data-request log, the access log, trash, archive, legal holds, erasure and offboarding.
     roles: [owner]
     status: live
-    surface: ["page:/settings/data", "page:/settings/access-log", "route:data", "route:audit", "route:lifecycle"]
+    surface: ["page:/settings/data", "page:/settings/data/requests", "page:/settings/data/trash", "page:/settings/data/exports", "page:/settings/data/rules", "page:/settings/access-log", "route:data", "route:audit", "route:lifecycle"]
     conditions:
       settings: [crm.agency_defaults.trash_days, crm.agency_defaults.auto_archive_months, crm.retention.lifecycle_dry_run, crm.retention.growth_factor, crm.retention.lifecycle_growth_floor, crm.retention.accounting_years, crm.retention.unmatched_message_days]
     # AA-1118: live evidence — the CRM one-agency restore drill from its sealed nightly export (S269).

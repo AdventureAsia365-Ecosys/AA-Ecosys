@@ -296,10 +296,13 @@ hoàn tất hoặc huỷ trước. Tệp PDF hoá đơn và xác nhận nhà cun
 từ này và bạn lưu giữ nó trong thời hạn đó. Nếu bạn không tự rời đi, AA xoá đại lý sau thời hạn rời đi ghi trên trang hết
 gói, dù bạn đã lấy bản xuất hay chưa.
 
-**Settings › Data and privacy** chứa các quy tắc dữ liệu, thùng rác, lưu giữ pháp lý, xoá dữ liệu khách hàng, xuất dữ
-liệu đại lý và rời AA Partner. Một yêu cầu do Adventure Asia nêu ra hiện ở đây với **Confirm** hoặc **Decline**.
+**Settings › Data and privacy** mở đầu bằng bốn thẻ, mỗi thẻ dẫn tới trang của nó: **Open data requests** (nhật ký khách
+yêu cầu gì, kèm việc xoá dữ liệu khách hàng), **Items in the trash** (và các khách được lưu trữ do không hoạt động),
+**Last export** và **Retention rules** (kèm lưu giữ pháp lý và các lần dọn dẹp gần nhất). Yêu cầu và bản xuất chỉ dành cho
+owner. Dưới các thẻ là hai thời hạn owner đặt, quyền hỗ trợ của AA và việc rời AA Partner. Một yêu cầu do Adventure Asia
+nêu ra hiện ở đây với **Confirm** hoặc **Decline**.
 
-Một mục đã xoá nằm trong thùng rác **30 ngày** theo mặc định; owner chọn được từ 7 tới 30 ngày ngay trên trang này.
+Một mục đã xoá nằm trong thùng rác **30 ngày** theo mặc định; owner chọn được từ 7 tới 30 ngày trên Data and privacy.
 Trong thời gian đó owner, hoặc thành viên đã xoá mục đó, khôi phục được; sau đó mục bị xoá hẳn. Con số mới áp cho các
 mục bị xoá sau khi đổi. Xoá dữ liệu của một khách hàng và rời AA Partner không đi qua thùng rác: chúng xoá ngay.
 
