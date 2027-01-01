@@ -821,6 +821,24 @@
  ],
  "log": [
   {
+   "session": "S330",
+   "date": "01/01/2027",
+   "closed": [
+    "AA-1333",
+    "AA-1336",
+    "AA-1293"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1495",
+    "AA-1496"
+   ],
+   "reopened": [],
+   "notes": [
+    "S330: Ấn Độ 95 tour đã viết (85 lên catalogue, 10 chờ đọc duyệt, 8,59 USD) và 2 dòng trùng chờ quyết định (AA-1488); hộp thư CRM có ghép khách, xoá, chặn người gửi (AA-1333), trang Dữ liệu và quyền riêng tư (AA-1336), bảng lệnh Ctrl K ở mọi app (AA-1293) xong; CIS admin dùng khung app chung (AA-1297 lát 3); trợ lý AI chạy thử trên một đại lý mẫu (AA-704); feed tour của Booking 213 ms → 4 ms (AA-1496); 42 PR, 3 issue Done"
+   ]
+  },
+  {
    "session": "S329",
    "date": "31/12/2026",
    "closed": [
@@ -3312,7 +3330,7 @@
    "milestone": "parked",
    "session": "S331",
    "size": "S",
-   "next": "hỏi bộ 45 câu trả phí trên đại lý mẫu; sau đó tech lead chốt việc mở cho đại lý thật",
+   "next": "bộ 45 câu trả phí trên đại lý mẫu, chụp ảnh",
    "needs": ""
   },
   {
@@ -3504,7 +3522,7 @@
    "milestone": "later",
    "session": "S331",
    "size": "S",
-   "next": "lát 2: kiểu bảng mặc định do admin đặt (CIS, Booking)",
+   "next": "lát 2, sau lát 4 của AA-1297",
    "needs": ""
   },
   {
@@ -3516,7 +3534,7 @@
    "milestone": "later",
    "session": "S331",
    "size": "M",
-   "next": "lát 4 (Booking dùng khung app chung), rồi lát 5 (CRM, Content studio)",
+   "next": "lát 4 Booking, rồi lát 5 CRM (S331-lanes.json)",
    "needs": ""
   },
   {
@@ -3576,7 +3594,7 @@
    "milestone": "later",
    "session": "S331",
    "size": "S",
-   "next": "số đếm ở phần nhân sự của CRM; rà bảo mật đổi token (ADR 0025 pha B)",
+   "next": "số đếm ở phần nhân sự của CRM",
    "needs": ""
   },
   {
@@ -3588,7 +3606,7 @@
    "milestone": "later",
    "session": "S331",
    "size": "XS",
-   "next": "đọc các lượt E2E theo lịch, đủ 14 lượt xanh liên tiếp thì đóng",
+   "next": "đọc các lượt E2E theo lịch",
    "needs": ""
   },
   {
@@ -3624,7 +3642,7 @@
    "milestone": "later",
    "session": "S331",
    "size": "L",
-   "next": "Indonesia: báo giá 291 dòng trước, viết 3 tour thử rồi mới viết hết",
+   "next": "Indonesia: báo giá 291 dòng cho tech lead duyệt",
    "needs": "Tech lead: duyệt chi phí Indonesia; nhân viên: 53 dòng Indonesia, 10 tour và 2 dòng trùng Ấn Độ"
   },
   {

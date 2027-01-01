@@ -6,7 +6,7 @@
 
 **Rules:** at session start read §1–§3 and pick the session's parallel items from §3 and §3b by slot (skip items blocked in §2 or by the "blocked by" notes). At session end update the Status column, drop closed items (the record of closed issues is `docs/linear-export/` and the git history of this file), add new items. Re-audit only when this file is older than ~2 weeks or many issues were created outside sessions.
 
-_Last updated: S329, 31/12/2026 (Claude Code, VSCode/WSL, Ultracode; 06:21 → ~17:30 +07). **Closed in S329:** 3 issues (AA-1494, AA-1298, AA-1294). S330 lanes: `.tmp-session/S330-lanes.json`. Session log: [2026-12-31-S329-session.md](../sessions/2026-12-31-S329-session.md)._
+_Last updated: S330, 01/01/2027 (Claude Code, VSCode/WSL, Ultracode; 08:22 → ~22:45 +07 (nghỉ chờ đăng nhập AWS ~21:10 → 21:31)). **Closed in S330:** 3 issues (AA-1333, AA-1336, AA-1293); created: AA-1495, AA-1496. S331 lanes: `.tmp-session/S331-lanes.json`. Session log: [2027-01-01-S330-session.md](../sessions/2027-01-01-S330-session.md)._
 
 ## 1. Time-gated checks → the ops calendar
 
