@@ -4,6 +4,7 @@
 //   const crm = require('../../lib/crm-signin.cjs');
 //   const file = await crm.ensureState('A');     // A = owner, B = assistant of the synthetic agency "Lữ hành Sen Vàng"
 //                                                // RO = owner, RA = agent of the pilot rehearsal agency
+//                                                // SC = owner of Southern Cross Journeys: a live check next to E2E Dev
 //   node tools/uat/lib/crm-signin.cjs A B         // sign in (or check the saved session) from the shell
 //
 // Identities (plan docs/audits/2026-10-31-S261-crm-progress-video-plan §3): A and B sign in through the partner pool's
@@ -29,12 +30,16 @@ const BOOKING = (process.env.UAT_BOOKING || 'https://booking.lumiguides.it.com')
 const PROFILE = awsProfile.awsProfile();
 const REGION = 'us-west-1';
 const WORK = path.join(__dirname, '..', 'work', 'crm');
+// e2eDev: AA-Partner "E2E Dev" signs in as the same account (its table: e2e/helpers/identity.ts), so assertE2eIdle
+// keeps us off it while a run is going on. The other accounts may be used at any time.
 const IDENTITIES = {
-  A: { secret: 'crm/dev/e2e-test-crm/sen-vang-owner', role: 'owner' },
-  B: { secret: 'crm/dev/e2e-test-crm/sen-vang-assistant', role: 'assistant' },
+  A: { secret: 'crm/dev/e2e-test-crm/sen-vang-owner', role: 'owner', e2eDev: true },
+  B: { secret: 'crm/dev/e2e-test-crm/sen-vang-assistant', role: 'assistant', e2eDev: true },
+  // AA-1470: the owner of the synthetic agency Southern Cross Journeys, whom E2E Dev never uses.
+  SC: { secret: 'crm/dev/e2e-test-crm/southern-cross-owner', role: 'owner', agency: 'Southern Cross Journeys' },
   // The pilot rehearsal agency (runbook docs/ops/runbooks/pilot-rehearsal.md, Fixtures): its E2E owner and agent. When
   // the account is a member of more than one agency, the agency chooser picks this one by its invented name.
-  RO: { secret: 'crm/dev/e2e-test-crm/pilot-rehearsal-01-owner', role: 'owner', agency: 'E2E Pilot Rehearsal Travel' },
+  RO: { secret: 'crm/dev/e2e-test-crm/pilot-rehearsal-01-owner', role: 'owner', agency: 'E2E Pilot Rehearsal Travel', e2eDev: true },
   RA: { secret: 'crm/dev/e2e-test-crm/pilot-rehearsal-01-agent', role: 'agent', agency: 'E2E Pilot Rehearsal Travel' },
 };
 // Blur on screen (every CRM review chunk): the echoed one-time codes and the code boxes (portal sign-in and e-sign),
@@ -190,27 +195,29 @@ function e2eDevRuns() {
 }
 
 /**
- * The E2E suite signs in as the same agency accounts, and the API counts 600 requests a minute per account: a live check
- * next to it turned both red with 429 (S301, S313 lesson 244). Refuses while a run is going on; UAT_DURING_E2E=1 overrides.
+ * The E2E suite signs in as some of the same accounts, and the API counts 600 requests a minute per account: a live check
+ * next to it turned both red with 429 (S301, S313 lesson 244). Refuses such an account (e2eDev in IDENTITIES, and any name
+ * not listed there) while a run is going on; UAT_DURING_E2E=1 overrides. SC and RA are free at any time (AA-1470).
  */
-function assertE2eIdle({ runs = e2eDevRuns, env = process.env } = {}) {
+function assertE2eIdle(who, { runs = e2eDevRuns, env = process.env } = {}) {
+  if (IDENTITIES[who] && !IDENTITIES[who].e2eDev) return;
   if (env.CI || env.UAT_DURING_E2E === '1') return;
   const ids = runs();
   if (ids === null) console.warn('crm-signin: cannot read the E2E Dev runs (gh); check that none is running before a long live check');
   else if (ids.length) {
-    throw new Error(`AA-Partner E2E Dev is running (run ${ids.join(', ')}) with the same agency accounts (shared 600 requests a minute): `
-      + 'wait for it to finish, or UAT_DURING_E2E=1');
+    throw new Error(`AA-Partner E2E Dev is running (run ${ids.join(', ')}) with the same account as ${who} (shared 600 requests a minute): `
+      + 'wait for it to finish, use SC (crm-sc), or UAT_DURING_E2E=1');
   }
 }
 
 /**
- * A valid storageState file for identity A, B, RO or RA: the saved one, renewed through /auth/refresh, when the CRM still
+ * A valid storageState file for identity A, B, SC, RO or RA: the saved one, renewed through /auth/refresh, when the CRM still
  * accepts it, else a fresh managed login. Runs its own headless Chromium, closed before returning (one browser at a time). Returns the file path.
  * `file` (default work/crm/.state-<who>.json) lets the dry run keep its own session file apart from the review set.
  */
 async function ensureState(who, file = statePath(who)) {
   net.assertEgress();
-  assertE2eIdle();
+  assertE2eIdle(who);
   const { chromium } = require('@playwright/test');
   const dir = path.dirname(file);
   fs.mkdirSync(dir, { recursive: true, mode: 0o700 });

@@ -63,6 +63,9 @@
 //   crm        Owner of the invented agency of the CRM review set: lib/crm-signin.cjs identity A, with its own state
 //              file (work/dryrun/.state-crm.json, never the review set's). This account CAN write (the CRM has no
 //              read-only role yet): the runner leaves its scenarios out unless --include-writable (dryrun-core.cjs).
+//   crm-sc     Owner of the synthetic agency Southern Cross Journeys: lib/crm-signin.cjs identity SC. E2E Dev never signs
+//              in as it, so a live check of the CRM may use it while that suite runs (AA-1470). It CAN write; no dry-run
+//              scenario uses it.
 //   crm-rehearsal, crm-rehearsal-agent  Owner and agent of the pilot rehearsal agency pilot-rehearsal-01 (runbook
 //              docs/ops/runbooks/pilot-rehearsal.md): lib/crm-signin.cjs identities RO and RA, secrets
 //              crm/dev/e2e-test-crm/pilot-rehearsal-01-owner / -agent. They CAN write; the pilot guard pins every
@@ -133,6 +136,8 @@ const CIS_ROLES = { 'cis-owner': 'admin', 'cis-content-lead': 'content_lead', 'c
   'cis-business-owner': 'admin' };
 // The CRM identities of the pilot rehearsal: lib/crm-signin.cjs identity per harness identity.
 const CRM_REHEARSAL = { 'crm-rehearsal': 'RO', 'crm-rehearsal-agent': 'RA' };
+// Every CRM identity with a state file of its own here: the two above and the spare owner for live checks (AA-1470).
+const CRM_OWN_STATE = { ...CRM_REHEARSAL, 'crm-sc': 'SC' };
 
 function statePath(who) {
   // studio-audit: one session per audit tenant (the studio cookies name the tenant they were exchanged for).
@@ -416,12 +421,12 @@ async function ensureState(who) {
     }
     return { file, reused: existed };
   }
-  if (CRM_REHEARSAL[who]) {
+  if (CRM_OWN_STATE[who]) {
     const target = statePath(who);
     const existed = fs.existsSync(target);
     let file;
     try {
-      file = await crm.ensureState(CRM_REHEARSAL[who], target);
+      file = await crm.ensureState(CRM_OWN_STATE[who], target);
     } catch (e) {
       throw new Error(`${who}: ${redact(String(e.message || e).split('\n')[0])}`);
     }

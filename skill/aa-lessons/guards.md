@@ -395,7 +395,7 @@ lỗi, chuyển dòng đó sang đây trong cùng PR.
 - **Script DRY RUN asyncpg chỉ truyền tham số cho câu có `$n`** (S297) → `tools/ops/aa1191_vnd_dry_run.py` + `tools/ops/test_aa1191_vnd_dry_run.py` + `tools/ops/pg_fakes.py` (guard mới S313, AA-1425)
 - **DB Migrate apply destructive không dispatch trong khung backup tự động của RDS (03:00–04:00 UTC): kiểm `DBInstanceStatus` = `available` ngay trước** (S298) → `infra/AA-CIS-Infra/.github/workflows/db-migrate.yml` + `infra/AA-CIS-Infra/db/tests/test_aa1425_workflow_guards.py` (guard mới S313, AA-1425)
 - **PR release-please phải vào merge queue một mình, không chung batch với PR đổi `.github/workflows`** (S301) → `tools/github/ship_wave.py` + `tools/github/test_ship_wave.py` (guard mới S313, AA-1425)
-- **Không kiểm live bằng tài khoản E2E owner CRM khi E2E Dev đang chạy** (S301) → `tools/uat/lib/crm-signin.cjs` + `tools/uat/tests/signin-guards.test.cjs` (guard mới S313, AA-1425)
+- **Không kiểm live bằng tài khoản E2E owner CRM khi E2E Dev đang chạy** (S301) → `tools/uat/lib/crm-signin.cjs` + `tools/uat/tests/signin-guards.test.cjs` (guard mới S313, AA-1425); cần kiểm ngay thì dùng `crm-sc` (chủ Southern Cross, E2E Dev không dùng; AA-1470)
 - **Runner CI bị ngắt giữa chừng trông như test đỏ** (S302) → `tools/github/ci_watch.py` + `tools/github/test_ci_watch.py` (guard mới S313, AA-1425)
 - **Merge web/api trong lúc E2E Dev của repo đó đang chạy → test đỏ do 2 build cùng phục vụ (deployment skew)** (S302) → `apps/AA-Partner/.github/scripts/dev_deploys.py` (đã có, kiểm S313, AA-1425)
 - **Secret Scan `startup_failure` khi mở PR (từ 02/12/2026)** (S303) → `tools/github/ci_watch.py` + `tools/github/test_ci_watch.py` (guard mới S313, AA-1425)
