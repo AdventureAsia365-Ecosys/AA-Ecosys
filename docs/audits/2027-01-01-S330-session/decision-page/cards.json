@@ -1,0 +1,40 @@
+{"title": "Quyết định tuần 01/01/2027 (S330)",
+ "intro": "4 lựa chọn cần anh. Việc trên Dev đảo lại được em đã tự làm theo đề xuất, không đưa lên đây. Mỗi thẻ chọn sẵn phương án khuyến nghị. Bấm 'Duyệt' từng thẻ hoặc 'Duyệt mọi khuyến nghị'; 'Giải thích trước' giữ thẻ sang tuần sau.",
+ "cards": [
+  {"id": "D1", "title": "Dọn nhật ký gọi API cũ hơn 90 ngày",
+   "context": "Mỗi ngày hệ thống tự dọn nhật ký gọi API quá 90 ngày. Ngày 31/12 nó tự dừng vì số dòng cần dọn (5.216) nhiều hơn hẳn ngày trước (729); chưa dòng nào bị xoá. Nguyên nhân: đầu tháng 10 có nhiều lượt gọi hơn. Đếm lại sáng 01/01: 9.920 dòng của ngày 01 và 02/10. Từ 01 đến 10/10 có tổng cộng 61.834 dòng, nên bộ dọn sẽ còn dừng vài lần nữa. Trước khi xoá, hệ thống gộp số theo tháng và chép bản gốc sang S3.",
+   "options": [{"key": "a", "label": "Duyệt dọn 9.920 dòng hôm nay, và các ngày còn lại tới 10/10 khi đến hạn, tối đa 62.000 dòng tất cả", "recommended": true}, {"key": "b", "label": "Chỉ duyệt 9.920 dòng hôm nay; mỗi lần dừng sau đó hỏi lại"}, {"key": "c", "label": "Chưa dọn"}],
+   "see": "Cảnh báo AA-CIS-API-22 trên Sentry được đóng; số liệu theo tháng không đổi.",
+   "cost": "0 USD",
+   "undo": "Bản gốc nằm trong S3, nạp lại được."},
+  {"id": "D2", "title": "Chạy thử có trả phí trợ lý hỏi đáp của đại lý",
+   "context": "Code trợ lý đã xong và đang tắt. Còn hai việc trước khi dám bật: cho nó trả lời bộ câu hỏi mẫu, và cho chạy 18 kiểu câu hỏi cố tình phá. Cả hai cần bật trợ lý cho một đại lý thử, không phải đại lý thật.",
+   "options": [{"key": "a", "label": "Cho bật trên một đại lý thử trong lúc chạy, xong tắt lại ngay", "recommended": true}, {"key": "b", "label": "Để tới khi có đại lý thật đầu tiên"}],
+   "see": "Một bảng kết quả: câu nào trả lời đúng, câu nào sai, câu phá nào lọt. Đại lý khác không thấy gì.",
+   "cost": "Ước dưới 1 USD cho cả đợt (khoảng 0,002 USD mỗi câu hỏi); trần đã duyệt là 10 USD/tháng",
+   "undo": "Tắt công tắc của đại lý thử."},
+  {"id": "D3", "title": "Ba câu chữ của trợ lý đại lý",
+   "context": "Trước khi một đại lý thật dùng trợ lý, trang phải có ba câu này. Đây là bản nháp của em, chưa đưa vào hệ thống. (1) Dòng báo: 'Bạn đang hỏi một hệ thống AI. Câu trả lời có thể sai; hãy kiểm lại trên trang được dẫn.' (2) Lưu trữ: 'Câu hỏi và câu trả lời được lưu 90 ngày rồi tự xoá, trừ khi luật buộc giữ lâu hơn.' (3) Điều khoản: 'Trợ lý hỏi đáp dùng AI để trả lời về cách dùng phần mềm và dữ liệu của đại lý bạn. Trợ lý không thay đổi dữ liệu và không thay cho tư vấn chuyên môn.' Bản tiếng Anh viết cùng ý.",
+   "options": [{"key": "a", "label": "Duyệt cả ba câu, em đưa vào cả tiếng Anh và tiếng Việt", "recommended": true}, {"key": "b", "label": "Duyệt câu 1 và 2; câu điều khoản chờ luật sư xem"}, {"key": "c", "label": "Sửa: ghi câu anh muốn vào ô ghi chú"}],
+   "see": "Dòng báo nằm trên khung chat và dưới câu trả lời; câu điều khoản nằm ở trang Điều khoản của CRM.",
+   "cost": "0 USD",
+   "undo": "Sửa lại câu chữ bằng một PR."},
+  {"id": "D4", "title": "Tiền tệ giá vốn khi mở dòng bán trong CRM",
+   "context": "Khi đại lý mở lại một dòng đã nhập giá vốn, form đang hiện tiền tệ gốc của đại lý thay vì tiền tệ đã lưu của giá vốn. Người dùng dễ bấm lưu nhầm tiền tệ. Việc này chờ anh từ 27/12.",
+   "options": [{"key": "a", "label": "Mở bằng tiền tệ đã lưu của giá vốn", "recommended": true}, {"key": "b", "label": "Giữ tiền tệ gốc của đại lý như hiện nay"}],
+   "see": "Với (a) form hiện đúng tiền tệ đã nhập lần trước.",
+   "cost": "0 USD",
+   "undo": "Revert một PR ở AA-Partner."}
+ ],
+ "hand_steps": [
+  "Thử thông báo đẩy của CRM trên một iPhone (iOS 16.4 trở lên) và một máy Android: cài app, đăng nhập, nhận một thông báo (AA-1386).",
+  "Tạo và cài GitHub App chỉ đọc aa-compliance-reader, các bước nằm trong ghi chú của AA-1173."
+ ],
+ "done_today": [
+  "95 tour Ấn Độ đã vào CIS; 2 dòng nghi trùng chờ nhân viên xem. 3 tour viết thử đạt điểm 10, đủ số ngày so với bản gốc; 92 tour còn lại đang viết, dự tính khoảng 7,3 USD trên trần 8 USD.",
+  "Rà trợ lý đại lý: ba phần code đã chạy trên Dev, trợ lý vẫn tắt; còn lại đúng hai việc ở D2 và D3."
+ ],
+ "owner_agenda": [
+  {"q": "Danh sách DMC thật (KAN-98)", "options": "Chị kiểm bảng điền sẵn, đánh dấu công ty nào đưa vào", "default": "DMC cũ ẩn, không xoá; công ty chưa được chị xác nhận thì chưa dùng"},
+  {"q": "Tự duyệt lần đầu trên tài khoản của chị", "options": "Cài ứng dụng xác thực, tự duyệt 1 bản giá trên trang Hôm nay (khoảng 5 phút)", "default": "Tài khoản thử chứng minh luồng; công tắc tự duyệt giữ nguyên"}
+ ]}
