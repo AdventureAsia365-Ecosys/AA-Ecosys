@@ -1,0 +1,7 @@
+# DB Migrate run-script db/scripts/aa838_s291_savepoint_counts.py, AA-CIS-Infra run 53102887363
+COUNTS [role] aa_app_user savepoint_entries=248 asyncpg_named=248 depth_named=0 depth_calls=0 new_asyncpg_per_min=0.0
+COUNTS [role] booking savepoint_entries=4 asyncpg_named=0 depth_named=4 depth_calls=4862 new_asyncpg_per_min=0.0
+COUNTS [role] cis_app savepoint_entries=24 asyncpg_named=22 depth_named=2 depth_calls=87375 new_asyncpg_per_min=0.0
+COUNTS [role] crm_app savepoint_entries=8 asyncpg_named=0 depth_named=8 depth_calls=32730506 new_asyncpg_per_min=0.0
+COUNTS [evictions] dealloc_per_min=0.00 all_entries=19966
+COUNTS [window] seconds=120
