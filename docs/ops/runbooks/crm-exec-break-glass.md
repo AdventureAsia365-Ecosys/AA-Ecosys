@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [engineer, devops]
 applies_to: [aa-crm-api, aa-crm-web]
-last_reviewed: 2026-12-24
+last_reviewed: 2027-01-01
 review_every_days: 90
-last_tested: untested
+last_tested: 2027-01-01
 related: [OPS-05-ecs-exec, OPS-02-ecs, AA-1440]
 ---
 
@@ -46,7 +46,10 @@ default to off. Never set them in `terraform.tfvars`: a window opens only throug
    `docs/onboarding.md` (Account map / Terraform), with `terraform plan` replaced by:
    `terraform apply -target=module.environment.aws_ecs_service.crm_api -target=module.environment.aws_iam_role_policy.crm_ecs_task -var crm_api_execute_command_enabled=true`
    (for the web: `aws_ecs_service.crm_web`, `aws_iam_role_policy.crm_web_ecs_task`, `crm_web_execute_command_enabled`).
-   Read the plan: only the service flag and the task policy change.
+   Set `TF_VAR_bedrock_acct_payer_id` first (the acc1 account ID from the account map; CI reads it from a repo secret).
+   Without it the plan also replaces the task definition and drops the CRM's AI route through acc1.
+   Read the plan: only the service flag and the task policy change ("0 to add, 2 to change, 0 to destroy"). Anything
+   else: do not apply.
 4. Start a task that has the agent:
    `aws ecs update-service --cluster aa-cis-dev-cluster --service aa-crm-dev-api --force-new-deployment --profile aa365-sso --region us-west-1`,
    then `aws ecs wait services-stable --cluster aa-cis-dev-cluster --services aa-crm-dev-api --profile aa365-sso --region us-west-1`.
@@ -58,7 +61,7 @@ are done.
 
 ## Close the window
 
-1. The same targeted apply **without** `-var` (the default is off):
+1. The same targeted apply **without** `-var` (the default is off), with `TF_VAR_bedrock_acct_payer_id` still set:
    `terraform apply -target=module.environment.aws_ecs_service.crm_api -target=module.environment.aws_iam_role_policy.crm_ecs_task`
 2. Replace the task that still has the agent: the same `update-service --force-new-deployment` and `wait services-stable`
    as above.
@@ -73,3 +76,4 @@ are done.
 
 | Date | Where | By | What |
 |---|---|---|---|
+| 01/01/2027 | `aa-crm-dev-api` | the agent, approved by the tech lead (S330, AA-704) | Open 05:50 to 06:19 UTC for two capped rounds of the agency assistant (0.04 USD). Closed: service flag and the running task both `false`. The direct `execute-command` proof was not run: the workspace shell guard (ECS-1) keeps it for the tech lead |
