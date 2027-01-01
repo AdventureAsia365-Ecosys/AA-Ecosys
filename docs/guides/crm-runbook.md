@@ -306,10 +306,13 @@ new one if you issued an invoice or recorded a payment after it was prepared): i
 for that period. If you do not leave yourself, AA erases the agency after the exit window shown on the plan-ended page,
 whether or not you took the export.
 
-**Settings › Data and privacy** holds the data rules, the trash, legal holds, client erasure, the agency export and
-leaving AA Partner. A request raised by Adventure Asia shows there with **Confirm** or **Decline**.
+**Settings › Data and privacy** opens with four cards, each the way to its page: **Open data requests** (the log of what
+clients asked, with client erasure), **Items in the trash** (and the clients archived after inactivity), **Last export**
+and **Retention rules** (with the legal holds and the last clean-up runs). Requests and exports are for the owner only.
+Below the cards are the two time limits the owner sets, AA support access and leaving AA Partner. A request raised by
+Adventure Asia shows there with **Confirm** or **Decline**.
 
-A deleted item stays in the trash for **30 days** by default; the owner can choose from 7 to 30 days on the same page.
+A deleted item stays in the trash for **30 days** by default; the owner can choose from 7 to 30 days on Data and privacy.
 Until then the owner, or the member who deleted it, can restore it; after that it is deleted for good. A new number
 applies to items deleted after the change. A client erasure and leaving AA Partner do not go through the trash: they
 delete at once.
