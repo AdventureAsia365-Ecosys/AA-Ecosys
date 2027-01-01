@@ -68,6 +68,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:process] **Hai lane song song của cùng issue không cùng tạo một file implementation note** — add/add luôn xung đột dù tiêu đề khác ngày (S327, AA-1486): mỗi lane dùng `<ISSUE>-<lane>.md`. Guard: none: judgement ghi trong đề bài lane
 - [area:process] **Đọc kết quả review lại trước khi push bài của lane** — lane trả `ready=true` khi lỗi major đã sửa nhưng chưa ai review lại; lane chạy tiếp sau khi máy sập trả tên nhánh và mô tả PR tạm (S327, AA-1486). Guard: none: judgement đọc `rereviews`, `branch`, `pr_body` trong file chi tiết của lane
 - [area:process] **Không chạy hai `next build` cùng lúc trên máy này** — WSL 8 GB treo hai lần, Windows khởi động lại 17:07 (S327). Guard: none: judgement một việc nặng mỗi lúc; RAM-1 chỉ chặn lúc bắt đầu, không chặn hai việc cùng phình ra
+- [area:process] **Trước khi mở lane, xem PR đã gộp của issue, không chỉ đọc brief phiên trước** — brief ghi lát 0 còn mở dù Booking #584 đã gộp, lane chỉ còn thêm 4 bài test (S330, AA-1297). Guard: none: judgement đọc PR của issue lúc soạn lane
+- [area:process,llm] **Dự báo chi phí một wave phải cộng các bước sau (tách đoạn, địa điểm) của tour đã viết mà chưa xử lý** — dự báo 7,3 USD, thực tế 8,59 USD, phải xin nâng trần giữa chừng (S330, AA-1488). Guard: none: judgement tính theo giá trọn gói của đợt trước
+- [area:process,db] **Báo cáo hiệu năng tuần: ghép tên câu truy vấn theo `qid` và chữ đầu câu, không theo trí nhớ** — gắn 232 ms của feed sản phẩm đối tác cho bảng giá đại lý, tech lead duyệt issue trên số sai (S330, AA-1496). Guard: none: judgement chép bảng từ kết quả probe
 
 ## Thái độ làm việc (Nghiệp chốt S228 — áp dụng cho mọi agent)
 
@@ -145,6 +148,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:test] **Test không so hai khoảng thời gian chạy** — máy CI chậm làm test trượt, hàng chờ trả PR không liên quan ra 2 lần; chứng minh bằng việc các lời gọi gặp nhau cùng lúc (S329, cis#2072). Guard: test apps/AA-CIS-App/tests/unit/test_aa1081_debate_speed.py.
 - [area:test] **Test "không chứa số X" bỏ UUID ra trước khi tìm** — 2 test nhập tour đỏ tình cờ vì 410/555 nằm trong tour_id (S329, AA-1494). Guard: none: judgement rà assert `"<số>" not in <text có uuid>`
 - [area:test] **Kiểm trang live chỉ sau khi rollout còn một deployment** — đo lúc hai bản web chạy song song thì file JS báo 404 và trang trống, nhìn như lỗi (S329, cis#2070). Guard: none: judgement chờ `length(deployments) = 1`
+- [area:uat,frontend] **Kịch bản kiểm giao diện đọc trạng thái ngay sau câu trả lời, không chờ lâu rồi mới đọc** — lời báo bận tự tắt nên trông như không có lời báo (S330, AA-704). Guard: none: judgement ghi trạng thái theo sự kiện
 
 ## Vận hành
 
@@ -260,6 +264,11 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ci] **Lượt chạy theo lịch dùng chung nhóm `concurrency` với lượt sau deploy có thể bị đẩy khỏi hàng chờ** — lượt E2E 27/12 bị huỷ khi chưa có job nào vì GitHub chỉ giữ một lượt chờ mỗi nhóm (S325, AA-1470). Guard: none: judgement xem số job trước khi coi một lượt huỷ là đỏ.
 - [area:infra,db,ship] **Migration contract trên Dev: đọc `shared.schema_versions` ngay trước khi gọi DB Migrate** — merge bản copy ở Infra đã tự áp file, wave gọi thêm DB Migrate, hai run chờ nhau 12–15 phút rồi probe đỏ (S327, cis/580 và crm-114). Guard: none: judgement ship_wave chưa bỏ qua key đã đăng ký
 - [area:infra] **Bước chỉ lưu bằng chứng không được quyết định rollback** — tải ảnh treo 11 phút rồi lỗi, deploy Booking admin tốt bị quay lui (S329). Guard: none: judgement `continue-on-error` + timeout ở bước upload của job smoke
+- [area:ship] **Mở PR chép migration sang Infra sau khi PR chủ đã gộp** — mở trước thì bộ kiểm số migration tính cả bản chép và `ship_wave` đòi đổi số (S330, AA-923). Guard: tool tools/github/ship_wave.py
+- [area:ship] **Seed cài đặt đi cùng PR với code đọc nó** — tách "migration trước, code sau" bị từ chối, phải gộp hai PR lại (S330, AA-1390). Guard: tool tools/github/ship_open_prs.py
+- [area:ship,frontend] **Sửa tệp CIS có bản chép ở repo khác thì mở PR chép cùng lượt** — CIS #2083 đổi `proxyResponse`, `upstreamHeaders`; PR kế tiếp của Partner đỏ "Vendored CIS copies" dù không liên quan (S330). Guard: none: judgement tra danh sách của `check_vendored_copies.py` ở Partner trước khi gộp
+- [area:ship,test] **Kiểm tra cuối lane phải gồm lint hằng số khi đổi `web/` của Partner và bài kiểm cổng AI khi thêm `api/scripts`** — Partner #672 và #676 đỏ CI sau khi lane báo đạt (S330). Guard: none: judgement chạy `test_aa1449_frontend_constants_lint` và `test_aa1113` theo đường dẫn đổi
+- [area:infra] **Apply tay module CRM phải truyền đủ biến `TF_VAR` như workflow** — thiếu `TF_VAR_bedrock_acct_payer_id` thì bản mẫu task mất đường acc1 (S330). Guard: none: judgement runbook crm-exec-break-glass bước 3, plan phải là "0 to add, 2 to change, 0 to destroy"
 
 ## Pipeline và chất lượng
 
@@ -368,6 +377,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:db,cis-api] **Hỏi "có người sửa chưa" thì đọc bản ghi của lần sửa, không so giá trị hiện tại với file gốc** — giá trị giống nhau không chứng minh chưa ai sửa; 3 vòng review lộ 4 trường hợp (S329, AA-1494). Guard: test apps/AA-CIS-App/tests/integration/test_aa1494_import_history_pg.py.
 - [area:db] **Sửa SQL chậm thì đo cả kế hoạch chung (generic plan)** — đo riêng thì nhanh, lên Dev lại 850 ms vì asyncpg dùng lại câu lệnh và Postgres lập kế hoạch không có giá trị (S329, AA-1460). Guard: test apps/AA-Partner/api/tests/integration/test_report_cohort.py.
 - [area:jobs,partner] **Trần "chống chạy vô hạn" phải lớn hơn dữ liệu thật nhiều lần và báo khi chạm** — đồng bộ CRM dừng ở 500 tour khi danh mục có 1.070, tour mới trễ 3 giờ (S329, AA-1488). Guard: none: judgement test với số dòng lớn hơn thật; cảnh báo `crm_catalog_sync_partial`
+- [area:db] **Cột số đầu trong mục thống kê của `db-schema-reference.md` là số lượt quét, không phải số dòng** — ghim 47 và 10 "dòng" vào migration xoá bảng, chạy thử ra 0 (S330, AA-923). Guard: none: judgement đếm `count(*)` thật trước khi viết guard có số
+- [area:db,partner] **Liệt kê đại lý CRM từ `crm.audit_export_agencies()`, không từ `shared.tenants`** — đại lý chỉ có ở CRM không có dòng tenant CIS nên script đo suýt chọn sai đại lý; `aa1191_vnd_dry_run.py` còn lỗ hổng này (S330, AA-1496). Guard: test infra/AA-CIS-Infra/db/tests/test_aa1496_slow_read_plans_pg.py
 
 ## Frontend
 
@@ -416,3 +427,7 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:frontend,partner] **Test trang có tham số dùng hàm gọi API thật, chỉ giả `fetch`** — test giả `crmCall` nên không qua danh sách cho phép của BFF, trang 2 thùng rác hỏng mà test xanh (S329, AA-1336). Guard: test apps/AA-Partner/web/tests/aa1336TrashPages.test.ts.
 - [area:frontend] **Dòng báo trong danh sách lấy khoá theo sự kiện, không theo mã bản ghi** — cùng một tin gửi lại sau Hoàn tác thì hiện trạng thái cũ (S329, AA-1333). Guard: test apps/AA-Partner/web/tests/inboxPage.test.ts.
 - [area:frontend] **Rời màn đang lưu hoặc đang gửi: lần mở sau chờ kết quả rồi mới đọc lại, và chỉ lần ghi mới nhất được báo kết quả** — đọc sớm thì hiện chữ cũ và ghi đè; thêm một bộ nhớ tạm để "giữ chữ" sinh ra 4 lỗi mới nên đã bỏ (S329, AA-1333, 3 lượt review). Guard: test apps/AA-Partner/web/tests/inboxPage.test.ts.
+- [area:frontend,test] **Đổi `KitGallery` thì nhận ảnh chuẩn mới trong cùng PR** — PR xanh nhưng hàng chờ gộp đỏ, vì job Visual chỉ chạy ở đó (S330, CIS #2076). Guard: ci apps/AA-CIS-App/.github/workflows/visual.yml
+- [area:frontend,test] **Đổi role của một nút dùng chung thì tìm mọi spec theo role và tên cũ, kể cả spec chạy tay trên Dev** — "Sign out" từ button sang menuitem, 5 spec sẽ hết giờ mà CI của PR không chạy chúng (S330, AA-1297). Guard: none: judgement grep spec trước khi push
+- [area:frontend,test] **Bài kiểm bấm nút phải chờ React nhận nút, không bấm ngay sau `goto`** — hàng chờ gộp đỏ thất thường, tái hiện 3/25 (S330, CIS #2084). Guard: test apps/AA-CIS-App/tests/e2e/visual/a11y-keyboard.spec.ts
+- [area:frontend] **Chạy thử gallery CIS trên máy cần `KIT_GALLERY=1` cả lúc `next build` và `next start`** — thiếu một trong hai thì trang trả 404 (S330). Guard: none: one-off thao tác trên máy

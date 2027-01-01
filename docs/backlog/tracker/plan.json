@@ -1,8 +1,8 @@
 {
- "updated": "2026-12-31",
- "synced_at": "2026-12-31T09:03Z",
- "session": "S329",
- "next_session": "S330",
+ "updated": "2027-01-01",
+ "synced_at": "2027-01-01T01:26Z",
+ "session": "S330",
+ "next_session": "S331",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -812,6 +812,11 @@
    "who": "Content staff",
    "issue": "AA-1488",
    "text": "Mở 31/12. 2 tour Sri Lanka (LK-CMB-26011, LK-CMB-26021) chờ đọc duyệt ở Review Queue; 53 dòng Indonesia cần bổ sung (KAN-102); trong lúc chờ: chưa bán, chưa nạp"
+  },
+  {
+   "who": "Content staff",
+   "issue": "AA-1488",
+   "text": "Mở 01/01. 10 tour Ấn Độ chờ đọc duyệt ở Review Queue, 2 dòng trùng (IN-DEL-26036, IN-DEL-26038) chờ quyết ở Duplicate Review (KAN-102); trong lúc chờ: chưa bán"
   }
  ],
  "log": [
@@ -3229,13 +3234,13 @@
   {
    "id": "AA-1110",
    "title": "[Ops] Continuity pack: second key-holder, runbook-only deploy/rollback drill, security tabletop and a second alert channel",
-   "status": "In Review",
+   "status": "Todo",
    "priority": "Urgent",
    "project": "data",
    "milestone": "M-PILOT",
-   "session": "S330",
+   "session": "S331",
    "size": "M",
-   "next": "chờ bước của chủ doanh nghiệp",
+   "next": "chờ bước của chủ doanh nghiệp: nhận thư báo thử, khoá và mở một tài khoản thử, ký rủi ro R01",
    "needs": "Tech lead: cấp quyền thêm/khoá tài khoản cho chị Thư"
   },
   {
@@ -3305,9 +3310,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "parked",
-   "session": "S330",
-   "size": "L",
-   "next": "rà phần còn thiếu trước khi bật cho đại lý",
+   "session": "S331",
+   "size": "S",
+   "next": "hỏi bộ 45 câu trả phí trên đại lý mẫu; sau đó tech lead chốt việc mở cho đại lý thật",
    "needs": ""
   },
   {
@@ -3457,7 +3462,7 @@
   {
    "id": "AA-1213",
    "title": "[Epic] Process, agent hygiene and source of truth",
-   "status": "In Review",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
@@ -3509,9 +3514,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S327",
-   "size": "",
-   "next": "S327: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
+   "session": "S331",
+   "size": "S",
+   "next": "lát 2: kiểu bảng mặc định do admin đặt (CIS, Booking)",
    "needs": ""
   },
   {
@@ -3521,9 +3526,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S330",
-   "size": "",
-   "next": "sau khi CRM và Content studio có bảng lệnh chung",
+   "session": "S331",
+   "size": "M",
+   "next": "lát 4 (Booking dùng khung app chung), rồi lát 5 (CRM, Content studio)",
    "needs": ""
   },
   {
@@ -3605,10 +3610,10 @@
    "priority": "Medium",
    "project": "portal",
    "milestone": "later",
-   "session": "S330",
-   "size": "",
-   "next": "PR 3",
-   "needs": "cần xếp slot"
+   "session": "S331",
+   "size": "S",
+   "next": "số đếm ở phần nhân sự của CRM; rà bảo mật đổi token (ADR 0025 pha B)",
+   "needs": ""
   },
   {
    "id": "AA-1470",
@@ -3617,9 +3622,9 @@
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S330",
+   "session": "S331",
    "size": "XS",
-   "next": "đọc lượt E2E 31/12 khoảng 17:40, xanh thì đóng",
+   "next": "đọc các lượt E2E theo lịch, đủ 14 lượt xanh liên tiếp thì đóng",
    "needs": ""
   },
   {
@@ -3641,7 +3646,7 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S330",
+   "session": "S331",
    "size": "L",
    "next": "ADR 0027 đã duyệt; code sau phần nhập tour, tắt mặc định",
    "needs": ""
@@ -3653,10 +3658,10 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S330",
-   "size": "M",
-   "next": "Ấn Độ: 3 tour thử, đo giá, rồi viết hết 95 tour (trần 8 USD), kèm bảng lan truyền từng tour như Sri Lanka",
-   "needs": "Tech lead: duyệt chi phí viết lại; chị Thư: lịch trình còn thiếu"
+   "session": "S331",
+   "size": "L",
+   "next": "Indonesia: báo giá 291 dòng trước, viết 3 tour thử rồi mới viết hết",
+   "needs": "Tech lead: duyệt chi phí Indonesia; nhân viên: 53 dòng Indonesia, 10 tour và 2 dòng trùng Ấn Độ"
   }
  ]
 }
