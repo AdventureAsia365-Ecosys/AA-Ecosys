@@ -645,10 +645,9 @@ These are the CIS steps the saga runs (and section 4.7 runs alone today). The st
    ```
 
    Expected: `aws s3 ls` of each prefix and key prints nothing; `describe-secret` shows `DeletedDate`.
-   **Retention archives (AA-825):** `s3://<bronze>/archive/{llm_call_log,tenant_api_usage,job,decision_log,acp_output_rules,pipeline_lessons}/` hold
+   **Retention archives (AA-825):** `s3://<bronze>/archive/{llm_call_log,tenant_api_usage,job,decision_log}/` hold
    gzipped JSONL rows archived before the erasure, some with the tenant id (cost rows, API usage, failed job
-   payloads). `pipeline_lessons` rows have no tenant id: search their text and `batch` for the tenant's tours. They
-   hold no personal data; the tech lead decides per erasure: keep them until their lifecycle expiry
+   payloads). They hold no personal data; the tech lead decides per erasure: keep them until their lifecycle expiry
    (record that decision in the work item), or scan the objects of the tenant's active months for the tenant id
    (S3 Select) and rewrite or remove the matching objects. Then the AA-Partner CRM erasure for the tenant (DM-6.8,
    its own runbook), and Sentry events tagged with the tenant id.
