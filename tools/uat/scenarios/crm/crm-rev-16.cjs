@@ -92,11 +92,14 @@ sc.steps = [
       const res = await made;
       h.expect(res.status()).toBeLessThan(300);
       const exportId = (await res.json()).export_id;
+      const state = row.getByTestId('data-request-export');
+      await h.expect(state).toBeVisible({ timeout: 15_000 });
       await h.expect.poll(async () => {
         const all = await bffOk(page, 'GET', 'data/exports');
         return ((all.exports || []).find((e) => e.export_id === exportId) || {}).status;
       }, { timeout: 120_000, intervals: [3_000, 5_000] }).toBe('ready');
-      await open(page, h, '/settings/data/exports', 'data-exports');
+      await h.click(state.getByRole('link'));
+      await h.expect(page.getByTestId('data-exports')).toBeVisible({ timeout: 20_000 });
       const ready = page.getByTestId('data-export').filter({ hasText: 'Ready' }).filter({ hasText: SCOPE_LABEL }).first();
       await h.scrollTo(ready);
       await h.expect(ready).toContainText('SHA-256');
