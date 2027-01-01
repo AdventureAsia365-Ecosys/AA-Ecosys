@@ -1,6 +1,6 @@
 {
  "updated": "2027-01-01",
- "synced_at": "2027-01-01T01:26Z",
+ "synced_at": "2027-01-01T14:31Z",
  "session": "S330",
  "next_session": "S331",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
@@ -3496,21 +3496,9 @@
    "needs": ""
   },
   {
-   "id": "AA-1293",
-   "title": "[UI kit] Build one CommandPalette with an action registry",
-   "status": "In Progress",
-   "priority": "Low",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S330",
-   "size": "",
-   "next": "PR 4 (CRM), PR 5 (Content studio)",
-   "needs": ""
-  },
-  {
    "id": "AA-1295",
    "title": "[UI kit] Add an app-wide density setting",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
@@ -3522,7 +3510,7 @@
   {
    "id": "AA-1297",
    "title": "[UI kit] Build one app shell for every app",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
@@ -3541,30 +3529,6 @@
    "session": "S326",
    "size": "",
    "next": "S326: kéo lên theo yêu cầu 28/12 (rà toàn bộ plan)",
-   "needs": ""
-  },
-  {
-   "id": "AA-1333",
-   "title": "[CRM] Build an inbox of all conversations with a reading pane",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "S330",
-   "size": "",
-   "next": "sửa chiều cao khung ở điện thoại trước, rồi S3",
-   "needs": ""
-  },
-  {
-   "id": "AA-1336",
-   "title": "[CRM] Build a Data and privacy hub with quiet access log defaults",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "crm",
-   "milestone": "CRM-after-R3",
-   "session": "S330",
-   "size": "",
-   "next": "S330: P6 cùng AA-1333, rồi P7",
    "needs": ""
   },
   {
@@ -3618,7 +3582,7 @@
   {
    "id": "AA-1470",
    "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
-   "status": "In Progress",
+   "status": "In Review",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
@@ -3662,6 +3626,30 @@
    "size": "L",
    "next": "Indonesia: báo giá 291 dòng trước, viết 3 tour thử rồi mới viết hết",
    "needs": "Tech lead: duyệt chi phí Indonesia; nhân viên: 53 dòng Indonesia, 10 tour và 2 dòng trùng Ấn Độ"
+  },
+  {
+   "id": "AA-1495",
+   "title": "[CIS geo] Look up refused place names again: real towns of the India tours are missing on the map",
+   "status": "Backlog",
+   "priority": "Medium",
+   "project": "core",
+   "milestone": "later",
+   "session": "S331",
+   "size": "S",
+   "next": "tra lại 99 tên địa danh Ấn Độ bị từ chối; báo chi phí trước khi chạy",
+   "needs": ""
+  },
+  {
+   "id": "AA-1496",
+   "title": "[DB] The Booking product feed for partners gets slower every week",
+   "status": "In Progress",
+   "priority": "Medium",
+   "project": "data",
+   "milestone": "later",
+   "session": "S331",
+   "size": "XS",
+   "next": "đọc lại số đo feed sản phẩm khi có thêm lượt gọi, chậm nhất 08/01, rồi đóng",
+   "needs": ""
   }
  ]
 }
