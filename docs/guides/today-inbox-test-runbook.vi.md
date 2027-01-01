@@ -203,14 +203,15 @@ Quy tắc chung của hai trang:
 
     ![Hộp việc B2B desk khi bật dữ liệu thử, các chip và thứ tự Waited longest](images/today-test/booking-b2b-desk-1440-light.png)
 
-### Số đếm từ ứng dụng khác (chưa chạy thật)
+### Số đếm từ ứng dụng khác
 
-1. **A17. Số đếm từ các ứng dụng khác.** Các dòng này đến cùng giai đoạn hai của số đếm liên ứng dụng (AA-1390). Tới lúc
-    đó, Today của CIS chỉ hiện chip **CIS** và **Platform status**, Today của Booking chỉ hiện chip **Booking**.
-    - Cần thấy, khi đã chạy thật: một dòng Booking và một dòng CRM trên Today của CIS, một dòng CIS và một dòng CRM
-      trên Today của Booking, mỗi dòng có chip nguồn và giờ kiểm. Mỗi số đếm bằng danh sách nó mở. Ứng dụng bên kia
-      chậm hoặc ngừng thì hiện "not available", không bao giờ 0.
-    - Có thể hỏng: hôm nay chưa có gì để kiểm; ghi bước này là chưa phát hành.
+1. **A17. Số đếm từ các ứng dụng khác.** Dùng tài khoản có vai trò ở cả hai ứng dụng, mở Today của CIS rồi Today của Booking.
+    CRM tham gia sau: chưa cần thấy dòng hay chip CRM.
+    - Cần thấy: trên Today của CIS có chip **Booking** kèm giờ kiểm, và các dòng bắt đầu bằng "Booking:"; mỗi dòng mở
+      Booking ở tab mới, số đếm bằng danh sách nó mở. Trong menu CIS, **Booking** ở phần Ứng dụng hiện tổng của các dòng
+      đó, "–" khi chưa biết. Trên Today của Booking, tương tự với CIS.
+    - Cần thấy: tài khoản không có vai trò ở ứng dụng kia thì không thấy chip, dòng hay số nào của nó.
+    - Có thể hỏng: báo "All clear" trong khi chip của ứng dụng kia nói không trả lời, hoặc hiện 0 cho số chưa biết.
 
 ## Phần B: các bước chỉ tech lead làm được
 
@@ -274,7 +275,8 @@ liệu thật: làm có chủ đích, từng bước một.
       Queue: assigned to you** trên Today của người duyệt bằng `/admin/review?assignee=me`.
 
 10. **B10. Công tắc và cài đặt SLA.** Tắt một công tắc phục vụ workqueue, kiểm, rồi bật lại:
-    - CIS: **Platform › Settings**, khoá `cis.platform.workqueue.serve_enabled`.
+    - CIS: **Platform › Settings**, khoá `cis.platform.workqueue.serve_enabled`. Chiều ngược lại, CIS hỏi Booking, là
+      `cis.platform.workqueue.relay_enabled`: khi tắt, Today của CIS không có chip, dòng hay số nào của Booking.
     - CRM: **Platform › Settings**, tab CRM, các khoá `crm.ops.workqueue.*` (cần nhóm quản trị nền tảng CRM).
     - Booking: **Settings › General**, công tắc workqueue (chỉ quản trị viên).
     - Cần thấy: khi công tắc tắt, route số đếm của nó trả `503 workqueue_disabled`, và mỗi lần đổi có một dòng nhật ký.

@@ -205,14 +205,15 @@ Common rules on both pages:
 
     ![B2B desk inbox with test data on, chips and the Waited longest order](images/today-test/booking-b2b-desk-1440-light.png)
 
-### Cross-app counts (not live yet)
+### Cross-app counts
 
-1. **A17. Counts from the other apps.** These rows arrive with the second phase of the cross-app counts (AA-1390). Until
-    then, CIS Today shows only the **CIS** and **Platform status** chips, and Booking Today only the **Booking** chip.
-    - Expect, once live: a Booking and a CRM row on CIS Today, and a CIS and a CRM row on Booking Today, each with a
-      source chip and a check time. Each count equals the list it opens. A peer that is slow or down shows "not
-      available", never 0.
-    - Can fail: today, nothing to check; record the step as not shipped.
+1. **A17. Counts from the other apps.** With an account that has a role in both apps, open CIS Today, then Booking Today.
+    The CRM joins later: no CRM row or chip is expected yet.
+    - Expect: on CIS Today a **Booking** chip with its check time, and rows that start with "Booking:"; each opens
+      Booking in a new tab, and its number equals the list it opens. In the CIS menu, **Booking** under Apps shows the
+      total of those rows, "–" when it is not known. On Booking Today, the same with CIS.
+    - Expect: an account without a role in the other app sees no chip, row or number of it.
+    - Can fail: "All clear" while the other app's chip says it did not answer, or a 0 for a number that is not known.
 
 ## Part B: checks only the tech lead can run
 
@@ -277,7 +278,8 @@ data: run them on purpose, one at a time.
       reviewer's Today tile **Review Queue: assigned to you** equals `/admin/review?assignee=me`.
 
 10. **B10. Switches and SLA settings.** Turn a workqueue serve switch off, check, then turn it back on:
-    - CIS: **Platform › Settings**, key `cis.platform.workqueue.serve_enabled`.
+    - CIS: **Platform › Settings**, key `cis.platform.workqueue.serve_enabled`. The other direction, CIS asking Booking, is
+      `cis.platform.workqueue.relay_enabled`: off, CIS Today shows no Booking chip, row or number.
     - CRM: **Platform › Settings**, CRM tab, keys `crm.ops.workqueue.*` (needs the CRM platform administrator group).
     - Booking: **Settings › General**, the workqueue switch (admins only).
     - Expect: while a switch is off, its counts route answers `503 workqueue_disabled`, and one audit row records

@@ -259,6 +259,7 @@
    "route:admin_tenant_erasure",
    "route:admin_tenant_provision",
    "route:admin_tenant_subscription",
+   "route:admin_today",
    "route:admin_tour_options",
    "route:admin_tour_sync",
    "route:admin_tour_workspace",
@@ -1972,6 +1973,26 @@
    "area": "platform"
   },
   "cis.platform.role_tabs": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.relay_enabled": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.relay_fresh_s": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.relay_max_parallel": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.relay_stale_max_s": {
+   "app": "cis",
+   "area": "platform"
+  },
+  "cis.platform.workqueue.relay_timeout_ms": {
    "app": "cis",
    "area": "platform"
   },
