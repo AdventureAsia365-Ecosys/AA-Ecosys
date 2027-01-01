@@ -645,7 +645,7 @@ These are the CIS steps the saga runs (and section 4.7 runs alone today). The st
    ```
 
    Expected: `aws s3 ls` of each prefix and key prints nothing; `describe-secret` shows `DeletedDate`.
-   **Retention archives (AA-825):** `s3://<bronze>/archive/{llm_call_log,tenant_api_usage,job,decision_log}/` hold
+   **Retention archives (AA-825):** `s3://<bronze>/archive/{llm_call_log,tenant_api_usage,job,decision_log,acp_output_rules}/` hold
    gzipped JSONL rows archived before the erasure, some with the tenant id (cost rows, API usage, failed job
    payloads). They hold no personal data; the tech lead decides per erasure: keep them until their lifecycle expiry
    (record that decision in the work item), or scan the objects of the tenant's active months for the tenant id
