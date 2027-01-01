@@ -174,6 +174,9 @@ một thứ gì đó sẽ hỏi bạn xác nhận trước; một số thao tác
 2. **Copy** mã nhúng vào website của bạn, hoặc chia sẻ đường link biểu mẫu.
 3. Mỗi yêu cầu hiện trên **Pipeline** ở cột **Inquiry**. Yêu cầu lặp lại từ cùng một người được gộp vào chuyến đi đang
    mở.
+4. Với yêu cầu qua điện thoại, gặp trực tiếp hoặc tin nhắn, chọn **New trip** ở đầu **Home** hoặc **Pipeline**, chọn
+   **New client** hoặc **Existing client**, rồi **Create trip**. Với tin nhắn ở mục **Not matched** trong **Inbox**,
+   chọn **New client and trip**.
 
 ### Xử lý một chuyến đi từ yêu cầu tới đặt chỗ
 
