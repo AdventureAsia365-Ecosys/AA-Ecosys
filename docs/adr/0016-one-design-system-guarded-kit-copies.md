@@ -94,6 +94,9 @@ lockfile.
   `CommandPalette` takes its pages, its search sources and `onNavigate` from the app, and the `ShellFrame` holds the
   registry of page actions and shortcuts, so core still knows no role, route or session. Each app deletes its local
   palette when it adopts the core one: CIS, Booking, the CRM, then the Content studio.)*
+  *(Update 2027-01-01, AA-1297: the sidebar, top bar, account menu and bottom bar are now in the core too, as `AppShell`.
+  The CIS `Sidebar`, `Topbar` and `BottomNav` are gone; `AdminShell` and `useAdminShell` pass the menu, identity and
+  sign-out. Booking, the CRM and the Content studio adopt it next.)*
 - **Kit scope grows in CIS first, then syncs.** Upstreamed from Booking: `PageFrame` (merged with `AdminMain`),
   `Section`, `KpiTile`, `FilterBar` + `useUrlFilters`, `RowMenu`, one `ConfirmModal` (replacing Booking
   `ConfirmDialog`), `Money` / `DateText` beside `formatDate*`. Built new: form controls `Field`, `Input`, `Select`,

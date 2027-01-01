@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quyết định tuần 01/01/2027</title>
+<meta name="claude:search" content="Trang quyết định hằng tuần gồm bốn thẻ lựa chọn, mỗi thẻ có bối cảnh ngắn, các phương án và một phương án khuyến nghị đã chọn sẵn. Người đọc duyệt từng thẻ hoặc duyệt mọi khuyến nghị, kèm danh sách bước tay, việc đã làm và agenda buổi gặp. Giống một tập phiếu quyết định trên bàn làm việc.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a calm, formal working memo for one reader making ten calls in one sitting.
+   IDEA: a planning-office decision docket: white slips on a stone desk, each stamped when decided.
+   PICTURE: the docket itself; each card carries a status stamp, the tally sits on top.
+   COLOUR and TYPE: stone #e7e4df ground, black ink, brick #c8371e accent, white panels; night #171513; Schibsted Grotesk.
+   LAYOUT: one column up to 860px; title, tally and approve-all, then cards, then the hand steps. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#121110,#ede9e3);
+  --muted:light-dark(#56514b,#a9a29a);--line:light-dark(#cdc8c0,#3a3530);--brick:light-dark(#c8371e,#ec6a50);
+  --on-brick:light-dark(#ffffff,#171513);--brick-soft:light-dark(#f8e4df,#3a211b);--stamp:light-dark(#121110,#ede9e3);
+  --on-stamp:light-dark(#ffffff,#171513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,48px) max(16px,4vw) 64px;display:grid;gap:24px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+h2{font-size:20px;line-height:1.25;margin:0;text-wrap:balance;font-weight:600}
+.lede{margin:0;max-width:66ch;color:var(--muted)}
+.conn{margin:0;font-size:14px;color:var(--muted)}
+.conn.err{color:var(--brick);font-weight:600}
+.tally{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.tally div{display:flex;align-items:baseline;gap:8px}
+.tally b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.tally span{color:var(--muted);font-size:14px}
+.tally .grow{flex:1 1 auto}
+.cards{display:grid;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px clamp(16px,3vw,24px);display:grid;gap:14px}
+.card[data-status=approved]{border-color:var(--stamp)}
+.card[data-status=explain]{border-color:var(--brick)}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:start}
+.num{font-weight:700;color:var(--brick);font-size:15px;padding-top:2px}
+.chip{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap;color:var(--muted)}
+[data-status=approved] .chip{background:var(--stamp);color:var(--on-stamp);border-color:var(--stamp)}
+[data-status=explain] .chip{background:var(--brick-soft);color:var(--brick);border-color:var(--brick)}
+.ctx{margin:0}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.opt{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--brick);background:var(--brick-soft)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brick)}
+.rec{display:inline-block;margin-left:8px;font-size:13px;font-weight:600;color:var(--on-brick);background:var(--brick);border-radius:4px;padding:0 6px;white-space:nowrap}
+.facts{margin:0;display:grid;gap:6px;border-top:1px solid var(--line);padding-top:12px}
+.facts div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px}
+.facts dt{font-weight:600;font-size:14px;color:var(--muted)}
+.facts dd{margin:0}
+textarea{width:100%;min-height:64px;font-size:16px;line-height:1.45;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font-weight:600;font-size:16px;line-height:1.2;font-family:inherit;min-height:44px;padding:10px 18px;border-radius:8px;cursor:pointer;border:1px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--brick);border-color:var(--brick);color:var(--on-brick)}
+button.armed{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.msg{font-size:14px;color:var(--muted)}
+.steps{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px clamp(16px,3vw,24px);display:grid;gap:10px}
+.steps ol{margin:0;padding-left:22px;display:grid;gap:8px}
+footer{font-size:14px;color:var(--muted)}
+@media(max-width:600px){.head{grid-template-columns:auto minmax(0,1fr)}.chip{grid-column:1/-1;justify-self:start}
+  .facts div{grid-template-columns:minmax(0,1fr);gap:0}.tally .grow{display:none}.tally button{width:100%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header style="display:grid;gap:12px">
+    <h1>Quyết định tuần 01/01/2027</h1>
+    <p class="lede" id="intro"></p>
+    <p class="conn" id="conn" role="status">Đang kết nối nơi lưu…</p>
+  </header>
+
+  <section class="steps" aria-labelledby="dt">
+    <h2 id="dt">Hôm nay đã làm (không cần anh duyệt)</h2>
+    <ul id="done"></ul>
+  </section>
+
+  <section class="tally" aria-label="Tổng hợp">
+    <div><b id="n-ok">0</b><span>đã duyệt</span></div>
+    <div><b id="n-ex">0</b><span>cần giải thích</span></div>
+    <div><b id="n-open">0</b><span>còn mở</span></div>
+    <span class="grow"></span>
+    <button type="button" class="primary" id="all">Duyệt mọi khuyến nghị</button>
+  </section>
+  <p class="conn" style="margin-top:-14px">"Duyệt mọi khuyến nghị" chỉ áp cho các thẻ còn mở; thẻ đã duyệt hoặc đang chờ giải thích giữ nguyên.</p>
+
+  <div class="cards" id="cards"></div>
+
+  <section class="steps" aria-labelledby="hs">
+    <h2 id="hs">Việc tay của anh</h2>
+    <ol id="hand"></ol>
+  </section>
+
+  <section class="steps" aria-labelledby="oa">
+    <h2 id="oa">Agenda chủ doanh nghiệp (anh mang vào buổi gặp tuần)</h2>
+    <ol id="agenda"></ol>
+  </section>
+
+  <footer>Mỗi thẻ lưu một bản ghi riêng; bấm lại sẽ ghi đè lựa chọn cũ của thẻ đó.</footer>
+</main>
+
+<script type="application/json" id="cards-data">{"title": "Quyết định tuần 01/01/2027 (S330)", "intro": "4 lựa chọn cần anh. Việc trên Dev đảo lại được em đã tự làm theo đề xuất, không đưa lên đây. Mỗi thẻ chọn sẵn phương án khuyến nghị. Bấm 'Duyệt' từng thẻ hoặc 'Duyệt mọi khuyến nghị'; 'Giải thích trước' giữ thẻ sang tuần sau.", "cards": [{"id": "D1", "title": "Dọn nhật ký gọi API cũ hơn 90 ngày", "context": "Mỗi ngày hệ thống tự dọn nhật ký gọi API quá 90 ngày. Ngày 31/12 nó tự dừng vì số dòng cần dọn (5.216) nhiều hơn hẳn ngày trước (729); chưa dòng nào bị xoá. Nguyên nhân: đầu tháng 10 có nhiều lượt gọi hơn. Đếm lại sáng 01/01: 9.920 dòng của ngày 01 và 02/10. Từ 01 đến 10/10 có tổng cộng 61.834 dòng, nên bộ dọn sẽ còn dừng vài lần nữa. Trước khi xoá, hệ thống gộp số theo tháng và chép bản gốc sang S3.", "options": [{"key": "a", "label": "Duyệt dọn 9.920 dòng hôm nay, và các ngày còn lại tới 10/10 khi đến hạn, tối đa 62.000 dòng tất cả", "recommended": true}, {"key": "b", "label": "Chỉ duyệt 9.920 dòng hôm nay; mỗi lần dừng sau đó hỏi lại"}, {"key": "c", "label": "Chưa dọn"}], "see": "Cảnh báo AA-CIS-API-22 trên Sentry được đóng; số liệu theo tháng không đổi.", "cost": "0 USD", "undo": "Bản gốc nằm trong S3, nạp lại được."}, {"id": "D2", "title": "Chạy thử có trả phí trợ lý hỏi đáp của đại lý", "context": "Code trợ lý đã xong và đang tắt. Còn hai việc trước khi dám bật: cho nó trả lời bộ câu hỏi mẫu, và cho chạy 18 kiểu câu hỏi cố tình phá. Cả hai cần bật trợ lý cho một đại lý thử, không phải đại lý thật.", "options": [{"key": "a", "label": "Cho bật trên một đại lý thử trong lúc chạy, xong tắt lại ngay", "recommended": true}, {"key": "b", "label": "Để tới khi có đại lý thật đầu tiên"}], "see": "Một bảng kết quả: câu nào trả lời đúng, câu nào sai, câu phá nào lọt. Đại lý khác không thấy gì.", "cost": "Ước dưới 1 USD cho cả đợt (khoảng 0,002 USD mỗi câu hỏi); trần đã duyệt là 10 USD/tháng", "undo": "Tắt công tắc của đại lý thử."}, {"id": "D3", "title": "Ba câu chữ của trợ lý đại lý", "context": "Trước khi một đại lý thật dùng trợ lý, trang phải có ba câu này. Đây là bản nháp của em, chưa đưa vào hệ thống. (1) Dòng báo: 'Bạn đang hỏi một hệ thống AI. Câu trả lời có thể sai; hãy kiểm lại trên trang được dẫn.' (2) Lưu trữ: 'Câu hỏi và câu trả lời được lưu 90 ngày rồi tự xoá, trừ khi luật buộc giữ lâu hơn.' (3) Điều khoản: 'Trợ lý hỏi đáp dùng AI để trả lời về cách dùng phần mềm và dữ liệu của đại lý bạn. Trợ lý không thay đổi dữ liệu và không thay cho tư vấn chuyên môn.' Bản tiếng Anh viết cùng ý.", "options": [{"key": "a", "label": "Duyệt cả ba câu, em đưa vào cả tiếng Anh và tiếng Việt", "recommended": true}, {"key": "b", "label": "Duyệt câu 1 và 2; câu điều khoản chờ luật sư xem"}, {"key": "c", "label": "Sửa: ghi câu anh muốn vào ô ghi chú"}], "see": "Dòng báo nằm trên khung chat và dưới câu trả lời; câu điều khoản nằm ở trang Điều khoản của CRM.", "cost": "0 USD", "undo": "Sửa lại câu chữ bằng một PR."}, {"id": "D4", "title": "Tiền tệ giá vốn khi mở dòng bán trong CRM", "context": "Khi đại lý mở lại một dòng đã nhập giá vốn, form đang hiện tiền tệ gốc của đại lý thay vì tiền tệ đã lưu của giá vốn. Người dùng dễ bấm lưu nhầm tiền tệ. Việc này chờ anh từ 27/12.", "options": [{"key": "a", "label": "Mở bằng tiền tệ đã lưu của giá vốn", "recommended": true}, {"key": "b", "label": "Giữ tiền tệ gốc của đại lý như hiện nay"}], "see": "Với (a) form hiện đúng tiền tệ đã nhập lần trước.", "cost": "0 USD", "undo": "Revert một PR ở AA-Partner."}], "hand_steps": ["Thử thông báo đẩy của CRM trên một iPhone (iOS 16.4 trở lên) và một máy Android: cài app, đăng nhập, nhận một thông báo (AA-1386).", "Tạo và cài GitHub App chỉ đọc aa-compliance-reader, các bước nằm trong ghi chú của AA-1173."], "done_today": ["95 tour Ấn Độ đã vào CIS; 2 dòng nghi trùng chờ nhân viên xem. 3 tour viết thử đạt điểm 10, đủ số ngày so với bản gốc; 92 tour còn lại đang viết, dự tính khoảng 7,3 USD trên trần 8 USD.", "Rà trợ lý đại lý: ba phần code đã chạy trên Dev, trợ lý vẫn tắt; còn lại đúng hai việc ở D2 và D3."], "owner_agenda": [{"q": "Danh sách DMC thật (KAN-98)", "options": "Chị kiểm bảng điền sẵn, đánh dấu công ty nào đưa vào", "default": "DMC cũ ẩn, không xoá; công ty chưa được chị xác nhận thì chưa dùng"}, {"q": "Tự duyệt lần đầu trên tài khoản của chị", "options": "Cài ứng dụng xác thực, tự duyệt 1 bản giá trên trang Hôm nay (khoảng 5 phút)", "default": "Tài khoản thử chứng minh luồng; công tắc tự duyệt giữ nguyên"}]}</script>
+<script>
+{
+  const D = JSON.parse(document.getElementById('cards-data').textContent);
+  const $ = s => document.querySelector(s);
+  const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const saved = {}, dirty = {}, inflight = {}, queue = {}, ui = {};
+  let db = null, loaded = false;
+  const conn = (text, err) => { const c = $('#conn'); c.textContent = text; c.classList.toggle('err', !!err); };
+  const fmt = iso => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+  const recKey = c => (c.options.find(o => o.recommended) || c.options[0]).key;
+  const same = (a, b) => !!a && !!b && a.choice === b.choice && (a.note || '') === (b.note || '') && a.status === b.status;
+
+  $('#intro').textContent = D.intro || '';
+  (D.hand_steps || []).forEach(t => $('#hand').append(h('li', null, t)));
+  (D.done_today || []).forEach(t => $('#done').append(h('li', null, t)));
+  (D.owner_agenda || []).forEach(a => { const li = h('li'); li.append(h('b', null, a.q)); li.append(h('div', null, 'Phương án: ' + a.options)); li.append(h('div', null, 'Mặc định đang dùng: ' + a.default)); $('#agenda').append(li); });
+
+  D.cards.forEach(c => {
+    const card = h('article', 'card'); card.dataset.status = 'open'; card.setAttribute('aria-labelledby', 't-' + c.id);
+    const head = h('header', 'head');
+    const t = h('h2', null, c.title); t.id = 't-' + c.id;
+    const chip = h('span', 'chip', 'Còn mở');
+    head.append(h('span', 'num', c.id), t, chip);
+    const fs = h('fieldset'); fs.append(h('legend', 'sr', 'Phương án cho ' + c.id));
+    c.options.forEach(o => {
+      const lab = h('label', 'opt'); const r = document.createElement('input');
+      r.type = 'radio'; r.name = 'opt-' + c.id; r.value = o.key; r.id = 'opt-' + c.id + '-' + o.key; r.checked = !!o.recommended;
+      lab.htmlFor = r.id;
+      const sp = h('span'); sp.append(h('b', null, '(' + o.key + ') '), document.createTextNode(o.label));
+      if (o.recommended) sp.append(h('span', 'rec', 'Khuyến nghị'));
+      lab.append(r, sp); fs.append(lab);
+    });
+    fs.addEventListener('change', () => { dirty[c.id] = true; });
+    const dl = h('dl', 'facts');
+    [['Anh sẽ thấy', c.see], ['Chi phí/tháng', c.cost], ['Hoàn tác', c.undo]].forEach(([k, v]) => {
+      const row = h('div'); row.append(h('dt', null, k), h('dd', null, v || '')); dl.append(row);
+    });
+    const ta = h('textarea'); ta.id = 'note-' + c.id; ta.rows = 2; ta.placeholder = 'Ghi chú (không bắt buộc)';
+    ta.setAttribute('aria-label', 'Ghi chú cho ' + c.id);
+    ta.addEventListener('input', () => { dirty[c.id] = true; });
+    const row = h('div', 'actions');
+    const ok = h('button', 'primary', 'Duyệt'); ok.type = 'button';
+    const ex = h('button', null, 'Giải thích trước'); ex.type = 'button';
+    const msg = h('span', 'msg'); msg.setAttribute('role', 'status');
+    ok.addEventListener('click', () => save(c.id, 'approved'));
+    ex.addEventListener('click', () => save(c.id, 'explain'));
+    row.append(ok, ex, msg);
+    card.append(head, h('p', 'ctx', c.context), fs, dl, ta, row);
+    $('#cards').append(card);
+    ui[c.id] = { c, card, chip, fs, ta, msg };
+  });
+
+  function summary() {
+    let a = 0, e = 0;
+    D.cards.forEach(c => { const s = saved[c.id]; if (s && s.status === 'approved') a++; else if (s && s.status === 'explain') e++; });
+    $('#n-ok').textContent = a; $('#n-ex').textContent = e; $('#n-open').textContent = D.cards.length - a - e;
+  }
+
+  // Patch one card in place from saved[id]; never touch a focused or locally edited field.
+  function paint(id) {
+    const u = ui[id], s = saved[id];
+    const st = s && (s.status === 'approved' || s.status === 'explain') ? s.status : 'open';
+    u.card.dataset.status = st;
+    u.chip.textContent = st === 'approved' ? 'Đã duyệt (' + s.choice + ')' : st === 'explain' ? 'Cần giải thích' : 'Còn mở';
+    if (s && !dirty[id]) {
+      const r = [...u.fs.querySelectorAll('input')].find(x => x.value === s.choice);
+      if (r && !r.checked) r.checked = true;
+      if (document.activeElement !== u.ta && u.ta.value !== s.note) u.ta.value = s.note;
+    }
+    summary();
+  }
+
+  function formValue(id, status) {
+    const u = ui[id]; const r = u.fs.querySelector('input:checked');
+    return { choice: r ? r.value : recKey(u.c), note: u.ta.value.trim().slice(0, 2000), status };
+  }
+
+  function save(id, status) {
+    const u = ui[id], next = formValue(id, status);
+    if (same(next, queue[id] || inflight[id] || saved[id])) { dirty[id] = false; u.msg.textContent = 'Không có gì thay đổi.'; return; }
+    next.at = new Date().toISOString();
+    if (!db) { saved[id] = next; dirty[id] = false; u.msg.textContent = 'Đã ghi trên trang này, chưa lưu lên claude.ai.'; paint(id); return; }
+    if (inflight[id]) { queue[id] = next; u.msg.textContent = 'Đang chờ lượt lưu trước…'; return; }
+    write(id, next);
+  }
+
+  // One write at a time per document; the latest queued value goes next.
+  function write(id, val) {
+    const u = ui[id]; inflight[id] = val; u.msg.textContent = 'Đang lưu…';
+    Promise.resolve().then(() => db.doc('decisions/' + id).set(val)).then(() => {
+      saved[id] = val;
+      if (same(formValue(id, val.status), val)) dirty[id] = false;
+      u.msg.textContent = 'Đã lưu lúc ' + fmt(val.at) + '.';
+    }, err => {
+      u.msg.textContent = 'Chưa lưu được (' + String((err && (err.code || err.message)) || 'lỗi') + '). Bấm lại để thử.';
+    }).finally(() => {
+      delete inflight[id]; paint(id);
+      const q = queue[id]; delete queue[id];
+      if (q && !same(q, saved[id])) write(id, q);
+    });
+  }
+
+  const all = $('#all'); let armed = 0;
+  const disarm = () => { clearTimeout(armed); armed = 0; all.textContent = 'Duyệt mọi khuyến nghị'; all.classList.remove('armed'); };
+  all.addEventListener('click', () => {
+    if (!armed) { armed = setTimeout(disarm, 5000); all.textContent = 'Bấm lần nữa để xác nhận'; all.classList.add('armed'); return; }
+    disarm();
+    D.cards.forEach(c => {
+      const s = saved[c.id];
+      if (s && (s.status === 'approved' || s.status === 'explain')) return;
+      const r = [...ui[c.id].fs.querySelectorAll('input')].find(x => x.value === recKey(c));
+      if (r) r.checked = true;
+      save(c.id, 'approved');
+    });
+  });
+
+  function onData(snap) {
+    clearTimeout(timer); loaded = true;
+    conn('Đã kết nối. Mỗi lần bấm "Duyệt" hoặc "Giải thích trước" được lưu cho thẻ đó.');
+    const seen = new Set();
+    (snap && snap.docs || []).forEach(d => {
+      const id = d.id || (d.ref && d.ref.id); if (!ui[id]) return;
+      const v = d.data ? d.data() : null; if (!v) return;
+      seen.add(id);
+      saved[id] = { choice: String(v.choice ?? ''), note: String(v.note ?? ''), status: String(v.status ?? ''), at: String(v.at ?? '') };
+      paint(id);
+    });
+    if (!(snap && snap.metadata && snap.metadata.fromCache)) {
+      D.cards.forEach(c => { if (!seen.has(c.id) && saved[c.id] && !inflight[c.id]) { delete saved[c.id]; paint(c.id); } });
+    }
+  }
+  function onErr(err) {
+    clearTimeout(timer);
+    conn('Lỗi khi đọc lựa chọn đã lưu (' + String((err && (err.code || err.message)) || 'lỗi') + '). Tải lại trang để thử lại.', true);
+  }
+
+  const timer = setTimeout(() => {
+    if (loaded) return;
+    conn(db ? 'Không tải được lựa chọn đã lưu sau 10 giây. Tải lại trang để thử lại; các nút vẫn bấm được.'
+            : 'Chưa kết nối được nơi lưu sau 10 giây; lựa chọn tạm giữ trên trang này.', true);
+  }, 10000);
+
+  summary();
+  (async () => {
+    try { db = window.claude && typeof window.claude.use === 'function' ? await window.claude.use('db') : null; }
+    catch (e) { db = null; }
+    if (!db) { clearTimeout(timer); conn('Chưa lưu được: mở trang trên claude.ai khi đã đăng nhập.', true); return; }
+    try { db.collection('decisions').onSnapshot(onData, onErr); } catch (e) { onErr(e); }
+  })();
+}
+</script>
+</body>
+</html>

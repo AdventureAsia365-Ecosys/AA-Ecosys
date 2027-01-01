@@ -18,6 +18,10 @@ mỗi phiên.
 
 ## Bắt đầu phiên
 
+0. **Tự đặt tên phiên (tech lead S327, nhắc lại S330):** ngay khi biết số phiên (log mới nhất trong `docs/sessions/`
+   + 1), trước snapshot, gọi tool VSCode `renameSession` với `isAskedFor: true`, tên `YYYY-MM-DD-S<nnn>-AA-ECOSYS-dev`
+   (ngày địa phương lúc mở phiên). Không hỏi, không để tech lead tự đặt. Phiên làm tiếp dưới số mới thì đổi sang số mới.
+   `tools/session/measure.py` tìm phiên theo số trong tên.
 1. **Đọc trạng thái đã ghi:** Notion `memory.md` HOT (Program Brain — chỉ workspace `AA_Ecosys`; mỗi phiên chỉ là
    khối trỏ ngắn (S310), chi tiết đọc ở log repo nó trỏ tới), log local mới nhất `docs/sessions/`, backlog sống
    `docs/backlog/README.md` (mục "Time-gated checks", "Waiting on Nghiệp") và master plan

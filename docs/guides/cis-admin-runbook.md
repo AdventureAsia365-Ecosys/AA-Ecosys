@@ -466,7 +466,7 @@ During the dev phase the tech lead is the engineer on duty. Normal issues go to 
 
 Read from AA-CIS-App `main` on 2026-12-03 (Today, bell and sign-in parts on 2026-12-08: `frontend/app/admin/today/messages.ts`, `frontend/app/admin/notifications/messages.ts`, `frontend/app/_kit/NotificationsBell.tsx`, `api/services/notification_labels.py`, the `cis.today.*` settings, root ADR 0025): `frontend/lib/adminIa.ts` and `frontend/app/_kit/adminNav.tsx` (menu),
 `frontend/lib/rbac.ts` (roles and permissions), `frontend/app/login/messages.ts`, `frontend/app/security/messages.ts`,
-`frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/Topbar.tsx` (account menu, bell), the `messages.ts`
+`frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/useAdminShell.tsx` (account menu), the `messages.ts`
 files of `admin/platform/staff` (with `reset.messages.ts`), `content-workspace`, `upload`, `s1-rewrite`, `review`,
 `master-content`, `platform/apps`, `platform/settings`, `tenants` (with `_components/commercial.messages.ts`), the
 settings definitions in `shared/settings/compiled_defaults.json` (`cis.billing.plan_fees_mode`,

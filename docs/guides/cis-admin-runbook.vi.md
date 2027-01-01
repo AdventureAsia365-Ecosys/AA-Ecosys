@@ -470,7 +470,7 @@ Trong giai đoạn dev, tech lead là kỹ sư trực. Lỗi thông thường g�
 
 Đọc từ AA-CIS-App `main` ngày 03/12/2026 (phần Today, chuông và đăng nhập ngày 08/12/2026: `frontend/app/admin/today/messages.ts`, `frontend/app/admin/notifications/messages.ts`, `frontend/app/_kit/NotificationsBell.tsx`, `api/services/notification_labels.py`, các setting `cis.today.*`, ADR gốc 0025): `frontend/lib/adminIa.ts` và `frontend/app/_kit/adminNav.tsx` (menu),
 `frontend/lib/rbac.ts` (vai trò và quyền), `frontend/app/login/messages.ts`, `frontend/app/security/messages.ts`,
-`frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/Topbar.tsx` (menu tài khoản, chuông), các file
+`frontend/app/_kit/passwordField.messages.ts`, `frontend/app/_kit/useAdminShell.tsx` (menu tài khoản), các file
 `messages.ts` của `admin/platform/staff` (cùng `reset.messages.ts`), `content-workspace`, `upload`, `s1-rewrite`,
 `review`, `master-content`, `platform/apps`, `platform/settings`, `tenants` (cùng
 `_components/commercial.messages.ts`), định nghĩa cài đặt trong `shared/settings/compiled_defaults.json`

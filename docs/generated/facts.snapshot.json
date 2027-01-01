@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2026-12-31",
+  "as_of": "2027-01-01",
   "owners": [
    {
-    "latest": "589",
+    "latest": "591",
     "owner": "CIS"
    },
    {
@@ -161,7 +161,7 @@
    "AA-Booking": "df4747be",
    "AA-CIS-App": "07669bca",
    "AA-CIS-Infra": "9e7f9ee8",
-   "AA-Partner": "1cc84adf",
+   "AA-Partner": "30c4bc54",
    "AA-TripPlanner-Web": "ce8e76cb"
   },
   "job_kinds": {
@@ -1712,6 +1712,7 @@
     "docs-impact.yml",
     "docs-lint.yml",
     "e2e-dev.yml",
+    "e2e-unit.yml",
     "migration-sync-wake.yml",
     "post-deploy-verify.yml",
     "pr-title.yml",

@@ -113,7 +113,7 @@ Release versions on `main` (release-please):
 | AA-Partner | `0.24.0` |
 | AA-TripPlanner-Web | `0.26.0` |
 
-From each repo's `.release-please-manifest.json` on main (AA-Booking `df4747be`, AA-CIS-App `07669bca`, AA-Partner `1cc84adf`, AA-TripPlanner-Web `ce8e76cb`); release-please raises it when its release PR merges.
+From each repo's `.release-please-manifest.json` on main (AA-Booking `df4747be`, AA-CIS-App `07669bca`, AA-Partner `30c4bc54`, AA-TripPlanner-Web `ce8e76cb`); release-please raises it when its release PR merges.
 
 <!-- /gen -->
 
@@ -173,12 +173,12 @@ and on demand.
 
 | Owner | Migration key | Latest applied on Dev |
 |---|---|---|
-| CIS | `NNN` | `589` |
+| CIS | `NNN` | `591` |
 | TripPlanner | `tp-NNN` | `tp-037` |
 | Booking | `bk-NNN` | `bk-115` |
 | CRM | `crm-NNN` | `crm-119` |
 
-From the live schema dump of 2026-12-31 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
+From the live schema dump of 2027-01-01 ([DB schema reference](../architecture/db-schema-reference.md), refreshed by the DB Schema Dump bot PR). A new migration takes the next number on its owner's main; the owner list is in [schema ownership](../database/schema-ownership.md).
 
 <!-- /gen -->
 

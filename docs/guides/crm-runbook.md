@@ -185,6 +185,9 @@ something ask you to confirm first; some show **Undo** for a few seconds afterwa
 2. **Copy** the embed code onto your website, or share the form link.
 3. Each inquiry appears on **Pipeline** in the **Inquiry** column. A repeat inquiry from the same person joins the open
    trip.
+4. For an inquiry by phone, in person or by message, choose **New trip** at the top of **Home** or **Pipeline**, pick
+   **New client** or **Existing client**, then **Create trip**. For a message under **Not matched** in the **Inbox**,
+   choose **New client and trip**.
 
 ### Work a trip from inquiry to booking
 

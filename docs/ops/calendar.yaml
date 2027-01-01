@@ -40,7 +40,7 @@
 # Subset of YAML only (tools/ops/golive_gate.py parser): quote any value that contains ": " or starts with a symbol.
 
 version: 1
-updated: 2026-12-15
+updated: 2027-01-01
 
 items:
   # ── recurring duties ───────────────────────────────────────────────────────────────────────────────────────────
@@ -511,6 +511,7 @@ items:
     owner: tech lead
     source: "memory acc3 budget note, S277"
     date: 2026-12-31
+    done: 2026-12-31
     warn_days: 30
     reminder: session
 
@@ -520,6 +521,7 @@ items:
     owner: tech lead
     source: "S295 near-date list"
     date: 2026-12-31
+    done: 2026-12-31
     warn_days: 30
     reminder: session
 

@@ -267,6 +267,7 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1254](cis-portal-admin-tenant-ui/AA-1254.md) | [CIS] My work slice 2: one open-items source behind My work, the bell and Alerts | Done | 2026-12-09 | CIS Portal — Admin & Tenant UI |
 | [AA-1255](cis-portal-admin-tenant-ui/AA-1255.md) | [CIS] Move hard-coded page limits into Platform settings | Done | 2026-12-25 | CIS Portal — Admin & Tenant UI |
 | [AA-1288](cis-portal-admin-tenant-ui/AA-1288.md) | [CIS] Codemod CIS admin to the type and space scales | Done | 2026-12-03 | CIS Portal — Admin & Tenant UI |
+| [AA-1293](cis-portal-admin-tenant-ui/AA-1293.md) | [UI kit] Build one CommandPalette with an action registry | Done | 2027-01-01 | CIS Portal — Admin & Tenant UI |
 | [AA-1294](cis-portal-admin-tenant-ui/AA-1294.md) | [UI kit] Add a keyboard shortcut registry and help overlay | Done | 2026-12-31 | CIS Portal — Admin & Tenant UI |
 | [AA-1296](cis-portal-admin-tenant-ui/AA-1296.md) | [UI kit + Partner] Remember each person's landing area and navigation | Canceled | 2026-12-17 | CIS Portal — Admin & Tenant UI |
 | [AA-1298](cis-portal-admin-tenant-ui/AA-1298.md) | [UI kit] Make DTCG tokens the source and export Figma variables | Done | 2026-12-31 | CIS Portal — Admin & Tenant UI |
@@ -873,8 +874,10 @@ Closed Linear issues (Done / Canceled), plus every archived or trashed issue, wi
 | [AA-1329](partner-crm-aa-partner/AA-1329.md) | [CRM] Trip page in five tabs (Overview, Quote, Bookings, Money, Travellers & documents) with a stage header and one primary action | Done | 2026-12-21 | Partner CRM — AA-Partner |
 | [AA-1331](partner-crm-aa-partner/AA-1331.md) | [CRM] Make the pipeline board work without a mouse | Done | 2026-12-28 | Partner CRM — AA-Partner |
 | [AA-1332](partner-crm-aa-partner/AA-1332.md) | [CRM] Use TourPicker in the proposal builder and show agency net before Add AA item | Done | 2026-12-24 | Partner CRM — AA-Partner |
+| [AA-1333](partner-crm-aa-partner/AA-1333.md) | [CRM] Build an inbox of all conversations with a reading pane | Done | 2027-01-01 | Partner CRM — AA-Partner |
 | [AA-1334](partner-crm-aa-partner/AA-1334.md) | [CRM] Rebuild Money as worklists | Done | 2026-12-25 | Partner CRM — AA-Partner |
 | [AA-1335](partner-crm-aa-partner/AA-1335.md) | [CRM] Move settings to a two-pane layout and split Money settings | Done | 2026-12-25 | Partner CRM — AA-Partner |
+| [AA-1336](partner-crm-aa-partner/AA-1336.md) | [CRM] Build a Data and privacy hub with quiet access log defaults | Done | 2027-01-01 | Partner CRM — AA-Partner |
 | [AA-1337](partner-crm-aa-partner/AA-1337.md) | [CRM] Rebuild the client directory and client record page | Done | 2026-12-25 | Partner CRM — AA-Partner |
 | [AA-1338](partner-crm-aa-partner/AA-1338.md) | [Studio] Put Create and Publish inside My Content | Done | 2026-12-25 | Partner CRM — AA-Partner |
 | [AA-1340](partner-crm-aa-partner/AA-1340.md) | [CRM] Give the staff console a Today page, named ops queue and local times | Done | 2026-12-30 | Partner CRM — AA-Partner |

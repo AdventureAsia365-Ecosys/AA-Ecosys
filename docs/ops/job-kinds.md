@@ -351,7 +351,7 @@ Source: `backend/app/jobs/kinds.py` (`EXPECTED_SECONDS`, `DEPLOY_BLOCKING_KINDS`
 | `crm_workflow_run` | 60 | no | no | no |
 | `crm_workflow_tick` | 300 | no | no | no |
 
-Read statically from AA-Partner main at `1cc84adf` (tools/docs/repo_facts.py).
+Read statically from AA-Partner main at `30c4bc54` (tools/docs/repo_facts.py).
 
 <!-- /gen -->
 
