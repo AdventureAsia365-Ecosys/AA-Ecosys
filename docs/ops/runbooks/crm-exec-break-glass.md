@@ -10,6 +10,8 @@ applies_to: [aa-crm-api, aa-crm-web]
 last_reviewed: 2027-01-01
 review_every_days: 90
 last_tested: 2027-01-01
+tested_where: dev-acc2
+tested_evidence: "Tested log in this page; service and running task read back with exec off"
 related: [OPS-05-ecs-exec, OPS-02-ecs, AA-1440]
 ---
 
