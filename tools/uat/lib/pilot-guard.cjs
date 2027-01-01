@@ -5,7 +5,7 @@
 //
 //   const guard = require('./pilot-guard.cjs');
 //   const v = await guard.check(browser, storageStateFile, guard.scopesFor(sc, storageState));   // { ok, reason, ... }
-//   node tools/uat/lib/pilot-guard.cjs studio|studio-editor|studio-audit|studio-rehearsal|crm|crm-rehearsal|crm-rehearsal-agent
+//   node tools/uat/lib/pilot-guard.cjs studio|studio-editor|studio-audit|studio-rehearsal|crm|crm-sc|crm-rehearsal|crm-rehearsal-agent
 //                                                                  read the saved session's tenant, ok / refused
 //
 // Where the active tenant is read (AA-Partner web, one agency host since AA-1036):
@@ -87,8 +87,10 @@ const STAFF_IDENTITIES = ['cis-admin', 'booking', 'booking-staff', 'booking-make
 const REHEARSAL_SLUG = 'pilot-rehearsal-01';
 const REHEARSAL_AGENCY = REHEARSAL_SLUG;
 const REHEARSAL_IDENTITIES = ['crm-rehearsal', 'crm-rehearsal-agent'];
+// The spare CRM owner for live checks next to E2E Dev (lib/crm-signin.cjs SC, AA-1470): Southern Cross Journeys only.
+const SPARE_SLUG = 'southern-cross';
 const IDENTITY_SCOPES = { studio: ['content'], 'studio-editor': ['content'], 'studio-audit': ['content'], 'studio-rehearsal': ['content'],
-  'studio-viewer': ['content'], crm: ['crm'],
+  'studio-viewer': ['content'], crm: ['crm'], 'crm-sc': ['crm'],
   'crm-rehearsal': ['crm'], 'crm-rehearsal-agent': ['crm'] };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -218,6 +220,7 @@ function scopesFor(sc, storageState) {
   // The studio viewer (S300, O2) holds its viewer membership on the rehearsal agency only.
   if (identity === 'studio-viewer') return { scopes: IDENTITY_SCOPES[identity], only: [REHEARSAL_SLUG] };
   if (REHEARSAL_IDENTITIES.includes(identity)) return { scopes: IDENTITY_SCOPES[identity], only: [REHEARSAL_AGENCY] };
+  if (identity === 'crm-sc') return { scopes: IDENTITY_SCOPES[identity], only: [SPARE_SLUG] };
   if (IDENTITY_SCOPES[identity]) return { scopes: IDENTITY_SCOPES[identity], only: null };
   if (STAFF_IDENTITIES.includes(identity)) return { scopes: [], only: null };
   if (!storageState) return { scopes: [], only: null };

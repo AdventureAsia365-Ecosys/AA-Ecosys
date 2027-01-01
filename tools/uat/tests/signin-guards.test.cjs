@@ -37,15 +37,32 @@ test('the load balancer 403 is a geo block; an app 403 JSON and a 200 are not', 
   assert.match(reason(), /network geo block from this machine \(VPN\?\), not an app error/);
 });
 
-test('no CRM owner sign-in while E2E Dev runs; idle, unreadable and the override pass', () => {
-  assert.throws(() => crm.assertE2eIdle({ runs: () => [4242], env: {} }), /E2E Dev is running \(run 4242\)/);
-  assert.doesNotThrow(() => crm.assertE2eIdle({ runs: () => [], env: {} }));
-  assert.doesNotThrow(() => crm.assertE2eIdle({ runs: () => [4242], env: { UAT_DURING_E2E: '1' } }));
+test('no sign-in as an account E2E Dev also uses while it runs; idle, unreadable and the override pass', () => {
+  for (const who of ['A', 'B', 'RO', 'not-listed', undefined]) {
+    assert.throws(() => crm.assertE2eIdle(who, { runs: () => [4242], env: {} }), /E2E Dev is running \(run 4242\)/, String(who));
+  }
+  assert.doesNotThrow(() => crm.assertE2eIdle('A', { runs: () => [], env: {} }));
+  assert.doesNotThrow(() => crm.assertE2eIdle('A', { runs: () => [4242], env: { UAT_DURING_E2E: '1' } }));
   const warn = console.warn;
   const said = [];
   console.warn = (m) => said.push(m);
-  try { crm.assertE2eIdle({ runs: () => null, env: {} }); } finally { console.warn = warn; }
+  try { crm.assertE2eIdle('A', { runs: () => null, env: {} }); } finally { console.warn = warn; }
   assert.match(said[0], /cannot read the E2E Dev runs/);
+});
+
+test('an account E2E Dev never uses signs in at any time, without asking for the runs (AA-1470)', () => {
+  const runs = () => { throw new Error('must not be read'); };
+  for (const who of ['SC', 'RA']) assert.doesNotThrow(() => crm.assertE2eIdle(who, { runs, env: {} }), who);
+  const free = Object.keys(crm.IDENTITIES).filter((who) => !crm.IDENTITIES[who].e2eDev);
+  assert.deepEqual(free.sort(), ['RA', 'SC']);
+  assert.equal(crm.IDENTITIES.SC.secret, 'crm/dev/e2e-test-crm/southern-cross-owner');
+  assert.equal(crm.IDENTITIES.SC.role, 'owner');
+});
+
+test('crm-sc is the harness name of SC, with a state file of its own', () => {
+  const src = fs.readFileSync(path.join(__dirname, '../lib/signin.cjs'), 'utf8');
+  assert.match(src, /CRM_OWN_STATE = \{ \.\.\.CRM_REHEARSAL, 'crm-sc': 'SC' \}/);
+  assert.match(signin.statePath('crm-sc'), /\.state-crm-sc\.json$/);
 });
 
 test('a stale saved session is deleted and the sign-in runs once more; other failures are not retried', async () => {

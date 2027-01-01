@@ -239,3 +239,11 @@ test('record.cjs and run.sh stop on the guard before any video: exit 5, guard be
   assert.ok(run.indexOf('--guard-only') < run.indexOf('tts.py'), 'run.sh checks the guard before the TTS');
   assert.match(run, /\[ "\$rc" = 5 \] && .*exit 5/);
 });
+
+test('crm-sc, the spare CRM owner, is held to Southern Cross Journeys (AA-1470)', () => {
+  const { scopes, only } = g.scopesFor({ id: 'live-check', identity: 'crm-sc' });
+  assert.deepEqual([scopes, only], [['crm'], ['southern-cross']]);
+  const own = g.uuid5(g.CRM_NAMESPACE, 'aa-crm-synthetic-agency:southern-cross');
+  assert.equal(g.evaluate({ tenant_id: own }, { scope: 'crm', allow: allow(), only }).ok, true);
+  assert.equal(g.evaluate({ tenant_id: senVangId }, { scope: 'crm', allow: allow(), only }).ok, false);
+});
