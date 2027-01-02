@@ -1427,14 +1427,14 @@ features:
     module: staff-console
     name: AA staff console (support and ground operations)
     name_vi: Bảng điều khiển nhân viên AA (hỗ trợ và điều hành mặt đất)
-    summary_vi: "Trang Hôm nay đếm việc đang chờ ở mọi đại lý, không nêu tên đại lý hay khách. Nhân viên AA mở đại lý mà chủ đại lý đã cấp quyền; bộ phận điều hành mặt đất đọc các chuyến đi được bàn giao cho họ."
-    summary: The Today page counts what waits across every agency, without naming an agency or a traveller. AA staff open an agency the owner granted access to, and ground operations read the trips released to them.
+    summary_vi: "Trang Hôm nay đếm việc đang chờ ở mọi đại lý, không nêu tên đại lý hay khách, và hiện số việc CIS và Booking đang chờ chính người đó; menu Ứng dụng mở hai ứng dụng kia. Nhân viên AA mở đại lý mà chủ đại lý đã cấp quyền; bộ phận điều hành mặt đất đọc các chuyến đi được bàn giao cho họ."
+    summary: The Today page counts what waits across every agency, without naming an agency or a traveller, and shows what waits for the person in CIS and Booking; an Apps menu opens those two. AA staff open an agency the owner granted access to, and ground operations read the trips released to them.
     roles: [aa-staff]
     status: live
-    surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops", "route:staff_today"]
+    surface: ["page:/staff", "page:/staff/**", "route:staff", "route:staff_ops", "route:staff_today", "route:staff_today_peers"]
     depends_on: [INF-F001]
     conditions:
-      settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes, crm.staff_console.breakglass_max_minutes]
+      settings: [crm.staff_console.board_window_choices_days, crm.staff_console.board_window_default_days, crm.staff_console.board_past_days, crm.staff_console.purge_warning_days, crm.staff_console.breakglass_default_minutes, crm.staff_console.breakglass_max_minutes, crm.ops.workqueue.relay_enabled, crm.ops.workqueue.relay_fresh_s, crm.ops.workqueue.relay_stale_max_s, crm.ops.workqueue.relay_timeout_ms, crm.ops.workqueue.relay_max_parallel]
     owner: customer_success
   - id: CRM-F028
     app: crm

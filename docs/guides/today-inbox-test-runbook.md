@@ -208,10 +208,13 @@ Common rules on both pages:
 ### Cross-app counts
 
 1. **A17. Counts from the other apps.** With an account that has a role in both apps, open CIS Today, then Booking Today.
-    The CRM joins later: no CRM row or chip is expected yet.
+    CIS and Booking show no CRM row or chip: the CRM gives no counts yet. An account with CRM Operations or Support also
+    opens the AA staff console (`/staff` on the agency host).
     - Expect: on CIS Today a **Booking** chip with its check time, and rows that start with "Booking:"; each opens
       Booking in a new tab, and its number equals the list it opens. In the CIS menu, **Booking** under Apps shows the
       total of those rows, "–" when it is not known. On Booking Today, the same with CIS.
+    - Expect, on the staff console: **CIS** and **Booking** chips and rows under the CRM's own, and **Apps** in the top bar
+      with the total of each app. Its switch is the CRM setting `crm.ops.workqueue.relay_enabled` (CIS Platform › Settings).
     - Expect: an account without a role in the other app sees no chip, row or number of it.
     - Can fail: "All clear" while the other app's chip says it did not answer, or a 0 for a number that is not known.
 

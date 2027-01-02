@@ -465,6 +465,7 @@
    "route:staff_assistant",
    "route:staff_ops",
    "route:staff_today",
+   "route:staff_today_peers",
    "route:studio_aa_prices",
    "route:studio_tripplanner",
    "route:support_access",
@@ -3553,6 +3554,26 @@
    "area": "ops"
   },
   "crm.ops.membership_feed_stuck_failures": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.relay_enabled": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.relay_fresh_s": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.relay_max_parallel": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.relay_stale_max_s": {
+   "app": "crm",
+   "area": "ops"
+  },
+  "crm.ops.workqueue.relay_timeout_ms": {
    "app": "crm",
    "area": "ops"
   },
