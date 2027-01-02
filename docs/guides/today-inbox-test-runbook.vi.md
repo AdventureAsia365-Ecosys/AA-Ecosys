@@ -206,10 +206,14 @@ Quy tắc chung của hai trang:
 ### Số đếm từ ứng dụng khác
 
 1. **A17. Số đếm từ các ứng dụng khác.** Dùng tài khoản có vai trò ở cả hai ứng dụng, mở Today của CIS rồi Today của Booking.
-    CRM tham gia sau: chưa cần thấy dòng hay chip CRM.
+    CIS và Booking không có dòng hay chip CRM: CRM chưa cung cấp số đếm. Tài khoản có vai trò CRM Operations hoặc
+    Support mở thêm bảng điều khiển nhân viên AA (`/staff` trên host của đại lý).
     - Cần thấy: trên Today của CIS có chip **Booking** kèm giờ kiểm, và các dòng bắt đầu bằng "Booking:"; mỗi dòng mở
       Booking ở tab mới, số đếm bằng danh sách nó mở. Trong menu CIS, **Booking** ở phần Ứng dụng hiện tổng của các dòng
       đó, "–" khi chưa biết. Trên Today của Booking, tương tự với CIS.
+    - Cần thấy, trên bảng điều khiển nhân viên AA: chip và dòng của **CIS** và **Booking** dưới các dòng của CRM, và menu
+      **Ứng dụng** ở thanh trên cùng với tổng của từng ứng dụng. Công tắc là cài đặt CRM
+      `crm.ops.workqueue.relay_enabled` (CIS Platform › Settings).
     - Cần thấy: tài khoản không có vai trò ở ứng dụng kia thì không thấy chip, dòng hay số nào của nó.
     - Có thể hỏng: báo "All clear" trong khi chip của ứng dụng kia nói không trả lời, hoặc hiện 0 cho số chưa biết.
 
