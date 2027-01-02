@@ -1948,6 +1948,22 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.places.partial_route_hint_enabled": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.places.relookup_max_names": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.places.relookup_max_tours": {
+   "app": "cis",
+   "area": "content"
+  },
+  "cis.places.town_search_enabled": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.platform.admin_mfa_required": {
    "app": "cis",
    "area": "platform"
