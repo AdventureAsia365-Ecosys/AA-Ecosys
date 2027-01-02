@@ -7,9 +7,9 @@ status: draft
 owner: nghiep
 audience: [engineer, devops]
 applies_to: [aa-crm-api, aa-crm-web]
-last_reviewed: 2027-01-01
+last_reviewed: 2027-01-02
 review_every_days: 90
-last_tested: 2027-01-01
+last_tested: 2027-01-02
 tested_where: dev-acc2
 tested_evidence: "Tested log in this page; service and running task read back with exec off"
 related: [OPS-05-ecs-exec, OPS-02-ecs, AA-1440]
@@ -79,3 +79,4 @@ are done.
 | Date | Where | By | What |
 |---|---|---|---|
 | 01/01/2027 | `aa-crm-dev-api` | the agent, approved by the tech lead (S330, AA-704) | Open 05:50 to 06:19 UTC for two capped rounds of the agency assistant (0.04 USD). Closed: service flag and the running task both `false`. The direct `execute-command` proof was not run: the workspace shell guard (ECS-1) keeps it for the tech lead |
+| 02/01/2027 | `aa-crm-dev-api` | the agent, approved by the tech lead for one use (S331, AA-704) | Open 08:48 to 09:16 UTC for the red-team round of the agency assistant on the synthetic agency: 51 questions, 0.03 USD, no data leak. Closed: service flag and the running task both `false`, no `ssmmessages` in the task role. The direct `execute-command` proof stays with the tech lead (ECS-1) |

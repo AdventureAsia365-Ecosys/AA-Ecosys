@@ -113,7 +113,8 @@ phòng) sau khi gọi lại xác minh.
 - **Catalog (from CIS)**: **Trip Plans**, **Destinations**, **Countries**.
 - **Admin**: **Staff**, **Roles**, **Audit Log**.
 
-**Settings** nằm ở chân menu và trong menu tài khoản; **Notifications** là chuông trên thanh trên cùng. Bạn chỉ thấy
+**Settings** là mục cuối của menu và cũng có trong menu tài khoản. **Notifications** là chuông trên thanh trên cùng;
+trên điện thoại là nút **Alerts** ở thanh dưới. Bạn chỉ thấy
 các trang mà vai trò của bạn mở được.
 
 **Trang Today của chủ doanh nghiệp.** Khi chủ doanh nghiệp đăng nhập, Today mở đầu bằng **Only you decide** (Chỉ bạn

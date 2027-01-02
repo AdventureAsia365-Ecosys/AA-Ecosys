@@ -111,8 +111,8 @@ tech lead as fallback) after a call-back.
 - **Catalog (from CIS)**: **Trip Plans**, **Destinations**, **Countries**.
 - **Admin**: **Staff**, **Roles**, **Audit Log**.
 
-**Settings** is in the menu footer and the account menu; **Notifications** is the bell in the top bar. You see only
-the pages your role opens.
+**Settings** is the last item of the menu and is also in the account menu. **Notifications** is the bell in the top bar
+and, on a phone, **Alerts** in the bottom bar. You see only the pages your role opens.
 
 **The business owner's Today.** When the business owner signs in, Today opens with **Only you decide**: supplier
 payouts to make, supplier bills to approve, supplier bank-detail changes, agency terms, agency prices and billing-detail
