@@ -130,10 +130,10 @@
  ],
  "llm_routes_decision": "ADR 0009 (one gateway for every provider) with ADR 0001a Note S278 (acc1 before acc3)",
  "migrations": {
-  "as_of": "2027-01-01",
+  "as_of": "2027-01-02",
   "owners": [
    {
-    "latest": "591",
+    "latest": "593",
     "owner": "CIS"
    },
    {
@@ -145,7 +145,7 @@
     "owner": "Booking"
    },
    {
-    "latest": "crm-119",
+    "latest": "crm-120",
     "owner": "CRM"
    }
   ]

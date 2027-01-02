@@ -1949,6 +1949,10 @@
    "app": "cis",
    "area": "content"
   },
+  "cis.places.hint_conflict_km": {
+   "app": "cis",
+   "area": "content"
+  },
   "cis.places.partial_route_hint_enabled": {
    "app": "cis",
    "area": "content"

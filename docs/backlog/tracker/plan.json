@@ -1,8 +1,8 @@
 {
- "updated": "2027-01-01",
- "synced_at": "2027-01-01T14:31Z",
- "session": "S330",
- "next_session": "S331",
+ "updated": "2027-01-02",
+ "synced_at": "2027-01-02T10:47Z",
+ "session": "S331",
+ "next_session": "S332",
  "source": "Linear (plan_sync 17/12/2026 S314) + .tmp-session/S314/review/synthesis.md (rà toàn bộ sau họp 17/12)",
  "projects": {
   "data": "Data Platform",
@@ -811,15 +811,41 @@
   {
    "who": "Content staff",
    "issue": "AA-1488",
-   "text": "Mở 31/12. 2 tour Sri Lanka (LK-CMB-26011, LK-CMB-26021) chờ đọc duyệt ở Review Queue; 53 dòng Indonesia cần bổ sung (KAN-102); trong lúc chờ: chưa bán, chưa nạp"
+   "text": "Mở 31/12. 2 tour Sri Lanka (LK-CMB-26011, LK-CMB-26021) và 16 tour Indonesia chờ đọc duyệt ở Review Queue; 67 dòng Indonesia cần bổ sung (KAN-102); trong lúc chờ: chưa bán, chưa nạp"
   },
   {
    "who": "Content staff",
    "issue": "AA-1488",
    "text": "Mở 01/01. 10 tour Ấn Độ chờ đọc duyệt ở Review Queue, 2 dòng trùng (IN-DEL-26036, IN-DEL-26038) chờ quyết ở Duplicate Review (KAN-102); trong lúc chờ: chưa bán"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "AA-1495",
+   "text": "Mở 02/01. Đồng ý tra lại 67 địa danh Ấn Độ có điểm xa gợi ý (ước tính 0 USD); trong lúc chờ: giữ điểm cũ"
+  },
+  {
+   "who": "Tech lead",
+   "issue": "",
+   "text": "Mở 02/01. Xác nhận hai nhóm quyền CRM Operations và Support đã thêm cho tài khoản của mình; trong lúc chờ: chưa kiểm trang nhân viên CRM bằng tài khoản thật"
   }
  ],
  "log": [
+  {
+   "session": "S331",
+   "date": "02/01/2027",
+   "closed": [
+    "AA-1496",
+    "AA-1390"
+   ],
+   "canceled": [],
+   "created": [
+    "AA-1497"
+   ],
+   "reopened": [],
+   "notes": [
+    "S331: Indonesia 186/277 tour đã viết (170 lên catalogue, 16 chờ đọc, 11,99 USD; AA-1488); số việc CIS và Booking trên trang Hôm nay của CRM (AA-1390); tra lại địa danh Ấn Độ 1.358/1.770 và chặn điểm sai (AA-1495); Booking dùng khung app chung (AA-1297 lát 4); trợ lý AI qua lượt tấn công 51 câu (AA-704); 2 issue Done"
+   ]
+  },
   {
    "session": "S330",
    "date": "01/01/2027",
@@ -3328,9 +3354,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "parked",
-   "session": "S331",
+   "session": "S332",
    "size": "S",
-   "next": "bộ 45 câu trả phí trên đại lý mẫu, chụp ảnh",
+   "next": "sau 07:00: 14 câu còn lại, rồi dọn dữ liệu giả",
    "needs": ""
   },
   {
@@ -3520,9 +3546,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "S",
-   "next": "lát 2, sau lát 4 của AA-1297",
+   "next": "lát 2, migration CIS 594",
    "needs": ""
   },
   {
@@ -3532,9 +3558,9 @@
    "priority": "Low",
    "project": "portal",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "M",
-   "next": "lát 4 Booking, rồi lát 5 CRM (S331-lanes.json)",
+   "next": "lát 5: CRM và Content studio (S332-lanes.json)",
    "needs": ""
   },
   {
@@ -3586,27 +3612,15 @@
    "needs": "2 điện thoại của tech lead (iPhone + Android)"
   },
   {
-   "id": "AA-1390",
-   "title": "[UI kit + apps] Cross-app open-items counts, phase B: rows on each Today and an app switcher",
-   "status": "In Progress",
-   "priority": "Medium",
-   "project": "portal",
-   "milestone": "later",
-   "session": "S331",
-   "size": "S",
-   "next": "số đếm ở phần nhân sự của CRM",
-   "needs": ""
-  },
-  {
    "id": "AA-1470",
    "title": "[Partner E2E] Stabilise the Partner E2E suite: dated quarantine and pinned clock now, one identity per spec next",
    "status": "In Review",
    "priority": "High",
    "project": "crm",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "XS",
-   "next": "đọc các lượt E2E theo lịch",
+   "next": "đọc lượt E2E theo lịch",
    "needs": ""
   },
   {
@@ -3628,9 +3642,9 @@
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "L",
-   "next": "ADR 0027 đã duyệt; code sau phần nhập tour, tắt mặc định",
+   "next": "lát 1, khi số việc dở dưới 8",
    "needs": ""
   },
   {
@@ -3640,34 +3654,34 @@
    "priority": "High",
    "project": "core",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "L",
-   "next": "Indonesia: báo giá 291 dòng cho tech lead duyệt",
+   "next": "Indonesia đợt 3 (id-w3): chạy bằng số dư DataForSEO còn lại (tech lead: chạy hết rồi tính). Đọc số dư thật sau lượt nghiên cứu đêm 02/01 trước khi bấm; từ khoá cả đợt cần khoảng 1,0 USD",
    "needs": "Tech lead: duyệt chi phí Indonesia; nhân viên: 53 dòng Indonesia, 10 tour và 2 dòng trùng Ấn Độ"
   },
   {
    "id": "AA-1495",
    "title": "[CIS geo] Look up refused place names again: real towns of the India tours are missing on the map",
-   "status": "Backlog",
+   "status": "In Progress",
    "priority": "Medium",
    "project": "core",
    "milestone": "later",
-   "session": "S331",
+   "session": "S332",
    "size": "S",
-   "next": "tra lại 99 tên địa danh Ấn Độ bị từ chối; báo chi phí trước khi chạy",
+   "next": "Ấn Độ: báo cáo miễn phí 02/01 tìm 67 địa danh có điểm xa gợi ý; chạy tra lại (ước tính 0 USD, tối đa 201 lượt Geoapify trong hạn mức miễn phí ngày) sau khi tech lead đồng ý; 147 tên chưa tra; Maheshwar sửa tay",
    "needs": ""
   },
   {
-   "id": "AA-1496",
-   "title": "[DB] The Booking product feed for partners gets slower every week",
-   "status": "In Progress",
+   "id": "AA-1497",
+   "title": "[Security] Audience-bound staff token for cross-app counts and narrowed relays (ADR 0025 phase B)",
+   "status": "Backlog",
    "priority": "Medium",
    "project": "data",
    "milestone": "later",
-   "session": "S331",
-   "size": "XS",
-   "next": "đọc lại số đo feed sản phẩm khi có thêm lượt gọi, chậm nhất 08/01, rồi đóng",
-   "needs": ""
+   "session": "unscheduled",
+   "size": "",
+   "next": "",
+   "needs": "cần xếp slot"
   }
  ]
 }

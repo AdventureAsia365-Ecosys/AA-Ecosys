@@ -74,7 +74,7 @@ when this table is stale. Change a runbook's front-matter, then run `python3 too
 | [Rotate a secret](runbooks/secret-rotation.md) | active | 2026-12-10 (drill) | [DRL-05](drills/core-runbook-drills.md#drl-05-rotate-a-database-login) passed |
 | [Handle an ACM certificate expiry alert](runbooks/certificate-expiry.md) | draft, UNTESTED | - | - |
 | [Turn on the second alert channel](runbooks/chat-alert-channel.md) | draft, UNTESTED | - | - |
-| [Open ECS exec into a CRM service for one session (break-glass)](runbooks/crm-exec-break-glass.md) | draft (tested) | 2027-01-01 (dev-acc2) | - |
+| [Open ECS exec into a CRM service for one session (break-glass)](runbooks/crm-exec-break-glass.md) | draft (tested) | 2027-01-02 (dev-acc2) | - |
 | [Handle a CRM KMS key alarm](runbooks/crm-keys.md) | draft, UNTESTED | - | - |
 | [Erase one traveller's data in Booking and TripPlanner](runbooks/customer-data-erase.md) | draft (tested) | 2026-12-24 (dev-acc2) | - |
 | [Override a deploy or migration gate](runbooks/deploy-gate-override.md) | draft, UNTESTED | - | - |

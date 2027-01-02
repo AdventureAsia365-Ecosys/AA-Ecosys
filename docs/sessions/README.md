@@ -12,6 +12,7 @@ Nhật ký từng phiên làm việc (Kiro / Claude Code / phiên khác) để b
 
 ## Index
 | Ngày | Chủ đề | File |
+| 2027-01-02 | S331 | [Indonesia 186 tour lên Dev, tra lại địa danh Ấn Độ, Booking dùng khung app chung, số việc CIS và Booking trên trang Hôm nay của CRM, thử tấn công trợ lý AI](2027-01-02-S331-session.md) | Claude Code | Jira: đã đăng — KAN-102 #10938, PR-36 #10939, PR-25 #10940, PR-26 #10941 |
 | 2027-01-01 | S330 | [Ấn Độ lên Dev, hộp thư và trang dữ liệu của CRM hoàn chỉnh, khung app chung cho CIS admin, trợ lý AI chạy thử trên một đại lý mẫu](2027-01-01-S330-session.md) | Claude Code | Jira: đã đăng — KAN-102 #10934, PR-36 #10935, PR-25 #10936, PR-26 #10937 |
 | 2026-12-31 | S329 | [Sri Lanka lên Dev, nhập tour chạy nền và hoàn tác được, hộp thư chung của CRM, bảng lệnh và phím tắt ở các app](2026-12-31-S329-session.md) | Claude Code | Jira: đã đăng — KAN-102 #10930, PR-36 #10931, PR-25 #10932, PR-26 #10933 |
 | 2026-12-30 | S328 | [Nhập tour an toàn (giữ dòng chưa đủ, tour trùng, giá nội bộ), nước Lào lên Dev, 48 nhà cung cấp và mã mới, xong bốn phần màn hình CIS và CRM](2026-12-30-S328-session.md) | Claude Code | Jira: đã đăng — KAN-101 #10926, PR-36 #10927, PR-26 #10928, KAN-102 #10929 |

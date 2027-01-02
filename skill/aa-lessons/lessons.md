@@ -149,6 +149,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:test] **Test "không chứa số X" bỏ UUID ra trước khi tìm** — 2 test nhập tour đỏ tình cờ vì 410/555 nằm trong tour_id (S329, AA-1494). Guard: none: judgement rà assert `"<số>" not in <text có uuid>`
 - [area:test] **Kiểm trang live chỉ sau khi rollout còn một deployment** — đo lúc hai bản web chạy song song thì file JS báo 404 và trang trống, nhìn như lỗi (S329, cis#2070). Guard: none: judgement chờ `length(deployments) = 1`
 - [area:uat,frontend] **Kịch bản kiểm giao diện đọc trạng thái ngay sau câu trả lời, không chờ lâu rồi mới đọc** — lời báo bận tự tắt nên trông như không có lời báo (S330, AA-704). Guard: none: judgement ghi trạng thái theo sự kiện
+- [area:test] **Test không ghi cứng một ngày "tương lai" mà code so với đồng hồ thật** — 5 test giá của Booking tự đỏ từ 02/01/2027 và chặn hàng đợi gộp của mọi PR → ngày cố định đã trôi qua (S331, Booking #582). Guard: none: judgement ngày trong test tính từ hôm nay cộng khoảng cách, hoặc cố định cả đồng hồ.
+- [area:frontend,test] **Đổi một từ hiển thị của khung chung thì tìm phần tử theo test id, và grep mọi spec e2e theo từ cũ** — spec Booking còn tìm "More" sau khi khung đổi chữ → khẳng định theo chữ (S331, AA-1297). Guard: ci apps/AA-Booking/.github/workflows/ci.yml (job Layout mock).
+- [area:process,test] **Điểm yếu reviewer nêu được sửa bằng luật an toàn nhất trước, không vá từng ca** — luật dời điểm bản đồ qua ba vòng review, mỗi lần nới cho một ca lại mở đường dời sai một điểm đúng; chốt ở "điểm cũ còn trên lộ trình thì người quyết" (S331, AA-1495). Guard: test apps/AA-CIS-App/tests/unit/test_aa1495_hint_conflict.py.
 
 ## Vận hành
 
@@ -269,6 +272,9 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:ship,frontend] **Sửa tệp CIS có bản chép ở repo khác thì mở PR chép cùng lượt** — CIS #2083 đổi `proxyResponse`, `upstreamHeaders`; PR kế tiếp của Partner đỏ "Vendored CIS copies" dù không liên quan (S330). Guard: none: judgement tra danh sách của `check_vendored_copies.py` ở Partner trước khi gộp
 - [area:ship,test] **Kiểm tra cuối lane phải gồm lint hằng số khi đổi `web/` của Partner và bài kiểm cổng AI khi thêm `api/scripts`** — Partner #672 và #676 đỏ CI sau khi lane báo đạt (S330). Guard: none: judgement chạy `test_aa1449_frontend_constants_lint` và `test_aa1113` theo đường dẫn đổi
 - [area:infra] **Apply tay module CRM phải truyền đủ biến `TF_VAR` như workflow** — thiếu `TF_VAR_bedrock_acct_payer_id` thì bản mẫu task mất đường acc1 (S330). Guard: none: judgement runbook crm-exec-break-glass bước 3, plan phải là "0 to add, 2 to change, 0 to destroy"
+- [area:ops,jobs] **Mốc so sánh của một chốt giữ phải bỏ qua lượt chạy không làm gì** — lượt dọn theo lịch xoá 0 dòng vẫn thành "lần chạy thật gần nhất", ngưỡng rơi về sàn 5.000 và ngày ~10.000 dòng nào cũng bị giữ (S331, job `retention_tenant_api_usage`). Guard: none: one-off còn vài ngày dọn tay tới 10/10, sửa mốc khi chạm lại job này.
+- [area:ops,process] **Không nối bước ghi hay đóng sau một lệnh kiểm qua `| tail`** — mã thoát là của `tail`, nên `check.py record` trả WAIT mà wave vẫn bị đóng (S331, AA-1488) → chạy `record` riêng, đọc kết quả, rồi mới đóng; không chạy lại bước đếm hàng đợi sau lượt quét theo giờ, vì bản ghi đòi lượt quét mới hơn bước đó. Guard: hook `.claude/hooks/tour-change-guard.sh`.
+- [area:ops,process] **Script trả phí có đại lý mặc định: luôn truyền đại lý đã được duyệt, kể cả lượt chạy thử** — lượt đầu chạy vào đại lý mặc định thay vì đại lý được duyệt, may là công tắc AI đang tắt (S331, AA-704). Guard: none: judgement đọc dòng `readiness` của lượt thử trước khi chạy thật.
 
 ## Pipeline và chất lượng
 
@@ -297,6 +303,8 @@ Triage AA-1425 (S313): 656 → 300 dòng (202 sang `guards.md`, 159 sang `archiv
 - [area:llm,ops] **Đổi dữ liệu tour (viết lại, sửa hàng loạt, nhập) chỉ xong khi mọi dữ liệu dẫn xuất ở mọi app khớp bản đã publish** — S314: báo xong 221 tour đã sửa trong khi atom, segment, route, ảnh, TripPlanner, Booking, CRM và bản copy của đại lý chưa kiểm; tech lead phải nhắc lần nào cũng vậy. Guard: hook .claude/hooks/tour-change-guard.sh.
 - [area:test,process] **Lane tự dựng Postgres tạm phải chọn cổng đang trống và dừng nếu server của chính nó không lên** — psql nối nhầm sang cụm của lane khác cùng cổng, để lại một database `booking_test` trống ở cụm đó (S319, AA-1465). Bắt bằng: `SHOW data_directory` phải trỏ vào thư mục của lane trước khi tạo database. Guard: none: one-off chưa lặp lại; lần thứ hai thì thành helper trong lane_checks
 - [area:cis-api] **Giới hạn độ dài lý do là setting thì chỉ áp cho lý do người gõ, không áp cho câu do code tự ghi** — nâng ngưỡng sẽ chặn mọi lần lưu trang phân quyền (S322, AA-1255). Guard: test apps/AA-CIS-App/tests/unit/test_aa1255_page_limits.py.
+- [area:cis-api] **Mã lỗi của nhà cung cấp phải đọc theo bảng mã của họ, không theo ba chữ số đầu** — DataForSEO 40101 (lỗi tạm của họ) bị hiểu là "khóa bị từ chối" và dừng cả hệ 5 phút; 40102 chỉ là "không có kết quả" (S331, AA-1025). Guard: test apps/AA-CIS-App/tests/unit/test_aa1025_b3_provider_circuit.py.
+- [area:cis-api] **Một đêm đã định vị ở ngày kề chưa phải là lộ trình** — bộ định vị loại thành phố xa hơn 150 km dù model và bản đồ cùng đúng (S331, AA-1495). Guard: test apps/AA-CIS-App/tests/unit/test_aa1495_hint_conflict.py.
 
 ## Job runner
 
